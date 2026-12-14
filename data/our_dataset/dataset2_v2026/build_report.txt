@@ -1,0 +1,27 @@
+Updated versions of dataset1 / dataset2: same lncRNAs, diseases and miRNAs, associations refreshed from the newer
+releases of the databases each benchmark was built from (paper, Sec. Datasets).
+
+  lncRNA-disease : Lnc2Cancer 3.0 (all records, experimental by design) + LncRNADisease (human, experimental only:
+                   records whose method field is a prediction tool are dropped). GeneRIF is not used.
+  lncRNA-miRNA   : ENCORI hg38 miRNA-lncRNA (successor of starBase v2.0), sites with clipExpNum >= 1.
+  miRNA-disease  : HMDD v4.0.
+New matrices = old associations OR associations found in the new releases, restricted to the existing entities.
+Every edge of the result is listed in provenance/<relation>_edges.csv (in_old, in_new, sources), so the new-only
+edges can be used as a temporal validation set.
+
+Mapping
+  lncRNA  : HGNC canonical symbol (current symbol / unique previous symbol / unique alias), else the upper-cased name.
+  disease : disease name -> DOID with the curated tables of NKHTrẻ2026/Dataset (DatasetCuration/disease_doid_mapping.csv
+            for Lnc2Cancer / LncRNADisease, HMDD/alldata_v4_doid.csv for HMDD); only DOIDs of the dataset are kept.
+  miRNA   : precursor (hsa-mir-181b-2) or family (mir181b, let7a) keys; a mature ENCORI name (hsa-miR-181b-5p) maps to
+            every precursor of its family present in the dataset, hsa-miR-181a-2-3p only to hsa-mir-181a-2.
+
+Usage: python build_updated_datasets.py            (writes our_dataset/<dataset>_v2026/, never touches the originals)
+
+dataset2 -> dataset2_v2026  (entities unchanged: 665 lncRNAs, 316 diseases, 295 miRNAs; new disease links propagated to DO ancestors: False)
+  new-release sources: lncRNA-disease ['LncRNADisease'], lncRNA-miRNA ENCORI (clipExpNum>=1), miRNA-disease HMDD v4.0
+  lncRNA-disease  old   3833 | found in new releases   1559 (of which 726 were already known, old recovered 19%) | added    833 | total   4666
+  lncRNA-miRNA    old   2108 | found in new releases   2960 (of which 1136 were already known, old recovered 54%) | added   1824 | total   3932
+  miRNA-disease   old   8540 | found in new releases  10926 (of which 3829 were already known, old recovered 45%) | added   7097 | total  15637
+  lncRNAs with >=1 record in the new lncRNA-disease releases: 339/665
+  lncRNAs present in ENCORI CLIP-supported pairs: 140/665
