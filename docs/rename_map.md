@@ -313,3 +313,9 @@ embeddings (its output was replaced by zeros).
   retrained on the CPU gave the cached embeddings exactly; the classifier's test logits differ (fold 1 of dataset2_v2026,
   `five_features_with_embeddings`: AUC U 0.9400 / D 0.7243 / H 0.7634 / MIX 0.8043 against 0.9401 / 0.7237 / 0.7628 /
   0.8037); the three embedding models ran on MPS.
+- 2026-12-14: GPU slots in `run_experiments.py`. Each job with node embeddings first runs
+  `run_cross_validation.py embeddings <variant> <split> <seed> <fold>` (new `run_embedding_fold`, with
+  `compute_fold_node_embeddings` shared with `build_fold_inputs`) while it holds one of `--n-gpu-jobs` slots (default
+  8; with `--device cpu` there are `--n-jobs` slots), then its classifier commands without a slot (`JobScheduler`). This
+  bounds the GPU memory (about 1-1.5 GB per training process, so 32 at once would not fit a 24 GB card) and keeps the
+  other workers on the classifier meanwhile. Tested on MPS with one slot and on the CPU.

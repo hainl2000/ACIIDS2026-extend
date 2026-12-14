@@ -15,6 +15,8 @@ Per fold (no validation set: every training pair is used for fitting):
     python run_cross_validation.py <variant tag|all> <split name|all> [seed index, default 0] [fold number]
     python run_cross_validation.py validation <variant tag> <split name> <seed index> <fold number>
       (validation AUC of a linear-encoding variant on the hold-out of choose_periodic_encoding_settings)
+    python run_cross_validation.py embeddings <variant tag> <split name> <seed index> <fold number>
+      (only the fold's node embeddings, cached; run_experiments.py runs it under its GPU slots)
 
 Fold results: CACHE_DIR/cross_fitted_ldagm_<variant>_<split>_seed<k>_fold<k>.npz (delete them after changing the model);
 summary: LOG_DIR/cross_fitted_ldagm/summary_<split>.csv. Variant tags: config.VARIANTS_BY_TAG.
@@ -113,6 +115,40 @@ class FoldInputs:
     test_features_by_set: dict
 
 
+def compute_fold_node_embeddings(variant, graph_without_test_links, cross_fitting_plan, fold_index, seed_index,
+                                 split_context):
+    """(n_graphs, n_nodes, node_embedding_dim) tensor: the variant's cross-fitted node embeddings of every graph of the
+    plan (trained on config.EMBEDDING_DEVICE, or read from the cache)."""
+    return cross_fitted_embeddings.compute_cross_fitted_node_embeddings(
+        graph_without_test_links, cross_fitting_plan.graph_adjacencies, fold_index, seed_index,
+        variant.node_embedding_model,
+        scenario_probabilities_by_graph=chunk_cross_fitting.build_scenario_probabilities_by_graph(cross_fitting_plan),
+        ontology_context=cross_fitted_embeddings.DiseaseOntologyContext(
+            split_context.disease_names, split_context.disease_ontology_graph, split_context.disease_ancestor_matrix),
+        embedding_dim=variant.node_embedding_dim)
+
+
+def run_embedding_fold(variant_tag, split_name, fold_index, seed_index, split_context):
+    """Only train (or read) and cache the fold's node embeddings of the variant, for every graph of its plan; no
+    classifier. run_experiments.py runs it first, holding one of its GPU slots, then the fold's classifier commands."""
+    variant = config.VARIANTS_BY_TAG[variant_tag]
+    if not variant.use_node_embeddings:
+        return
+    start_time = time.time()
+    pairs_by_set, labels_by_set = dataset_files.build_pairs_by_set(split_name, fold_index,
+                                                                   split_context.degree_matched_negative_pairs)
+    graph_without_test_links = dataset_files.build_graph_without_test_links(split_name, fold_index)
+    cross_fitting_plan = chunk_cross_fitting.build_cross_fitting_plan(
+        (graph_without_test_links.lncrna_disease_adjacency > 0).astype(float), pairs_by_set["train"],
+        labels_by_set["train"], split_context.disease_names, split_context.disease_ontology_graph,
+        split_context.disease_ancestor_matrix, seeds.compute_cross_fit_seed(fold_index, seed_index))
+    node_embeddings_by_graph = compute_fold_node_embeddings(variant, graph_without_test_links, cross_fitting_plan,
+                                                            fold_index, seed_index, split_context)
+    print(f"  [{split_name}] {variant.node_embedding_model} (size {variant.node_embedding_dim}) seed {seed_index} fold "
+          f"{fold_index + 1}: embeddings of {len(node_embeddings_by_graph)} graphs on {config.EMBEDDING_DEVICE} | "
+          f"{time.time() - start_time:.0f}s", flush=True)
+
+
 def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context):
     """Steps 1-4 of the module docstring (scores not yet normalised)."""
     pairs_by_set, labels_by_set = dataset_files.build_pairs_by_set(split_name, fold_index,
@@ -131,14 +167,8 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
     n_graphs = len(cross_fitting_plan.graph_adjacencies)
 
     if variant.use_node_embeddings:
-        node_embeddings_by_graph = cross_fitted_embeddings.compute_cross_fitted_node_embeddings(
-            graph_without_test_links, cross_fitting_plan.graph_adjacencies, fold_index, seed_index,
-            variant.node_embedding_model,
-            scenario_probabilities_by_graph=chunk_cross_fitting.build_scenario_probabilities_by_graph(cross_fitting_plan),
-            ontology_context=cross_fitted_embeddings.DiseaseOntologyContext(
-                split_context.disease_names, split_context.disease_ontology_graph,
-                split_context.disease_ancestor_matrix),
-            embedding_dim=variant.node_embedding_dim)
+        node_embeddings_by_graph = compute_fold_node_embeddings(variant, graph_without_test_links, cross_fitting_plan,
+                                                                fold_index, seed_index, split_context)
     else:
         n_nodes = n_lncrnas + lncrna_disease_adjacency.shape[1] + graph_without_test_links.mirna_disease_adjacency.shape[0]
         node_embeddings_by_graph = torch.zeros(n_graphs, n_nodes, config.EMBEDDING_DIM)
@@ -386,10 +416,11 @@ def run_cross_validation(variant_tags, split_names, seed_index, fold_indices=Non
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "validation":     # python run_cross_validation.py validation <variant> <split> <seed> <fold>
+    # python run_cross_validation.py validation|embeddings <variant> <split> <seed> <fold>
+    if sys.argv[1] in ("validation", "embeddings"):
+        fold_function = run_validation_fold if sys.argv[1] == "validation" else run_embedding_fold
         variant_tag, split_name = sys.argv[2], sys.argv[3]
-        run_validation_fold(variant_tag, split_name, int(sys.argv[5]) - 1, int(sys.argv[4]),
-                            build_split_context(split_name))
+        fold_function(variant_tag, split_name, int(sys.argv[5]) - 1, int(sys.argv[4]), build_split_context(split_name))
         sys.exit()
     requested_variant, requested_split = sys.argv[1], sys.argv[2]
     variant_tags = list(config.VARIANTS_BY_TAG) if requested_variant == "all" else [requested_variant]

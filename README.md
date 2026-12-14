@@ -58,7 +58,11 @@ Things to know before a long run:
 
 ## GPU
 
-`--device cuda` (or `cuda:<k>`) moves the node-embedding models to the GPU: the masked VGAE, the structured-mask VGAE and GraphMAE. They take most of the run time. The pair classifier stays on the CPU, one thread per job, because a GPU does not speed up a network that small. All the parallel jobs share the GPU. Each one needs well under 1 GB of GPU memory, so any recent card works.
+`--device cuda` (or `cuda:<k>`) moves the node-embedding models to the GPU: the masked VGAE, the structured-mask VGAE and GraphMAE. They take most of the run time. The pair classifier stays on the CPU, one thread per job, because a GPU does not speed up a network that small.
+
+Each job first trains its fold's embeddings, then runs its classifier commands. At most `--n-gpu-jobs` processes (default 8) train on the GPU at a time. Each takes about 1–1.5 GB of GPU memory, so 8 fit on a 24 GB card, and a GPU is saturated by about that many anyway. Meanwhile, the other workers run classifier commands on the CPU. Check the memory with `nvidia-smi` during the quick test, and raise `--n-gpu-jobs` if there is room.
+
+Set `--n-jobs` to the number of vCPUs you rented. In a container, `nproc` and `os.cpu_count()` often report the whole host, for example 256, and the default `--n-jobs` would then start that many jobs.
 
 On a GPU image that comes with a CUDA build of torch, such as PyTorch 2.8.0 with CUDA 12.8, keep that torch. `pip install -r requirements.txt` leaves it in place, because `requirements.txt` asks only for `torch>=2.8`. Results from another torch version can differ in the last digits (torch 2.8.0 against 2.15.0: the same CPU embeddings, test AUCs within about 0.001).
 
@@ -68,10 +72,10 @@ On a GPU image that comes with a CUDA build of torch, such as PyTorch 2.8.0 with
 python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda)"
 
 # quick test: one fold of one GraphMAE variant, then read logs/experiments/<run id>/run.log
-python run_experiments.py --device cuda --variants five_features_with_graphmae_embeddings --splits dataset2_v2026 --folds 1
+python run_experiments.py --device cuda --n-jobs 32 --n-gpu-jobs 8 --variants five_features_with_graphmae_embeddings --splits dataset2_v2026 --folds 1
 
-# everything, as many parallel jobs as CPU cores
-nohup python run_experiments.py --device cuda > run.out 2>&1 &
+# everything: --n-jobs = rented vCPUs
+nohup python run_experiments.py --device cuda --n-jobs 32 --n-gpu-jobs 8 > run.out 2>&1 &
 ```
 
 On a GPU, the embedding part takes a fraction of its CPU time. The classifier part, about 10 CPU-core hours in all, then sets the duration, so give `--n-jobs` the number of CPU cores.

@@ -2,18 +2,22 @@
 
     python run_experiments.py [--variants all | <tag or pattern> ...] [--splits all | <split> ...] [--folds 1 ...]
                               [--n-jobs N]
-                              [--seed-index K] [--device cpu|cuda] [--dataset-dir DIR] [--disease-ontology-obo PATH]
+                              [--seed-index K] [--device cpu|cuda] [--n-gpu-jobs G] [--dataset-dir DIR]
+                              [--disease-ontology-obo PATH]
                               [--skip-validation] [--with-periodic-sensitivity] [--package-node-embeddings] [--dry-run]
 
 --variants takes tags of config.VARIANTS_BY_TAG or shell patterns ("five_features_with_graphmae_*"); default all.
 --device cuda trains the node-embedding models (masked VGAE, structured-mask VGAE, GraphMAE) on the GPU, with
-deterministic CUDA algorithms; the pair classifier stays on the CPU (one thread per job). The parallel jobs share the
-GPU.
+deterministic CUDA algorithms; the pair classifier stays on the CPU (one thread per job). At most --n-gpu-jobs
+processes (default 8) train embeddings on the GPU at a time, which bounds the GPU memory (about 1-1.5 GB each); the
+other workers run the classifier commands meanwhile. --n-jobs should be the number of vCPUs actually rented: in a
+container, os.cpu_count() can report the whole host.
 
 One job per (split, fold, node-embedding model and size): the variants that read the same node embeddings of a fold
-run one after the other in one job, so every embedding model is trained once per graph (cache/node_embeddings/). For
-each of its variants a job runs run_cross_validation.py (test pairs) and, for the linear-encoding variants, the
-validation AUC (run_cross_validation.py validation). The jobs of the slowest embedding models start first. Every
+run one after the other in one job, so every embedding model is trained once per graph (cache/node_embeddings/). A
+job first trains its fold's embeddings (run_cross_validation.py embeddings), then, for each of its variants, runs
+run_cross_validation.py (test pairs) and, for the linear-encoding variants, the validation AUC
+(run_cross_validation.py validation). The jobs of the slowest embedding models start first. Every
 finished result is cached, so a run that was stopped resumes where it stopped when it is started again.
 
 Logs, in logs/experiments/<run id>/: run.log (machine, versions, settings, every job's start, end, duration and exit
@@ -32,7 +36,7 @@ import sys
 import tarfile
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import deque
 from dataclasses import dataclass, field
 
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -50,6 +54,7 @@ class Job:
     embedding_key: str                      # e.g. "graphmae_dim256", "no_embeddings"
     start_rank: tuple
     commands: list = field(default_factory=list)   # each: list of arguments after the Python executable
+    embedding_command: list = None          # run first, under a GPU slot; None for the jobs without embeddings
 
     @property
     def name(self):
@@ -65,6 +70,8 @@ def _parse_arguments():
     parser.add_argument("--n-jobs", type=int, default=os.cpu_count(), help="parallel jobs, one thread each")
     parser.add_argument("--seed-index", type=int, default=0)
     parser.add_argument("--device", default="cpu", help="device of the node-embedding models: cpu, cuda or cuda:<k>")
+    parser.add_argument("--n-gpu-jobs", type=int, default=8,
+                        help="with a GPU device: at most this many processes train node embeddings at a time")
     parser.add_argument("--dataset-dir", help="folder holding the split folders (default: config.DATASET_DIR)")
     parser.add_argument("--disease-ontology-obo", help="path of doid.obo (default: config.DISEASE_ONTOLOGY_OBO_PATH)")
     parser.add_argument("--skip-validation", action="store_true", help="no validation AUC for the linear variants")
@@ -113,6 +120,8 @@ def build_jobs(config, variant_tags, split_names, fold_numbers, seed_index, use_
                 job = jobs_by_key.setdefault((split_name, fold_number, embedding_key),
                                              Job(split_name, fold_number, embedding_key, start_rank))
                 fold_arguments = [split_name, str(seed_index), str(fold_number)]
+                if variant.use_node_embeddings and job.embedding_command is None:
+                    job.embedding_command = ["run_cross_validation.py", "embeddings", variant_tag] + fold_arguments
                 job.commands.append(["run_cross_validation.py", variant_tag] + fold_arguments)
                 if use_validation and variant.feature_encoding == "linear":
                     job.commands.append(["run_cross_validation.py", "validation", variant_tag] + fold_arguments)
@@ -123,18 +132,19 @@ def build_jobs(config, variant_tags, split_names, fold_numbers, seed_index, use_
                               -base_variant.node_embedding_dim)
                 job = jobs_by_key.setdefault((split_name, fold_number, embedding_key),
                                              Job(split_name, fold_number, embedding_key, start_rank))
+                if job.embedding_command is None:
+                    job.embedding_command = ["run_cross_validation.py", "embeddings", PERIODIC_SENSITIVITY_BASE_VARIANT,
+                                             split_name, str(seed_index), str(fold_number)]
                 job.commands.append(["run_periodic_sensitivity.py", PERIODIC_SENSITIVITY_BASE_VARIANT, split_name,
                                      str(seed_index), str(fold_number)])
     return sorted(jobs_by_key.values(), key=lambda job: job.start_rank)
 
 
-def run_job(job, job_log_dir, run_logger):
-    """Run the job's commands one after the other into its log; returns (job, n failed commands, seconds)."""
-    start_time = time.time()
-    run_logger.info(f"start  {job.name} ({len(job.commands)} commands)")
+def _run_commands(job, commands, job_log_dir, run_logger):
+    """Run commands one after the other into the job's log; returns the number of failed commands."""
     n_failed_commands = 0
     with open(f"{job_log_dir}/{job.name}.log", "a") as job_log:
-        for command in job.commands:
+        for command in commands:
             command_start_time = time.time()
             job_log.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] $ python {' '.join(command)}\n")
             job_log.flush()
@@ -147,7 +157,88 @@ def run_job(job, job_log_dir, run_logger):
                 n_failed_commands += 1
                 run_logger.error(f"failed {job.name}: python {' '.join(command)} "
                                  f"(exit code {completed_process.returncode}, see jobs/{job.name}.log)")
-    return job, n_failed_commands, time.time() - start_time
+    return n_failed_commands
+
+
+class JobScheduler:
+    """Runs the jobs on n_jobs worker threads, in start order. A job with node embeddings first runs its embedding
+    command while it holds one of n_gpu_slots slots (so that at most n_gpu_slots processes train on the GPU at a time),
+    then its other commands without a slot. A free worker takes an embedding command when a slot is free, else the
+    commands of a job whose embeddings are done or that has none. When the embedding command fails, the job's other
+    commands are skipped: they would train the embeddings again, outside the slots."""
+
+    def __init__(self, jobs, n_gpu_slots, job_log_dir, run_logger):
+        self.jobs_waiting_for_embeddings = deque(job for job in jobs if job.embedding_command)
+        self.jobs_ready_for_commands = deque(job for job in jobs if not job.embedding_command)
+        self.n_free_gpu_slots = n_gpu_slots
+        self.n_running_embedding_commands = 0
+        self.condition = threading.Condition()
+        self.job_log_dir = job_log_dir
+        self.run_logger = run_logger
+        self.n_jobs = len(jobs)
+        self.n_finished_jobs = 0
+        self.failed_job_names = []
+        self.start_time = time.time()
+        self.start_time_by_job_name = {}
+
+    def _take_task(self):
+        """("embedding" or "commands", job), or None when no work is left."""
+        with self.condition:
+            while True:
+                if self.jobs_waiting_for_embeddings and self.n_free_gpu_slots > 0:
+                    self.n_free_gpu_slots -= 1
+                    self.n_running_embedding_commands += 1
+                    return "embedding", self.jobs_waiting_for_embeddings.popleft()
+                if self.jobs_ready_for_commands:
+                    return "commands", self.jobs_ready_for_commands.popleft()
+                if not self.jobs_waiting_for_embeddings and self.n_running_embedding_commands == 0:
+                    return None
+                self.condition.wait()
+
+    def _record_finished_job(self, job, n_failed_commands, job_seconds):
+        """Called with the condition held."""
+        self.n_finished_jobs += 1
+        if n_failed_commands:
+            self.failed_job_names.append(job.name)
+        self.run_logger.info(f"finish {job.name}: {job_seconds / 60:.1f} min, {n_failed_commands} failed commands | "
+                             f"{self.n_finished_jobs}/{self.n_jobs} jobs done, "
+                             f"{(time.time() - self.start_time) / 3600:.2f} h elapsed")
+
+    def _run_worker(self):
+        while (task := self._take_task()) is not None:
+            task_kind, job = task
+            if task_kind == "embedding":
+                with self.condition:
+                    self.start_time_by_job_name[job.name] = time.time()
+                self.run_logger.info(f"start  {job.name}: embeddings")
+                n_failed_commands = _run_commands(job, [job.embedding_command], self.job_log_dir, self.run_logger)
+                with self.condition:
+                    self.n_free_gpu_slots += 1
+                    self.n_running_embedding_commands -= 1
+                    if n_failed_commands:
+                        self.run_logger.error(f"skip   {job.name}: its embeddings failed")
+                        self._record_finished_job(job, n_failed_commands + len(job.commands),
+                                                  time.time() - self.start_time_by_job_name[job.name])
+                    else:
+                        self.jobs_ready_for_commands.appendleft(job)
+                    self.condition.notify_all()
+            else:
+                with self.condition:
+                    job_start_time = self.start_time_by_job_name.setdefault(job.name, time.time())
+                self.run_logger.info(f"start  {job.name} ({len(job.commands)} commands)")
+                n_failed_commands = _run_commands(job, job.commands, self.job_log_dir, self.run_logger)
+                with self.condition:
+                    self._record_finished_job(job, n_failed_commands, time.time() - job_start_time)
+                    self.condition.notify_all()
+
+    def run(self, n_jobs):
+        """Run every job; returns the names of the jobs with a failed command."""
+        workers = [threading.Thread(target=self._run_worker, daemon=True) for _ in range(n_jobs)]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join()
+        return self.failed_job_names
 
 
 def _build_run_logger(run_log_path):
@@ -241,7 +332,9 @@ def main():
                       not arguments.skip_validation, arguments.with_periodic_sensitivity)
     if arguments.dry_run:
         for job in jobs:
-            print(job.name, *[" ".join(command) for command in job.commands], sep="\n    ")
+            embedding_lines = ([" ".join(job.embedding_command) + "   (first, under a GPU slot)"]
+                               if job.embedding_command else [])
+            print(job.name, *embedding_lines, *[" ".join(command) for command in job.commands], sep="\n    ")
         print(f"{len(jobs)} jobs, {sum(len(job.commands) for job in jobs)} commands, {len(variant_tags)} variants")
         return
 
@@ -268,20 +361,9 @@ def main():
     run_logger.info("variants: " + ", ".join(variant_tags))
 
     start_time = time.time()
-    failed_job_names = []
-    n_finished_jobs = 0
-    progress_lock = threading.Lock()
-    with ThreadPoolExecutor(max_workers=arguments.n_jobs) as executor:
-        job_futures = [executor.submit(run_job, job, job_log_dir, run_logger) for job in jobs]
-        for job_future in as_completed(job_futures):
-            job, n_failed_commands, job_seconds = job_future.result()
-            with progress_lock:
-                n_finished_jobs += 1
-                if n_failed_commands:
-                    failed_job_names.append(job.name)
-                elapsed_hours = (time.time() - start_time) / 3600
-                run_logger.info(f"finish {job.name}: {job_seconds / 60:.1f} min, {n_failed_commands} failed commands"
-                                f" | {n_finished_jobs}/{len(jobs)} jobs done, {elapsed_hours:.2f} h elapsed")
+    n_gpu_slots = arguments.n_jobs if arguments.device == "cpu" else min(arguments.n_gpu_jobs, arguments.n_jobs)
+    run_logger.info(f"at most {n_gpu_slots} processes train node embeddings at a time")
+    failed_job_names = JobScheduler(jobs, n_gpu_slots, job_log_dir, run_logger).run(arguments.n_jobs)
 
     write_summaries(run_logger, split_names, arguments.seed_index, arguments.with_periodic_sensitivity)
     archive_path, n_archived_paths = package_results(run_id, run_dir, arguments.package_node_embeddings)
