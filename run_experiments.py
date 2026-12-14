@@ -14,14 +14,15 @@ other workers run the classifier commands meanwhile. --n-jobs should be the numb
 container, os.cpu_count() can report the whole host.
 
 One job per (split, fold, node-embedding model and size): the variants that read the same node embeddings of a fold
-run one after the other in one job, so every embedding model is trained once per graph (cache/node_embeddings/). A
-job first trains its fold's embeddings (run_cross_validation.py embeddings), then, for each of its variants, runs
-run_cross_validation.py (test pairs) and, for the linear-encoding variants, the validation AUC
-(run_cross_validation.py validation). The jobs of the slowest embedding models start first. Every
+form one job, so every embedding model is trained once per graph (cache/node_embeddings/). A job first trains its
+fold's embeddings (run_cross_validation.py embeddings), then, in parallel on the free workers, for each of its variants
+runs run_cross_validation.py (test pairs) and, for the linear-encoding variants, the validation AUC
+(run_cross_validation.py validation). Start order: EMBEDDING_MODEL_START_RANK. Every
 finished result is cached, so a run that was stopped resumes where it stopped when it is started again.
 
-Logs, in logs/experiments/<run id>/: run.log (machine, versions, settings, every job's start, end, duration and exit
-code, failures) and jobs/<split>_fold<k>_<embeddings>.log (the output of the job's commands). At the end: the
+Logs, in logs/experiments/<run id>/: run.log (machine, versions, settings, every job's start, end, duration and
+failures) and jobs/<split>_fold<k>_<embeddings>/<index>_<command>.log (the output of each command, with its exit code
+and duration). At the end: the
 summaries (logs/cross_fitted_ldagm/summary_<split>.csv, validation_summary.csv) and results_<run id>.tar.gz with the
 fold results, the validation results, the summaries and the logs: the file to send back.
 """
@@ -42,8 +43,10 @@ from dataclasses import dataclass, field
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 SPLIT_NAMES = ("dataset2_v2026", "dataset1_v2026_leaf", "dataset2_v2026_leaf")
 N_FOLDS = 5
-# start order of the jobs: the slowest node-embedding models first, then the larger embeddings
-EMBEDDING_MODEL_START_RANK = {"graphmae": 0, "structured_masked_vgae": 1, "masked_vgae": 2, "no_embeddings": 3}
+# start order of the jobs: the masked VGAE first (fast to train, and most variants read it, so their classifier commands
+# keep the CPUs busy while GraphMAE holds the GPU), then GraphMAE (larger embeddings first), then the structured-mask
+# VGAE (slow on the CPU side, light on the GPU); the jobs without embeddings are ready from the start
+EMBEDDING_MODEL_START_RANK = {"masked_vgae": 0, "graphmae": 1, "structured_masked_vgae": 2, "no_embeddings": 3}
 PERIODIC_SENSITIVITY_BASE_VARIANT = "five_features_with_embeddings_concatenated_hidden_dim_100"
 
 
@@ -140,36 +143,36 @@ def build_jobs(config, variant_tags, split_names, fold_numbers, seed_index, use_
     return sorted(jobs_by_key.values(), key=lambda job: job.start_rank)
 
 
-def _run_commands(job, commands, job_log_dir, run_logger):
-    """Run commands one after the other into the job's log; returns the number of failed commands."""
-    n_failed_commands = 0
-    with open(f"{job_log_dir}/{job.name}.log", "a") as job_log:
-        for command in commands:
-            command_start_time = time.time()
-            job_log.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] $ python {' '.join(command)}\n")
-            job_log.flush()
-            completed_process = subprocess.run([sys.executable] + command, cwd=REPO_DIR, stdout=job_log,
-                                               stderr=subprocess.STDOUT, env=os.environ.copy())
-            job_log.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] exit code {completed_process.returncode}, "
+def _run_command(command, command_log_path):
+    """Run one command (arguments after the Python executable) into its own log; returns its exit code."""
+    with open(command_log_path, "a") as command_log:
+        command_start_time = time.time()
+        command_log.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] $ python {' '.join(command)}\n")
+        command_log.flush()
+        completed_process = subprocess.run([sys.executable] + command, cwd=REPO_DIR, stdout=command_log,
+                                           stderr=subprocess.STDOUT, env=os.environ.copy())
+        command_log.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] exit code {completed_process.returncode}, "
                           f"{time.time() - command_start_time:.0f}s\n")
-            job_log.flush()
-            if completed_process.returncode != 0:
-                n_failed_commands += 1
-                run_logger.error(f"failed {job.name}: python {' '.join(command)} "
-                                 f"(exit code {completed_process.returncode}, see jobs/{job.name}.log)")
-    return n_failed_commands
+    return completed_process.returncode
+
+
+def _build_command_log_name(command_index, command):
+    """e.g. "03_run_cross_validation_validation_five_features_with_embeddings.log" (index 00 = the embeddings)."""
+    return f"{command_index:02d}_{os.path.splitext(command[0])[0]}_{'_'.join(command[1:-3])}.log"
 
 
 class JobScheduler:
-    """Runs the jobs on n_jobs worker threads, in start order. A job with node embeddings first runs its embedding
-    command while it holds one of n_gpu_slots slots (so that at most n_gpu_slots processes train on the GPU at a time),
-    then its other commands without a slot. A free worker takes an embedding command when a slot is free, else the
-    commands of a job whose embeddings are done or that has none. When the embedding command fails, the job's other
-    commands are skipped: they would train the embeddings again, outside the slots."""
+    """Runs the jobs' commands on n_jobs worker threads, in job start order. A job with node embeddings first runs its
+    embedding command while it holds one of n_gpu_slots slots (so that at most n_gpu_slots processes train on the GPU at
+    a time); its other commands then read the cached embeddings, need no slot and run in parallel on any free workers.
+    A free worker takes an embedding command when a slot is free, else a command whose job's embeddings are done (or
+    has none). When an embedding command fails, the job's other commands are skipped: they would train the embeddings
+    again, outside the slots. Each command logs to jobs/<job name>/<index>_<command>.log."""
 
     def __init__(self, jobs, n_gpu_slots, job_log_dir, run_logger):
         self.jobs_waiting_for_embeddings = deque(job for job in jobs if job.embedding_command)
-        self.jobs_ready_for_commands = deque(job for job in jobs if not job.embedding_command)
+        self.ready_commands = deque((job, command_index, command) for job in jobs if not job.embedding_command
+                                    for command_index, command in enumerate(job.commands, start=1))
         self.n_free_gpu_slots = n_gpu_slots
         self.n_running_embedding_commands = 0
         self.condition = threading.Condition()
@@ -180,56 +183,70 @@ class JobScheduler:
         self.failed_job_names = []
         self.start_time = time.time()
         self.start_time_by_job_name = {}
+        self.n_remaining_commands_by_job_name = {job.name: len(job.commands) for job in jobs}
+        self.n_failed_commands_by_job_name = {job.name: 0 for job in jobs}
+        for job in jobs:
+            os.makedirs(f"{job_log_dir}/{job.name}", exist_ok=True)
 
     def _take_task(self):
-        """("embedding" or "commands", job), or None when no work is left."""
+        """("embedding", job, 0, command) or ("command", job, index, command), or None when no work is left."""
         with self.condition:
             while True:
                 if self.jobs_waiting_for_embeddings and self.n_free_gpu_slots > 0:
                     self.n_free_gpu_slots -= 1
                     self.n_running_embedding_commands += 1
-                    return "embedding", self.jobs_waiting_for_embeddings.popleft()
-                if self.jobs_ready_for_commands:
-                    return "commands", self.jobs_ready_for_commands.popleft()
+                    job = self.jobs_waiting_for_embeddings.popleft()
+                    return "embedding", job, 0, job.embedding_command
+                if self.ready_commands:
+                    return ("command",) + self.ready_commands.popleft()
                 if not self.jobs_waiting_for_embeddings and self.n_running_embedding_commands == 0:
                     return None
                 self.condition.wait()
 
-    def _record_finished_job(self, job, n_failed_commands, job_seconds):
+    def _record_finished_job(self, job):
         """Called with the condition held."""
         self.n_finished_jobs += 1
+        n_failed_commands = self.n_failed_commands_by_job_name[job.name]
         if n_failed_commands:
             self.failed_job_names.append(job.name)
+        job_seconds = time.time() - self.start_time_by_job_name[job.name]
         self.run_logger.info(f"finish {job.name}: {job_seconds / 60:.1f} min, {n_failed_commands} failed commands | "
                              f"{self.n_finished_jobs}/{self.n_jobs} jobs done, "
                              f"{(time.time() - self.start_time) / 3600:.2f} h elapsed")
 
     def _run_worker(self):
         while (task := self._take_task()) is not None:
-            task_kind, job = task
-            if task_kind == "embedding":
-                with self.condition:
+            task_kind, job, command_index, command = task
+            with self.condition:
+                if job.name not in self.start_time_by_job_name:
                     self.start_time_by_job_name[job.name] = time.time()
-                self.run_logger.info(f"start  {job.name}: embeddings")
-                n_failed_commands = _run_commands(job, [job.embedding_command], self.job_log_dir, self.run_logger)
-                with self.condition:
+                    self.run_logger.info(f"start  {job.name} ({len(job.commands)} commands"
+                                         + (" after its embeddings)" if job.embedding_command else ")"))
+            exit_code = _run_command(command, f"{self.job_log_dir}/{job.name}/"
+                                              f"{_build_command_log_name(command_index, command)}")
+            with self.condition:
+                if exit_code != 0:
+                    self.n_failed_commands_by_job_name[job.name] += 1
+                    self.run_logger.error(f"failed {job.name}: python {' '.join(command)} (exit code {exit_code}, "
+                                          f"see jobs/{job.name}/)")
+                if task_kind == "embedding":
                     self.n_free_gpu_slots += 1
                     self.n_running_embedding_commands -= 1
-                    if n_failed_commands:
+                    if exit_code != 0:
                         self.run_logger.error(f"skip   {job.name}: its embeddings failed")
-                        self._record_finished_job(job, n_failed_commands + len(job.commands),
-                                                  time.time() - self.start_time_by_job_name[job.name])
+                        self.n_failed_commands_by_job_name[job.name] += len(job.commands)
+                        self._record_finished_job(job)
+                    elif job.commands:
+                        self.run_logger.info(f"ready  {job.name}: embeddings done")
+                        self.ready_commands.extendleft(reversed([
+                            (job, index, job_command) for index, job_command in enumerate(job.commands, start=1)]))
                     else:
-                        self.jobs_ready_for_commands.appendleft(job)
-                    self.condition.notify_all()
-            else:
-                with self.condition:
-                    job_start_time = self.start_time_by_job_name.setdefault(job.name, time.time())
-                self.run_logger.info(f"start  {job.name} ({len(job.commands)} commands)")
-                n_failed_commands = _run_commands(job, job.commands, self.job_log_dir, self.run_logger)
-                with self.condition:
-                    self._record_finished_job(job, n_failed_commands, time.time() - job_start_time)
-                    self.condition.notify_all()
+                        self._record_finished_job(job)
+                else:
+                    self.n_remaining_commands_by_job_name[job.name] -= 1
+                    if self.n_remaining_commands_by_job_name[job.name] == 0:
+                        self._record_finished_job(job)
+                self.condition.notify_all()
 
     def run(self, n_jobs):
         """Run every job; returns the names of the jobs with a failed command."""

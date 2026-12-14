@@ -319,3 +319,8 @@ embeddings (its output was replaced by zeros).
   8; with `--device cpu` there are `--n-jobs` slots), then its classifier commands without a slot (`JobScheduler`). This
   bounds the GPU memory (about 1-1.5 GB per training process, so 32 at once would not fit a 24 GB card) and keeps the
   other workers on the classifier meanwhile. Tested on MPS with one slot and on the CPU.
+- 2026-12-14: `run_experiments.py` runs a job's classifier commands in parallel once its embeddings are cached (one
+  log per command: `jobs/<job>/<index>_<command>.log`), and starts the masked-VGAE jobs first, then GraphMAE, then the
+  structured-mask VGAE (`EMBEDDING_MODEL_START_RANK`). Measured on an RTX 3090 + 32 vCPU (torch 2.8.0): GraphMAE 20 s
+  per graph (one process, GPU about 62% busy while training), classifier commands about 88 s each (about 2.4 times
+  the Apple M1 Pro's), so a job's 30-odd commands in sequence left most vCPUs idle at the end of a run.

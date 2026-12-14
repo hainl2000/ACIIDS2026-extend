@@ -60,7 +60,7 @@ Things to know before a long run:
 
 `--device cuda` (or `cuda:<k>`) moves the node-embedding models to the GPU: the masked VGAE, the structured-mask VGAE and GraphMAE. They take most of the run time. The pair classifier stays on the CPU, one thread per job, because a GPU does not speed up a network that small.
 
-Each job first trains its fold's embeddings, then runs its classifier commands. At most `--n-gpu-jobs` processes (default 8) train on the GPU at a time. Each takes about 1–1.5 GB of GPU memory, so 8 fit on a 24 GB card, and a GPU is saturated by about that many anyway. Meanwhile, the other workers run classifier commands on the CPU. Check the memory with `nvidia-smi` during the quick test, and raise `--n-gpu-jobs` if there is room.
+Each job first trains its fold's embeddings. Its classifier commands then read the cached embeddings and run in parallel on the free workers. At most `--n-gpu-jobs` processes (default 8) train on the GPU at a time. Each takes about 1–1.5 GB of GPU memory, so 8 fit on a 24 GB card, and a GPU is saturated by about that many anyway. Meanwhile, the other workers run classifier commands on the CPU. Check the memory with `nvidia-smi` during the quick test, and raise `--n-gpu-jobs` if there is room.
 
 Set `--n-jobs` to the number of vCPUs you rented. In a container, `nproc` and `os.cpu_count()` often report the whole host, for example 256, and the default `--n-jobs` would then start that many jobs.
 
@@ -91,7 +91,7 @@ Embeddings trained on a GPU differ from CPU ones in the last digits:
 `logs/experiments/<run id>/` holds the logs of a run:
 
 - `run.log`: the machine, the library versions, the settings, every job's start, end, duration and exit code, and the summary tables.
-- `jobs/<split>_fold<k>_<embeddings>.log`: the full output of each job.
+- `jobs/<split>_fold<k>_<embeddings>/<index>_<command>.log`: the full output of each command, with its exit code and duration (index `00` is the embedding training).
 
 `logs/cross_fitted_ldagm/` holds the summaries:
 
