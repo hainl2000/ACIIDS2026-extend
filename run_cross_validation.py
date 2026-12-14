@@ -70,8 +70,16 @@ def build_split_context(split_name):
                         degree_matched_negative_pairs=dataset_files.load_degree_matched_negative_pairs(split_name))
 
 
+def build_device_suffix(variant_tag):
+    """"_<device type>" in the result file names of a variant with node embeddings trained on another device than the
+    CPU (config.EMBEDDING_DEVICE), so its results never mix with CPU ones; "" otherwise."""
+    device_type = torch.device(config.EMBEDDING_DEVICE).type
+    return f"_{device_type}" if device_type != "cpu" and config.VARIANTS_BY_TAG[variant_tag].use_node_embeddings else ""
+
+
 def build_fold_result_path(variant_tag, split_name, seed_index, fold_index):
-    return f"{config.CACHE_DIR}/{MODEL_NAME}_{variant_tag}_{split_name}_seed{seed_index}_fold{fold_index + 1}.npz"
+    return (f"{config.CACHE_DIR}/{MODEL_NAME}_{variant_tag}_{split_name}_seed{seed_index}_fold{fold_index + 1}"
+            f"{build_device_suffix(variant_tag)}.npz")
 
 
 def _quantile_normalize(train_features_by_version, version_probabilities, test_features_by_set):
@@ -290,7 +298,8 @@ def run_fold(variant_tag, split_name, fold_index, seed_index, split_context):
                    "unlinked_lncrna_share": cross_fitting_plan.unlinked_lncrna_share,
                    "n_graphs": len(cross_fitting_plan.graph_adjacencies),
                    "n_train_pairs": len(fold_inputs.pairs_by_set["train"]),
-                   "n_used_train_pairs": len(fold_inputs.used_train_pairs)}
+                   "n_used_train_pairs": len(fold_inputs.used_train_pairs),
+                   "embedding_device": config.EMBEDDING_DEVICE if variant.use_node_embeddings else "none"}
     if periodic_encoding_settings is not None:
         # settings as rows (frequency_init_std, n_frequencies, embedding_dim), in the order they were tried
         fold_result["tried_periodic_settings"] = np.array([dataclasses.astuple(settings)
@@ -313,7 +322,7 @@ def run_fold(variant_tag, split_name, fold_index, seed_index, split_context):
 
 def build_validation_result_path(variant_tag, split_name, seed_index, fold_index):
     return (f"{config.CACHE_DIR}/{MODEL_NAME}_validation_{variant_tag}_{split_name}_seed{seed_index}_"
-            f"fold{fold_index + 1}.npz")
+            f"fold{fold_index + 1}{build_device_suffix(variant_tag)}.npz")
 
 
 def run_validation_fold(variant_tag, split_name, fold_index, seed_index, split_context):
@@ -328,7 +337,8 @@ def run_validation_fold(variant_tag, split_name, fold_index, seed_index, split_c
     validation_holdout = build_validation_holdout(fold_inputs, fold_index, seed_index)
     validation_result = {"holdout_validation_auc": compute_holdout_validation_auc(
                              variant, fold_inputs, validation_holdout, None, fold_index, seed_index),
-                         "n_validation_pairs": int(validation_holdout.validation_pair_mask.sum())}
+                         "n_validation_pairs": int(validation_holdout.validation_pair_mask.sum()),
+                         "embedding_device": config.EMBEDDING_DEVICE if variant.use_node_embeddings else "none"}
     _save_npz(result_path, validation_result)
     print(f"  [{split_name}] {variant_tag} seed {seed_index} fold {fold_index + 1}: validation AUC "
           f"{validation_result['holdout_validation_auc']:.4f}", flush=True)

@@ -1,10 +1,14 @@
 """Run the experiment variants on every split and fold in parallel, log everything, then package the results.
 
-    python run_experiments.py [--variants all | <tag or pattern> ...] [--splits all | <split> ...] [--n-jobs N]
-                              [--seed-index K] [--dataset-dir DIR] [--disease-ontology-obo PATH]
+    python run_experiments.py [--variants all | <tag or pattern> ...] [--splits all | <split> ...] [--folds 1 ...]
+                              [--n-jobs N]
+                              [--seed-index K] [--device cpu|cuda] [--dataset-dir DIR] [--disease-ontology-obo PATH]
                               [--skip-validation] [--with-periodic-sensitivity] [--package-node-embeddings] [--dry-run]
 
 --variants takes tags of config.VARIANTS_BY_TAG or shell patterns ("five_features_with_graphmae_*"); default all.
+--device cuda trains the node-embedding models (masked VGAE, structured-mask VGAE, GraphMAE) on the GPU, with
+deterministic CUDA algorithms; the pair classifier stays on the CPU (one thread per job). The parallel jobs share the
+GPU.
 
 One job per (split, fold, node-embedding model and size): the variants that read the same node embeddings of a fold
 run one after the other in one job, so every embedding model is trained once per graph (cache/node_embeddings/). For
@@ -56,8 +60,11 @@ def _parse_arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--variants", nargs="+", default=["all"])
     parser.add_argument("--splits", nargs="+", default=["all"])
+    parser.add_argument("--folds", nargs="+", type=int, default=list(range(1, N_FOLDS + 1)),
+                        help="fold numbers (1-5); a quick test: --folds 1")
     parser.add_argument("--n-jobs", type=int, default=os.cpu_count(), help="parallel jobs, one thread each")
     parser.add_argument("--seed-index", type=int, default=0)
+    parser.add_argument("--device", default="cpu", help="device of the node-embedding models: cpu, cuda or cuda:<k>")
     parser.add_argument("--dataset-dir", help="folder holding the split folders (default: config.DATASET_DIR)")
     parser.add_argument("--disease-ontology-obo", help="path of doid.obo (default: config.DISEASE_ONTOLOGY_OBO_PATH)")
     parser.add_argument("--skip-validation", action="store_true", help="no validation AUC for the linear variants")
@@ -76,6 +83,7 @@ def _set_data_paths(arguments):
     if arguments.disease_ontology_obo:
         os.environ["ACIIDS_DISEASE_ONTOLOGY_OBO_PATH"] = os.path.abspath(arguments.disease_ontology_obo)
     os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["ACIIDS_EMBEDDING_DEVICE"] = arguments.device
 
 
 def choose_variant_tags(requested_variants, variant_tags):
@@ -91,11 +99,11 @@ def choose_variant_tags(requested_variants, variant_tags):
     return chosen_tags
 
 
-def build_jobs(config, variant_tags, split_names, seed_index, use_validation, use_periodic_sensitivity):
+def build_jobs(config, variant_tags, split_names, fold_numbers, seed_index, use_validation, use_periodic_sensitivity):
     """[Job] in start order."""
     jobs_by_key = {}
     for split_name in split_names:
-        for fold_number in range(1, N_FOLDS + 1):
+        for fold_number in fold_numbers:
             for variant_tag in variant_tags:
                 variant = config.VARIANTS_BY_TAG[variant_tag]
                 embedding_model = variant.node_embedding_model if variant.use_node_embeddings else "no_embeddings"
@@ -111,10 +119,10 @@ def build_jobs(config, variant_tags, split_names, seed_index, use_validation, us
             if use_periodic_sensitivity:
                 base_variant = config.VARIANTS_BY_TAG[PERIODIC_SENSITIVITY_BASE_VARIANT]
                 embedding_key = f"{base_variant.node_embedding_model}_dim{base_variant.node_embedding_dim}"
-                job = jobs_by_key.setdefault(
-                    (split_name, fold_number, embedding_key),
-                    Job(split_name, fold_number, embedding_key,
-                        (EMBEDDING_MODEL_START_RANK[base_variant.node_embedding_model], -base_variant.node_embedding_dim)))
+                start_rank = (EMBEDDING_MODEL_START_RANK[base_variant.node_embedding_model],
+                              -base_variant.node_embedding_dim)
+                job = jobs_by_key.setdefault((split_name, fold_number, embedding_key),
+                                             Job(split_name, fold_number, embedding_key, start_rank))
                 job.commands.append(["run_periodic_sensitivity.py", PERIODIC_SENSITIVITY_BASE_VARIANT, split_name,
                                      str(seed_index), str(fold_number)])
     return sorted(jobs_by_key.values(), key=lambda job: job.start_rank)
@@ -158,6 +166,12 @@ def _log_machine(run_logger, arguments, config):
                     f"{os.cpu_count()} CPUs; Python {platform.python_version()}")
     run_logger.info(f"versions: numpy {numpy.__version__}, pandas {pandas.__version__}, scikit-learn "
                     f"{sklearn.__version__}, torch {torch.__version__}")
+    if torch.device(config.EMBEDDING_DEVICE).type == "cuda":
+        gpu_name = torch.cuda.get_device_name(config.EMBEDDING_DEVICE)
+        run_logger.info(f"embedding device: {config.EMBEDDING_DEVICE}, {gpu_name}, CUDA {torch.version.cuda}, "
+                        f"CUBLAS_WORKSPACE_CONFIG={os.environ.get('CUBLAS_WORKSPACE_CONFIG')}")
+    else:
+        run_logger.info(f"embedding device: {config.EMBEDDING_DEVICE}")
     run_logger.info(f"arguments: {vars(arguments)}")
     run_logger.info(f"data: DATASET_DIR={os.path.abspath(config.DATASET_DIR)}, "
                     f"DISEASE_ONTOLOGY_OBO_PATH={os.path.abspath(config.DISEASE_ONTOLOGY_OBO_PATH)}")
@@ -182,8 +196,8 @@ def write_summaries(run_logger, split_names, seed_index, use_periodic_sensitivit
     validation_rows = []
     for split_name in split_names:
         for variant_tag in variant_tags:
-            result_paths = [run_cross_validation.build_validation_result_path(variant_tag, split_name, seed_index,
-                                                                              fold_index) for fold_index in range(N_FOLDS)]
+            result_paths = [run_cross_validation.build_validation_result_path(
+                variant_tag, split_name, seed_index, fold_index) for fold_index in range(N_FOLDS)]
             if all(map(os.path.exists, result_paths)):
                 validation_rows.append({"variant": variant_tag, "split": split_name, "seed_index": seed_index,
                                         "validation_auc_mean": np.mean([float(np.load(path)["holdout_validation_auc"])
@@ -222,8 +236,9 @@ def main():
     variant_tags = choose_variant_tags(arguments.variants, config.VARIANTS_BY_TAG)
     split_names = list(SPLIT_NAMES) if arguments.splits == ["all"] else arguments.splits
     assert all(split_name in config.SPLITS for split_name in split_names), f"splits: {list(config.SPLITS)}"
-    jobs = build_jobs(config, variant_tags, split_names, arguments.seed_index, not arguments.skip_validation,
-                      arguments.with_periodic_sensitivity)
+    assert all(1 <= fold_number <= N_FOLDS for fold_number in arguments.folds), f"folds: 1-{N_FOLDS}"
+    jobs = build_jobs(config, variant_tags, split_names, arguments.folds, arguments.seed_index,
+                      not arguments.skip_validation, arguments.with_periodic_sensitivity)
     if arguments.dry_run:
         for job in jobs:
             print(job.name, *[" ".join(command) for command in job.commands], sep="\n    ")
@@ -235,6 +250,11 @@ def main():
     job_log_dir = f"{run_dir}/jobs"
     os.makedirs(job_log_dir, exist_ok=True)
     run_logger = _build_run_logger(f"{run_dir}/run.log")
+    import torch
+    if torch.device(arguments.device).type == "cuda" and not torch.cuda.is_available():
+        run_logger.error(f"--device {arguments.device}: CUDA is not available to this torch build "
+                         f"({torch.__version__})")
+        sys.exit(1)
     _log_machine(run_logger, arguments, config)
     missing_split_dirs = [split_name for split_name in split_names
                           if not os.path.isdir(f"{config.DATASET_DIR}/{split_name}")]
@@ -243,7 +263,8 @@ def main():
                          f"or {config.DISEASE_ONTOLOGY_OBO_PATH}; see README.md")
         sys.exit(1)
     run_logger.info(f"{len(jobs)} jobs, {sum(len(job.commands) for job in jobs)} commands, {len(variant_tags)} "
-                    f"variants x {len(split_names)} splits x {N_FOLDS} folds, {arguments.n_jobs} in parallel")
+                    f"variants x {len(split_names)} splits x {len(arguments.folds)} folds, "
+                    f"{arguments.n_jobs} in parallel")
     run_logger.info("variants: " + ", ".join(variant_tags))
 
     start_time = time.time()

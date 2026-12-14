@@ -10,6 +10,11 @@ from dataclasses import dataclass
 # Ontology (doid.obo); the environment variables ACIIDS_DATASET_DIR and ACIIDS_DISEASE_ONTOLOGY_OBO_PATH override them
 DATASET_DIR = os.environ.get("ACIIDS_DATASET_DIR", "./data/our_dataset")
 DISEASE_ONTOLOGY_OBO_PATH = os.environ.get("ACIIDS_DISEASE_ONTOLOGY_OBO_PATH", "./data/doid.obo")
+# device of the node-embedding models (masked VGAE, structured-mask VGAE, GraphMAE): "cpu" (the reported runs) or
+# "cuda"; the pair classifier always runs on the CPU. ACIIDS_EMBEDDING_DEVICE overrides it (run_experiments.py --device).
+EMBEDDING_DEVICE = os.environ.get("ACIIDS_EMBEDDING_DEVICE", "cpu")
+if EMBEDDING_DEVICE.startswith("cuda"):
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")    # deterministic cuBLAS; read when CUDA starts
 CACHE_DIR = "./cache"
 LOG_DIR = "./logs"
 

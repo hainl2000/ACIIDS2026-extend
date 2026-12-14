@@ -295,3 +295,16 @@ embeddings (its output was replaced by zeros).
   existing node-embedding caches. New: `requirements.txt`, `README.md`, `.gitignore`, and `run_experiments.py` (every
   variant on every split in parallel, with a run log, one log per job, the summaries, `validation_summary.csv` and the
   results archive `results_<run id>.tar.gz`). `LDAGM.py` got a comment naming its source (code unchanged).
+- 2026-12-14, at the user's request: the node-embedding models can train on a GPU. `config.EMBEDDING_DEVICE`
+  (environment variable `ACIIDS_EMBEDDING_DEVICE`, `run_experiments.py --device`; default `"cpu"`) is passed as
+  `device` to `masked_vgae.train_masked_vgae`, `cross_fitted_embeddings.train_structured_masked_vgae` and
+  `graphmae_without_dgl.train_graphmae` (the GraphMAE port's `edge_softmax`, `GATConv.forward` and
+  `build_message_passing_graph` create their tensors on the inputs' device); the embeddings come back on the CPU. On
+  CUDA the training runs under `torch.use_deterministic_algorithms(True, warn_only=True)` with
+  `CUBLAS_WORKSPACE_CONFIG=:4096:8`. A non-CPU device enters the embedding cache hash and file name
+  (`<model>[_embedding_dim<d>]_cuda_seed<k>_fold<k>_<sha1>.npy`); fold and validation results record
+  `embedding_device`, and their file names (and the periodic sensitivity ones) end in `_<device type>` for the
+  variants with node embeddings (`run_cross_validation.build_device_suffix`). The pair classifier stays on the CPU. Checked: retraining graph 0 of dataset2_v2026 fold 1 on the
+  CPU gave the cached embeddings exactly (masked VGAE, structured-mask VGAE, GraphMAE; default cache keys unchanged),
+  and the three models ran on Apple's MPS GPU (3 epochs, embedding sizes 128 and 32). Not tested on CUDA here.
+  `run_experiments.py --folds` runs chosen folds only.

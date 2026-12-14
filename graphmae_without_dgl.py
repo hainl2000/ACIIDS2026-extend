@@ -13,7 +13,8 @@ it stays comparable with their code. DGL is not installed in this environment (t
     values as a dense reference (checked to ~1e-6, gradients ~1e-5); the random draws of dropout differ from DGL's;
   - only the parts our setting uses are ported: GAT encoder and decoder (no GIN / GCN / DotGAT), homogeneous features
     (no bipartite blocks), drop_edge_rate = 0 (DGL's drop_edge is not ported; their transductive configs use 0.0),
-    norm None / layernorm / batchnorm (no graphnorm).
+    norm None / layernorm / batchnorm (no graphnorm);
+  - the tensors created inside edge_softmax and GATConv.forward get the device of their inputs (for CUDA runs).
 The second part (build_message_passing_graph, train_graphmae, compute_graphmae_node_embeddings) is ours and follows this
 repository's naming rules.
 """
@@ -54,10 +55,12 @@ def edge_softmax(graph, edge_scores):
     target_node_ids = graph.target_node_ids
     scatter_indices = target_node_ids.view(-1, *([1] * (edge_scores.dim() - 1))).expand_as(edge_scores)
     with torch.no_grad():      # the shift does not change the softmax, so it needs no gradient
-        max_score_by_target = torch.full((graph.num_nodes(),) + edge_scores.shape[1:], -float("inf")).scatter_reduce(
+        max_score_by_target = torch.full((graph.num_nodes(),) + edge_scores.shape[1:], -float("inf"),
+                                         device=edge_scores.device).scatter_reduce(
             0, scatter_indices, edge_scores, reduce="amax")
     exponentiated_scores = torch.exp(edge_scores - max_score_by_target[target_node_ids])
-    exponentiated_score_sum_by_target = torch.zeros((graph.num_nodes(),) + edge_scores.shape[1:]).index_add(
+    exponentiated_score_sum_by_target = torch.zeros((graph.num_nodes(),) + edge_scores.shape[1:],
+                                                    device=edge_scores.device).index_add(
         0, target_node_ids, exponentiated_scores)
     return exponentiated_scores / exponentiated_score_sum_by_target[target_node_ids]
 
@@ -177,12 +180,13 @@ class GATConv(nn.Module):
         if self._in_src_feats < self._out_feats:
             # the same sum in the smaller space (fc has no bias): sum_u a_uv W h_u = W (sum_u a_uv h_u); avoids an
             # (n_edges, heads, out_feats) message tensor in the decoder, whose out_feats is the feature size
-            aggregated_inputs = torch.zeros(*dst_prefix_shape, self._num_heads, self._in_src_feats).index_add(
+            aggregated_inputs = torch.zeros(*dst_prefix_shape, self._num_heads, self._in_src_feats,
+                                            device=feat.device).index_add(
                 0, graph.target_node_ids, h_src[graph.source_node_ids][:, None, :] * a)
             rst = torch.einsum("nhi,hoi->nho", aggregated_inputs,
                                self.fc.weight.view(self._num_heads, self._out_feats, self._in_src_feats))
         else:
-            rst = torch.zeros(*dst_prefix_shape, self._num_heads, self._out_feats).index_add(
+            rst = torch.zeros(*dst_prefix_shape, self._num_heads, self._out_feats, device=feat.device).index_add(
                 0, graph.target_node_ids, feat_src[graph.source_node_ids] * a)
 
         # bias
@@ -488,7 +492,7 @@ class PreModel(nn.Module):
 
 
 # ================================================================== training on the heterogeneous graph (our names)
-def build_message_passing_graph(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas):
+def build_message_passing_graph(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, device="cpu"):
     """EdgeListGraph of the association edges (lncRNA-disease, lncRNA-miRNA, miRNA-disease; both directions) of the
     heterogeneous adjacency plus self-loops. The GAT layers attend along them; the similarity blocks enter only as node
     features."""
@@ -496,8 +500,9 @@ def build_message_passing_graph(heterogeneous_adjacency, n_lncrnas, n_diseases, 
     message_passing_mask = association_block_mask & (heterogeneous_adjacency > 0.5)
     np.fill_diagonal(message_passing_mask, True)
     target_node_ids, source_node_ids = np.nonzero(message_passing_mask)
-    return EdgeListGraph(torch.as_tensor(source_node_ids, dtype=torch.int64),
-                         torch.as_tensor(target_node_ids, dtype=torch.int64), message_passing_mask.shape[0])
+    return EdgeListGraph(torch.as_tensor(source_node_ids, dtype=torch.int64, device=device),
+                         torch.as_tensor(target_node_ids, dtype=torch.int64, device=device),
+                         message_passing_mask.shape[0])
 
 
 def _compute_cosine_learning_rate_factor(epoch_index):
@@ -506,15 +511,17 @@ def _compute_cosine_learning_rate_factor(epoch_index):
 
 
 def train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, graphmae_seed,
-                   embedding_dim=config.EMBEDDING_DIM):
+                   embedding_dim=config.EMBEDDING_DIM, device="cpu"):
     """PreModel trained on the heterogeneous adjacency (n_nodes, n_nodes), nodes ordered lncRNAs, diseases, miRNAs;
     the encoder outputs embedding_dim values per node (GRAPHMAE_N_HEADS heads of embedding_dim / GRAPHMAE_N_HEADS).
     Node features: the rows of the adjacency (fused similarity and association blocks; the masked VGAE's input). Each
     epoch, GRAPHMAE_MASK_RATE of the nodes get the mask token (or, for GRAPHMAE_REPLACE_RATE of them, another node's
-    row) and the decoder reconstructs their rows (scaled cosine error)."""
+    row) and the decoder reconstructs their rows (scaled cosine error). Trained on device; the initial weights are
+    drawn on the CPU."""
     torch.manual_seed(graphmae_seed)
-    node_features = torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32)
-    message_passing_graph = build_message_passing_graph(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas)
+    node_features = torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32, device=device)
+    message_passing_graph = build_message_passing_graph(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
+                                                        device)
     model = PreModel(in_dim=node_features.shape[1], num_hidden=embedding_dim,
                      num_layers=config.GRAPHMAE_N_LAYERS, nhead=config.GRAPHMAE_N_HEADS,
                      nhead_out=config.GRAPHMAE_N_OUTPUT_HEADS, activation=config.GRAPHMAE_ACTIVATION,
@@ -522,7 +529,7 @@ def train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, gra
                      attn_drop=config.GRAPHMAE_ATTENTION_DROPOUT_RATE, negative_slope=config.GRAPHMAE_NEGATIVE_SLOPE,
                      residual=False, norm=None, mask_rate=config.GRAPHMAE_MASK_RATE, encoder_type="gat",
                      decoder_type="gat", loss_fn="sce", drop_edge_rate=0.0, replace_rate=config.GRAPHMAE_REPLACE_RATE,
-                     alpha_l=config.GRAPHMAE_COSINE_ERROR_EXPONENT, concat_hidden=False)
+                     alpha_l=config.GRAPHMAE_COSINE_ERROR_EXPONENT, concat_hidden=False).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.GRAPHMAE_LEARNING_RATE,
                                  weight_decay=config.GRAPHMAE_WEIGHT_DECAY)
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=_compute_cosine_learning_rate_factor)
@@ -537,10 +544,12 @@ def train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, gra
 
 
 def compute_graphmae_node_embeddings(model, heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas):
-    """(n_nodes, embedding_dim) float32: the trained encoder's output for every node, on the unmasked features."""
+    """(n_nodes, embedding_dim) float32: the trained encoder's output for every node, on the unmasked features
+    (computed on the model's device)."""
     model.eval()
+    model_device = next(model.parameters()).device
     with torch.no_grad():
         node_embeddings = model.embed(
-            build_message_passing_graph(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas),
-            torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32))
-    return node_embeddings.numpy().astype(np.float32)
+            build_message_passing_graph(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, model_device),
+            torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32, device=model_device))
+    return node_embeddings.cpu().numpy().astype(np.float32)

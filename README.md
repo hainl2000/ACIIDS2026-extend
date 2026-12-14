@@ -4,7 +4,7 @@ Code of the extended version of our ACIIDS 2026 paper. The task is link predicti
 
 ## Setup
 
-You need Python 3.11. Everything runs on the CPU.
+You need Python 3.11. By default everything runs on the CPU. With `--device cuda`, the node-embedding models run on an NVIDIA GPU instead (see [GPU](#gpu)).
 
 ```bash
 python3.11 -m venv .venv
@@ -55,6 +55,30 @@ Things to know before a long run:
   - macOS: prefix the command with `caffeinate -i` and keep the lid open.
   - Linux: use `nohup`, or `systemd-inhibit` on a desktop.
 - **Results are machine-specific.** They match each other within one machine. Across machines with other hardware or library builds they can differ in the last digits, so do not mix the `cache/` folders of two machines.
+
+## GPU
+
+`--device cuda` (or `cuda:<k>`) moves the node-embedding models to the GPU: the masked VGAE, the structured-mask VGAE and GraphMAE. They take most of the run time. The pair classifier stays on the CPU, one thread per job, because a GPU does not speed up a network that small. All the parallel jobs share the GPU. Each one needs well under 1 GB of GPU memory, so any recent card works.
+
+```bash
+# check that torch sees the GPU (if not, install the CUDA build of torch from https://pytorch.org/get-started/locally/;
+# an RTX 5090 needs a build for CUDA 12.8 or later)
+python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda)"
+
+# quick test: one fold of one GraphMAE variant, then read logs/experiments/<run id>/run.log
+python run_experiments.py --device cuda --variants five_features_with_graphmae_embeddings --splits dataset2_v2026 --folds 1
+
+# everything, as many parallel jobs as CPU cores
+nohup python run_experiments.py --device cuda > run.out 2>&1 &
+```
+
+On a GPU, the embedding part takes a fraction of its CPU time. The classifier part, about 10 CPU-core hours in all, then sets the duration, so give `--n-jobs` the number of CPU cores.
+
+Embeddings trained on a GPU differ from CPU ones in the last digits:
+
+- **Caches:** GPU embeddings, and the results of the variants that read them, are cached under their own names (`..._cuda...`), so they never mix with CPU ones. Every fold result also records its `embedding_device`.
+- **Determinism:** the embedding training runs with `torch.use_deterministic_algorithms(True, warn_only=True)` and `CUBLAS_WORKSPACE_CONFIG=:4096:8`. An operation without a deterministic CUDA kernel prints a warning in the job's log.
+- **Comparisons:** compare variants within one run, on one device.
 
 ## Output (what to send back)
 

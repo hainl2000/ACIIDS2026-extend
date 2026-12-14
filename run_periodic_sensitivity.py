@@ -49,7 +49,8 @@ def build_sensitivity_settings():
 def build_sensitivity_result_path(base_variant_tag, settings, split_name, seed_index, fold_index):
     return (f"{config.CACHE_DIR}/periodic_sensitivity/{run_cross_validation.MODEL_NAME}_{base_variant_tag}_periodic_"
             f"frequency_init_std{settings.frequency_init_std:g}_n_frequencies{settings.n_frequencies}_"
-            f"embedding_dim{settings.embedding_dim}_{split_name}_seed{seed_index}_fold{fold_index + 1}.npz")
+            f"embedding_dim{settings.embedding_dim}_{split_name}_seed{seed_index}_fold{fold_index + 1}"
+            f"{run_cross_validation.build_device_suffix(base_variant_tag)}.npz")
 
 
 def run_sensitivity_fold(base_variant_tag, split_name, fold_index, seed_index):

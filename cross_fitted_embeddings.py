@@ -8,6 +8,7 @@ Separately trained models have unrelated bases, so each chunk graph's embeddings
 Procrustes: one global rotation, no labels). A training pair reads the embeddings of the graph its drawn version uses; a
 test pair reads graph 0.
 """
+import contextlib
 import dataclasses
 import hashlib
 import os
@@ -71,14 +72,15 @@ def build_fused_heterogeneous_adjacency(graph):
         graph.lncrna_disease_adjacency, graph.lncrna_mirna_adjacency, graph.mirna_disease_adjacency)
 
 
-def train_structured_masked_vgae(graph, scenario_probabilities, ontology_context, vgae_seed):
+def train_structured_masked_vgae(graph, scenario_probabilities, ontology_context, vgae_seed, device="cpu"):
     """MaskedVGAE trained on the graph with masks shaped like its chunking scenario. Every epoch a fresh
     1/N_CROSS_FIT_CHUNKS share of the graph's removal units (chunk 0 of a chunking drawn anew with
     chunk_cross_fitting.build_chunk_graphs and scenario_probabilities: cells, lncRNA rows, (lncRNA, disease family)
     groups or Disease-Ontology leaves with the ancestors no remaining leaf supports) leaves the input; the input's lncRNA
     PBPA (vectorised) and GIP and disease GIP similarities are recomputed without those links, and the loss
     reconstructs them with the non-edges of the association blocks. lncRNA-miRNA and miRNA-disease links are never
-    hidden. Same architecture, settings and seed as masked_vgae.train_masked_vgae; only the masks differ."""
+    hidden. Same architecture, settings and seed as masked_vgae.train_masked_vgae; only the masks differ. Trained on
+    device (the masks are drawn on the CPU, the initial weights too)."""
     binary_adjacency = (graph.lncrna_disease_adjacency > 0).astype(float)
     n_lncrnas, n_diseases = binary_adjacency.shape
     n_mirnas = graph.mirna_disease_adjacency.shape[0]
@@ -86,10 +88,11 @@ def train_structured_masked_vgae(graph, scenario_probabilities, ontology_context
         binary_adjacency, ontology_context.disease_names, ontology_context.disease_ontology_graph,
         ontology_context.disease_ancestor_matrix)
     no_pairs, no_labels = np.zeros((0, 2), dtype=np.int64), np.zeros(0)
-    full_adjacency = torch.as_tensor(build_fused_heterogeneous_adjacency(graph), dtype=torch.float32)
-    association_block_mask = torch.as_tensor(masked_vgae.build_association_block_mask(n_lncrnas, n_diseases, n_mirnas))
+    full_adjacency = torch.as_tensor(build_fused_heterogeneous_adjacency(graph), dtype=torch.float32, device=device)
+    association_block_mask = torch.as_tensor(masked_vgae.build_association_block_mask(n_lncrnas, n_diseases, n_mirnas),
+                                             device=device)
     torch.manual_seed(vgae_seed)
-    model = masked_vgae.MaskedVGAE(full_adjacency.shape[1], config.VGAE_HIDDEN_DIM, config.EMBEDDING_DIM)
+    model = masked_vgae.MaskedVGAE(full_adjacency.shape[1], config.VGAE_HIDDEN_DIM, config.EMBEDDING_DIM).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.VGAE_LEARNING_RATE)
     for epoch_index in range(config.VGAE_EPOCHS):
         chunk_uniforms = chunk_cross_fitting.draw_chunk_uniforms(
@@ -107,9 +110,10 @@ def train_structured_masked_vgae(graph, scenario_probabilities, ontology_context
             lncrna_pbpa_similarity=similarities.compute_vectorized_pbpa_similarity(graph.disease_semantic_similarity,
                                                                                    adjacency_without_units),
             lncrna_gip_similarity=lncrna_gip_similarity, disease_gip_similarity=disease_gip_similarity)
-        masked_input_adjacency = torch.as_tensor(build_fused_heterogeneous_adjacency(masked_graph), dtype=torch.float32)
-        hidden_lncrna_node_ids = torch.as_tensor(hidden_cell_indices[:, 0])
-        hidden_disease_node_ids = torch.as_tensor(hidden_cell_indices[:, 1] + n_lncrnas)
+        masked_input_adjacency = torch.as_tensor(build_fused_heterogeneous_adjacency(masked_graph), dtype=torch.float32,
+                                                 device=device)
+        hidden_lncrna_node_ids = torch.as_tensor(hidden_cell_indices[:, 0], device=device)
+        hidden_disease_node_ids = torch.as_tensor(hidden_cell_indices[:, 1] + n_lncrnas, device=device)
         scored_mask = association_block_mask & (full_adjacency < 0.5)
         scored_mask[hidden_lncrna_node_ids, hidden_disease_node_ids] = True
         scored_mask[hidden_disease_node_ids, hidden_lncrna_node_ids] = True
@@ -126,31 +130,51 @@ def train_structured_masked_vgae(graph, scenario_probabilities, ontology_context
     return model
 
 
+@contextlib.contextmanager
+def _enforce_deterministic_cuda_algorithms(device):
+    """On CUDA, torch.use_deterministic_algorithms(True, warn_only=True) while the block runs (an operation without a
+    deterministic CUDA kernel warns in the job's log); on other devices nothing changes."""
+    if torch.device(device).type != "cuda":
+        yield
+        return
+    previous_mode = torch.are_deterministic_algorithms_enabled()
+    previous_warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    try:
+        yield
+    finally:
+        torch.use_deterministic_algorithms(previous_mode, warn_only=previous_warn_only)
+
+
 def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_seed, scenario_probabilities=None,
-                                  ontology_context=None, embedding_dim=config.EMBEDDING_DIM):
+                                  ontology_context=None, embedding_dim=config.EMBEDDING_DIM,
+                                  device=config.EMBEDDING_DEVICE):
     """(n_nodes, embedding_dim) float32 tensor: column-standardised embeddings of the graph by node_embedding_model
     ("masked_vgae", "structured_masked_vgae" or "graphmae"), trained on the heterogeneous adjacency whose similarity
     blocks are the fused views (PBPA + GIP, semantic + GIP, functional + GIP). The structured-mask VGAE also needs the
     graph's scenario_probabilities and the split's ontology_context (DiseaseOntologyContext). Only the masked VGAE and
-    GraphMAE take another embedding_dim than EMBEDDING_DIM."""
+    GraphMAE take another embedding_dim than EMBEDDING_DIM. The model is trained on device; the embeddings are
+    returned on the CPU."""
     assert node_embedding_model in ("masked_vgae", "graphmae") or embedding_dim == config.EMBEDDING_DIM
     n_lncrnas, n_diseases = graph.lncrna_disease_adjacency.shape
     n_mirnas = graph.mirna_disease_adjacency.shape[0]
     heterogeneous_adjacency = build_fused_heterogeneous_adjacency(graph)
-    if node_embedding_model == "structured_masked_vgae":
-        model = train_structured_masked_vgae(graph, scenario_probabilities, ontology_context, embedding_model_seed)
-        node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
-    elif node_embedding_model == "masked_vgae":
-        model = masked_vgae.train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
-                                              embedding_model_seed, embedding_dim)
-        node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
-    elif node_embedding_model == "graphmae":
-        model = graphmae_without_dgl.train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
-                                                    embedding_model_seed, embedding_dim)
-        node_embeddings = graphmae_without_dgl.compute_graphmae_node_embeddings(model, heterogeneous_adjacency, n_lncrnas,
-                                                                          n_diseases, n_mirnas)
-    else:
-        raise ValueError(f"unknown node embedding model {node_embedding_model}")
+    with _enforce_deterministic_cuda_algorithms(device):
+        if node_embedding_model == "structured_masked_vgae":
+            model = train_structured_masked_vgae(graph, scenario_probabilities, ontology_context, embedding_model_seed,
+                                                 device)
+            node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
+        elif node_embedding_model == "masked_vgae":
+            model = masked_vgae.train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
+                                                  embedding_model_seed, embedding_dim, device)
+            node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
+        elif node_embedding_model == "graphmae":
+            model = graphmae_without_dgl.train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
+                                                        embedding_model_seed, embedding_dim, device)
+            node_embeddings = graphmae_without_dgl.compute_graphmae_node_embeddings(
+                model, heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas)
+        else:
+            raise ValueError(f"unknown node embedding model {node_embedding_model}")
     return torch.tensor(masked_vgae.standardize_columns(node_embeddings).astype(np.float32))
 
 
@@ -162,13 +186,14 @@ def _compute_embedding_model_seed(node_embedding_model, fold_index, seed_index):
 
 def load_or_compute_graph_node_embeddings(graph, fold_index, seed_index, node_embedding_model="masked_vgae",
                                           scenario_probabilities=None, ontology_context=None,
-                                          embedding_dim=config.EMBEDDING_DIM):
+                                          embedding_dim=config.EMBEDDING_DIM, device=config.EMBEDDING_DEVICE):
     """compute_graph_node_embeddings, cached on disk under CACHE_DIR/node_embeddings/. The file name holds a hash of
     every input of the model (the adjacencies and the fixed similarities; PBPA and GIP follow from the lncRNA-disease
     block), of its seed, for GraphMAE of its settings and for the structured-mask VGAE of the graph's scenario
     probabilities, so runs that train the same model on the same graph share it. Another embedding_dim than
-    EMBEDDING_DIM enters the hash and the file name (masked_vgae_embedding_dim<d>_...); the default keeps the names of
-    the existing caches."""
+    EMBEDDING_DIM, and another device type than the CPU, enter the hash and the file name
+    (<model>_embedding_dim<d>_cuda_...), so embeddings trained on a GPU never mix with CPU ones; the defaults keep the
+    names of the existing caches."""
     embedding_model_seed = _compute_embedding_model_seed(node_embedding_model, fold_index, seed_index)
     graph_hash = hashlib.sha1()
     for matrix in (graph.lncrna_disease_adjacency, graph.lncrna_mirna_adjacency, graph.mirna_disease_adjacency,
@@ -185,14 +210,19 @@ def load_or_compute_graph_node_embeddings(graph, fold_index, seed_index, node_em
         graph_hash.update(f"graphmae_seed{embedding_model_seed}".encode())
         graph_hash.update(repr([embedding_dim if setting_name == "EMBEDDING_DIM" else getattr(config, setting_name)
                                 for setting_name in GRAPHMAE_SETTING_NAMES]).encode())
+    device_type = torch.device(device).type
+    if device_type != "cpu":
+        graph_hash.update(f"device{device_type}".encode())
     model_name = (node_embedding_model if embedding_dim == config.EMBEDDING_DIM
                   else f"{node_embedding_model}_embedding_dim{embedding_dim}")
+    if device_type != "cpu":
+        model_name = f"{model_name}_{device_type}"
     cache_path = (f"{config.CACHE_DIR}/node_embeddings/{model_name}_seed{seed_index}_fold{fold_index + 1}_"
                   f"{graph_hash.hexdigest()}.npy")
     if os.path.exists(cache_path):
         return torch.tensor(np.load(cache_path))
     node_embeddings = compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_seed,
-                                                    scenario_probabilities, ontology_context, embedding_dim)
+                                                    scenario_probabilities, ontology_context, embedding_dim, device)
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
     partial_path = f"{cache_path[:-4]}.{os.getpid()}.partial.npy"
     np.save(partial_path, node_embeddings.numpy())

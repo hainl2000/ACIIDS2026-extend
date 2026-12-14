@@ -40,25 +40,26 @@ def build_association_block_mask(n_lncrnas, n_diseases, n_mirnas):
 
 
 def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, vgae_seed,
-                      embedding_dim=config.EMBEDDING_DIM):
+                      embedding_dim=config.EMBEDDING_DIM, device="cpu"):
     """MaskedVGAE (latent size embedding_dim) trained on the heterogeneous adjacency (n_nodes, n_nodes), nodes ordered
-    lncRNAs, diseases, miRNAs."""
+    lncRNAs, diseases, miRNAs, on device (the initial weights are drawn on the CPU, the masks on device)."""
     torch.manual_seed(vgae_seed)
     rng = np.random.default_rng(vgae_seed)
-    adjacency = torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32)
-    association_block_mask = torch.as_tensor(build_association_block_mask(n_lncrnas, n_diseases, n_mirnas))
+    adjacency = torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32, device=device)
+    association_block_mask = torch.as_tensor(build_association_block_mask(n_lncrnas, n_diseases, n_mirnas),
+                                             device=device)
     edge_node_ids = torch.nonzero(torch.triu(association_block_mask, 1) & (adjacency > 0.5))
     lncrna_disease_edge_mask = ((edge_node_ids[:, 0] < n_lncrnas) & (edge_node_ids[:, 1] >= n_lncrnas) &
                                 (edge_node_ids[:, 1] < n_lncrnas + n_diseases))
-    model = MaskedVGAE(adjacency.shape[1], config.VGAE_HIDDEN_DIM, embedding_dim)
+    model = MaskedVGAE(adjacency.shape[1], config.VGAE_HIDDEN_DIM, embedding_dim).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.VGAE_LEARNING_RATE)
     n_nodes = adjacency.shape[0]
     for _ in range(config.VGAE_EPOCHS):
         model.train()
         optimizer.zero_grad()
-        hidden_edge_mask = torch.rand(len(edge_node_ids)) < config.MASK_EDGE_RATE
+        hidden_edge_mask = torch.rand(len(edge_node_ids), device=device) < config.MASK_EDGE_RATE
         hidden_row_lncrna_ids = torch.as_tensor(rng.choice(
-            n_lncrnas, size=max(1, int(config.MASK_ROW_RATE * n_lncrnas)), replace=False))
+            n_lncrnas, size=max(1, int(config.MASK_ROW_RATE * n_lncrnas)), replace=False), device=device)
         hidden_edge_mask |= lncrna_disease_edge_mask & torch.isin(edge_node_ids[:, 0], hidden_row_lncrna_ids)
         hidden_edge_node_ids = edge_node_ids[hidden_edge_mask]
         masked_input_adjacency = adjacency.clone()
@@ -79,11 +80,14 @@ def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, 
 
 
 def compute_node_embeddings(model, heterogeneous_adjacency):
-    """(n_nodes, embedding_dim) float32: the trained encoder's mean (mu) of every node."""
+    """(n_nodes, embedding_dim) float32: the trained encoder's mean (mu) of every node (computed on the model's
+    device)."""
     model.eval()
+    model_device = next(model.parameters()).device
     with torch.no_grad():
-        _, node_embeddings, _ = model(torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32))
-    return node_embeddings.numpy().astype(np.float32)
+        _, node_embeddings, _ = model(torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32,
+                                                      device=model_device))
+    return node_embeddings.cpu().numpy().astype(np.float32)
 
 
 def standardize_columns(matrix):
