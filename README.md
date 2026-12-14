@@ -4,7 +4,7 @@ Code of the extended version of our ACIIDS 2026 paper. The task is link predicti
 
 ## Setup
 
-You need Python 3.11. By default everything runs on the CPU. With `--device cuda`, the node-embedding models run on an NVIDIA GPU instead (see [GPU](#gpu)).
+You need Python 3.11 or later. By default everything runs on the CPU. With `--device cuda`, the node-embedding models run on an NVIDIA GPU instead (see [GPU](#gpu)).
 
 ```bash
 python3.11 -m venv .venv
@@ -59,6 +59,8 @@ Things to know before a long run:
 ## GPU
 
 `--device cuda` (or `cuda:<k>`) moves the node-embedding models to the GPU: the masked VGAE, the structured-mask VGAE and GraphMAE. They take most of the run time. The pair classifier stays on the CPU, one thread per job, because a GPU does not speed up a network that small. All the parallel jobs share the GPU. Each one needs well under 1 GB of GPU memory, so any recent card works.
+
+On a GPU image that comes with a CUDA build of torch, such as PyTorch 2.8.0 with CUDA 12.8, keep that torch. `pip install -r requirements.txt` leaves it in place, because `requirements.txt` asks only for `torch>=2.8`. Results from another torch version can differ in the last digits (torch 2.8.0 against 2.15.0: the same CPU embeddings, test AUCs within about 0.001).
 
 ```bash
 # check that torch sees the GPU (if not, install the CUDA build of torch from https://pytorch.org/get-started/locally/;

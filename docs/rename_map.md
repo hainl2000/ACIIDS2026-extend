@@ -308,3 +308,8 @@ embeddings (its output was replaced by zeros).
   CPU gave the cached embeddings exactly (masked VGAE, structured-mask VGAE, GraphMAE; default cache keys unchanged),
   and the three models ran on Apple's MPS GPU (3 epochs, embedding sizes 128 and 32). Not tested on CUDA here.
   `run_experiments.py --folds` runs chosen folds only.
+- 2026-12-14: `requirements.txt` asks for `torch>=2.8` instead of `torch==2.15.0`, so a GPU image keeps its CUDA build.
+  Checked with torch 2.8.0 (and the pinned numpy, pandas, scikit-learn): the masked VGAE and structured-mask VGAE
+  retrained on the CPU gave the cached embeddings exactly; the classifier's test logits differ (fold 1 of dataset2_v2026,
+  `five_features_with_embeddings`: AUC U 0.9400 / D 0.7243 / H 0.7634 / MIX 0.8043 against 0.9401 / 0.7237 / 0.7628 /
+  0.8037); the three embedding models ran on MPS.

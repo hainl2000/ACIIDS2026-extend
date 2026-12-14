@@ -1,7 +1,9 @@
-# Python 3.11. Versions of the environment the reported results were produced with (CPU only).
+# Python 3.11 or later. The reported results were produced with torch 2.15.0 (CPU) and these exact versions of the
+# other packages. torch is not pinned, so that a GPU image keeps its preinstalled CUDA build (checked with torch 2.8.0:
+# same embeddings on the CPU, test AUCs within about 0.001 of torch 2.15.0).
 numpy==2.4.6
 pandas==3.1.1
 scikit-learn==1.9.1
-torch==2.15.0
+torch>=2.8
 networkx==3.6.1
 obonet==1.3.0
