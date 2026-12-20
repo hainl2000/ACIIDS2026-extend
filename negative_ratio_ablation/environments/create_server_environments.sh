@@ -1,0 +1,52 @@
+#!/bin/bash
+# Conda environments of the ablation on a Linux x86_64 server with an NVIDIA GPU (written for an L40S, compute
+# capability 8.9; NOT tested here: this Mac has no NVIDIA GPU). The package versions are those of the reported runs'
+# environments on the Mac (python_paths/mac.json), with the CUDA builds of torch.
+#
+#   bash negative_ratio_ablation/environments/create_server_environments.sh            every environment
+#   bash negative_ratio_ablation/environments/create_server_environments.sh dgl garb   some of them
+#
+# Then set CONDA_ENVS_DIR (python_paths/server.json reads it):  export CONDA_ENVS_DIR="$(conda info --base)/envs"
+#
+# CUDA wheels: torch 2.2.x on PyPI is built for CUDA 12.1 (runs on an L40S with a driver >= 530). DGL's CUDA wheels
+# come from https://data.dgl.ai/wheels/torch-<torch major.minor>/cu<cuda>/repo.html; if the URL below fails, take
+# the command for torch 2.2 / CUDA 12.1 from https://www.dgl.ai/pages/start.html. Check every environment with
+#   bash negative_ratio_ablation/environments/check_server_environments.sh
+set -euo pipefail
+requested_environments=("$@")
+[ ${#requested_environments[@]} -gt 0 ] || requested_environments=(project dgl hgcmlda garb vghb_features vghb_classify ldascgb)
+eval "$(conda shell.bash hook)"
+
+create_environment() {   # name, python version, then pip arguments
+  local environment_name=$1 python_version=$2; shift 2
+  conda create -y -n "$environment_name" "python=$python_version" pip
+  conda run -n "$environment_name" python -m pip install --upgrade pip
+  conda run -n "$environment_name" python -m pip install "$@"
+}
+
+for environment_key in "${requested_environments[@]}"; do
+  case "$environment_key" in
+    project)   # our model, GCHIRFLDA, the LDA-SCGB and LDAGM drivers (requirements.txt; torch with CUDA 12.x)
+      create_environment aciids_project 3.11 numpy==2.4.6 pandas==3.1.1 scikit-learn==1.9.1 lightgbm==4.7.0 \
+        xgboost==3.2.0 networkx==3.6.1 obonet==1.3.0 scipy "torch>=2.8" ;;
+    dgl)       # HGC-GAN, MMHGAN, GLALDA, and the original LDAGM's input preparation (numpy < 2: np.mat)
+      create_environment aciids_dgl 3.10 torch==2.2.0 numpy==1.26.4 scipy==1.13.1 pandas==2.2.2 scikit-learn==1.5.1 \
+        networkx==3.3 h5py==3.11.0 openpyxl==3.1.5 matplotlib==3.9.2
+      conda run -n aciids_dgl python -m pip install dgl==2.2.0 -f https://data.dgl.ai/wheels/torch-2.2/cu121/repo.html ;;
+    hgcmlda)   # torch 1.13.1 + CUDA 11.7, as their code; if it does not run on the GPU, use --cpu-methods hgcmlda
+      create_environment aciids_hgcmlda 3.8 numpy==1.24.4 pandas==2.0.3 scikit-learn==1.3.2 scipy==1.10.1
+      conda run -n aciids_hgcmlda python -m pip install torch==1.13.1 --extra-index-url https://download.pytorch.org/whl/cu117 ;;
+    garb)
+      create_environment aciids_garb 3.10 torch==2.2.2 xgboost==2.0.0 numpy==1.23.5 pandas==2.1.4 \
+        scikit-learn==1.3.0 scipy==1.10.1 networkx==3.4.2 tqdm ;;
+    vghb_features)   # the VGAE features of LDA-VGHB (TensorFlow 2.16, as on the Mac)
+      create_environment aciids_vghb_features 3.10 tensorflow==2.16.2 numpy==1.26.4 scipy==1.11.4 pandas==2.1.4 h5py ;;
+    vghb_classify)   # snapml boosting of LDA-VGHB (Linux x86_64 wheels; on the Mac it needed an x86 environment)
+      create_environment aciids_vghb_classify 3.10 snapml==1.17.2 numpy==1.26.4 scipy==1.11.4 scikit-learn==1.3.2 \
+        pandas==2.1.4 ;;
+    ldascgb)   # LDA-SCGB's own library versions (Python 3.9, scikit-learn 1.3.0)
+      create_environment aciids_ldascgb 3.9 numpy==1.23.5 scipy==1.10.1 scikit-learn==1.3.0 pandas==2.1.4 joblib ;;
+    *) echo "unknown environment $environment_key" >&2; exit 1 ;;
+  esac
+done
+echo "done; now: export CONDA_ENVS_DIR=\"$(conda info --base)/envs\""

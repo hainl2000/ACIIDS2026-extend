@@ -1,0 +1,12 @@
+{
+  "_comment": "Interpreters of this Mac (Apple silicon, no NVIDIA GPU): the environments of the reported runs.",
+  "project": "/opt/homebrew/anaconda3/envs/conda_improved_aciids/bin/python",
+  "hgcmlda": "/opt/homebrew/anaconda3/envs/conda_hgcmlda/bin/python",
+  "garb": "/opt/homebrew/anaconda3/envs/conda_garb/bin/python",
+  "vghb_features": "/opt/homebrew/anaconda3/envs/conda_vghb_vgae/bin/python",
+  "vghb_classify": {"python": "/opt/homebrew/anaconda3/envs/conda_vghb/bin/python",
+                    "environment": {"DYLD_FALLBACK_LIBRARY_PATH": "/opt/homebrew/anaconda3/envs/conda_vghb/lib"}},
+  "dgl": "/opt/homebrew/anaconda3/bin/python",
+  "ldascgb": "/opt/homebrew/anaconda3/envs/conda_ldascgb/bin/python",
+  "ldagm_prep": "/opt/homebrew/anaconda3/bin/python"
+}

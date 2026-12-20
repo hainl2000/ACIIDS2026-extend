@@ -1,0 +1,11 @@
+{
+  "_comment": "Interpreters of the environments of environments/create_server_environments.sh; set CONDA_ENVS_DIR first: export CONDA_ENVS_DIR=\"$(conda info --base)/envs\"",
+  "project": "$CONDA_ENVS_DIR/aciids_project/bin/python",
+  "hgcmlda": "$CONDA_ENVS_DIR/aciids_hgcmlda/bin/python",
+  "garb": "$CONDA_ENVS_DIR/aciids_garb/bin/python",
+  "vghb_features": "$CONDA_ENVS_DIR/aciids_vghb_features/bin/python",
+  "vghb_classify": "$CONDA_ENVS_DIR/aciids_vghb_classify/bin/python",
+  "dgl": "$CONDA_ENVS_DIR/aciids_dgl/bin/python",
+  "ldascgb": "$CONDA_ENVS_DIR/aciids_ldascgb/bin/python",
+  "ldagm_prep": "$CONDA_ENVS_DIR/aciids_dgl/bin/python"
+}

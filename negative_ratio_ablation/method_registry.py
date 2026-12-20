@@ -1,0 +1,129 @@
+"""The methods run_ablation.py can run: their environments, commands and devices (standard library only).
+
+Each method is one or more commands, run one after another from the repository root, in the Python of one of the
+environments (python_paths/*.json maps an environment key to an interpreter; environments/*.yml define them on a CUDA
+server). Every command reads the scheme from the environment variables of scheme_layout.build_scheme_environment and
+writes <scheme>/results/<score method name>/<score method name>_<split>_seed<k>_fold<k>.{npz,json}.
+
+    method            score files        environment(s)                        device
+    cross_fitted_ldagm  cross_fitted_ldagm  project                           node embeddings on --device (CUDA ok)
+    hgcmlda           hgcmlda            hgcmlda                               --device (CUDA path untested here)
+    vghb              vghb               vghb_features, then vghb_classify     CPU (TensorFlow uses a GPU it finds)
+    garb              garb               garb                                  CPU
+    gchirflda         gchirflda          project                               CPU
+    hgcgan            hgcgan_paper       dgl                                   CPU (the authors' code has no CUDA)
+    mmhgan            mmhgan             dgl                                   CPU (the authors' code has no CUDA)
+    ldascgb           ldascgb            project (inputs), then ldascgb        CPU
+    glalda            glalda_paper       dgl                                   --device (CUDA path untested here)
+    ldagm_original    ldagm_original     project; ldagm_prep for its inputs    CPU
+
+Settings are those of the reported runs: HGCMLDA with 2 threads (its scores depend on the thread count), LDA-GARB with 2
+OpenMP threads, LDA-VGHB with 2, GLALDA with early stopping (patience 30 on its selection AUC) and HGC-GAN, GLALDA in
+their "paper" protocol (epoch chosen on test U, as their code). MVIGCN is left out (no published code).
+"""
+import os
+from dataclasses import dataclass, field
+
+REPOSITORY_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+GLALDA_EPOCH_PATIENCE = 30
+LDAGM_ARCHIVED_INPUT_SPLITS = ("dataset1_v2026_leaf",)   # run_old_repo_ldagm_original.py: inputs read from the archive
+# the last input run_fold reads for fold 5 with the "dataset2" hyper-parameters (2 networks) of every other split
+LDAGM_LAST_INPUT_FILE_NAME = "A_5_2.npy"
+ENVIRONMENT_KEYS = ("project", "hgcmlda", "garb", "vghb_features", "vghb_classify", "dgl", "ldascgb", "ldagm_prep")
+
+
+@dataclass
+class MethodCommand:
+    """One command of a method: the environment key of its interpreter, the script and arguments after the
+    interpreter, and extra environment variables. is_split_setup: run once per split for every scheme (the inputs do
+    not depend on the test negatives), skipped when setup_done_path exists."""
+    environment_key: str
+    arguments: list
+    environment: dict = field(default_factory=dict)
+    is_split_setup: bool = False
+    setup_done_path: str = ""
+
+
+@dataclass
+class Method:
+    name: str
+    score_method_name: str
+    is_cuda_capable: bool
+    description: str
+
+
+METHODS = {method.name: method for method in (
+    Method("cross_fitted_ldagm", "cross_fitted_ldagm", True,
+           "our model: cross-fitted masked-VGAE embeddings + 3 scores, LDAGM pair classifier (final variant)"),
+    Method("hgcmlda", "hgcmlda", True, "HGCMLDA (2025), the authors' model and training step"),
+    Method("vghb", "vghb", False, "LDA-VGHB (2024): VGAE features (TensorFlow), snapml boosting"),
+    Method("garb", "garb", False, "LDA-GARB (2025): graph autoencoder (PyTorch port) + gradient boosting"),
+    Method("gchirflda", "gchirflda", False, "GCHIRFLDA (2022), ported from the authors' R scripts"),
+    Method("hgcgan", "hgcgan_paper", False, "HGC-GAN (2023), paper protocol (epoch chosen on test U)"),
+    Method("mmhgan", "mmhgan", False, "MMHGAN (2024)"),
+    Method("ldascgb", "ldascgb", False, "LDA-SCGB (2025)"),
+    Method("glalda", "glalda_paper", True,
+           f"GLALDA (2026), paper protocol, early stopping with patience {GLALDA_EPOCH_PATIENCE}"),
+    Method("ldagm_original", "ldagm_original", False, "LDAGM (2024), the authors' main.py settings"),
+)}
+DEFAULT_METHOD_ORDER = ("cross_fitted_ldagm", "hgcgan", "mmhgan", "ldascgb", "gchirflda", "garb", "vghb", "hgcmlda",
+                        "ldagm_original", "glalda")
+
+
+def build_method_commands(method_name, split_name, seed_index, device, fold_numbers, python_by_environment,
+                          old_repo_dir):
+    """[MethodCommand] of one method on one split and seed. fold_numbers: 1-based folds, or empty for every fold (the
+    HGC-GAN driver always runs the five folds in one call). device: "cpu", "cuda" or "cuda:<k>", used by the CUDA
+    capable methods only. python_by_environment: {environment key: interpreter path} (for the commands that start
+    another interpreter themselves). old_repo_dir: the old repo's copy, for the LDAGM setup check."""
+    method_device = device if METHODS[method_name].is_cuda_capable else "cpu"
+    fold_option = ["--folds", ",".join(str(fold_number) for fold_number in fold_numbers)] if fold_numbers else []
+    fold_indices = [str(fold_number - 1) for fold_number in fold_numbers] or [None]
+    seed_text = str(seed_index)
+    if method_name == "cross_fitted_ldagm":
+        return [MethodCommand("project", ["negative_ratio_ablation/run_our_model.py", split_name, "--scheme",
+                                          "{scheme}", "--seeds", seed_text, "--device", method_device] + fold_option)]
+    if method_name == "hgcmlda":
+        return [MethodCommand("hgcmlda", ["published_baselines/run_hgcmlda.py", split_name, "--seeds", seed_text] +
+                              fold_option, {"BASELINE_N_THREADS": "2", "ACIIDS_BASELINE_DEVICE": method_device})]
+    if method_name == "vghb":
+        return [MethodCommand("vghb_features", ["published_baselines/run_vghb.py", "features", split_name, "--seeds",
+                                                seed_text] + fold_option),
+                MethodCommand("vghb_classify", ["published_baselines/run_vghb.py", "classify", split_name, "--seeds",
+                                                seed_text] + fold_option, {"BASELINE_N_THREADS": "2"})]
+    if method_name == "garb":
+        return [MethodCommand("garb", ["published_baselines/run_garb.py", split_name, "--seeds", seed_text] +
+                              fold_option, {"OMP_NUM_THREADS": "2"})]
+    if method_name == "gchirflda":
+        return [MethodCommand("project", ["published_baselines/run_gchirflda.py", split_name, "--seeds", seed_text] +
+                              fold_option)]
+    if method_name == "hgcgan":
+        return [MethodCommand("dgl", ["published_baselines/run_old_repo_hgcgan.py", split_name, "paper", seed_text])]
+    if method_name == "mmhgan":
+        return [MethodCommand("dgl", ["published_baselines/run_old_repo_mmhgan.py", split_name, "paper", seed_text] +
+                              ([fold_index] if fold_index is not None else []))
+                for fold_index in fold_indices]
+    if method_name == "ldascgb":
+        return [MethodCommand("project", ["published_baselines/run_old_repo_ldascgb.py", split_name, seed_text] +
+                              ([fold_index] if fold_index is not None else []),
+                              {"ACIIDS_LDASCGB_PYTHON": python_by_environment["ldascgb"]})
+                for fold_index in fold_indices]
+    if method_name == "glalda":
+        return [MethodCommand("dgl", ["published_baselines/run_old_repo_glalda.py", split_name, "paper", seed_text] +
+                              ([fold_index] if fold_index is not None else []) +
+                              [f"--epoch-patience={GLALDA_EPOCH_PATIENCE}"],
+                              {"ACIIDS_BASELINE_DEVICE": method_device})
+                for fold_index in fold_indices]
+    if method_name == "ldagm_original":
+        commands = []
+        if split_name not in LDAGM_ARCHIVED_INPUT_SPLITS:
+            commands.append(MethodCommand(
+                "project", ["published_baselines/run_old_repo_ldagm_original.py", "build", split_name],
+                {"ACIIDS_LDAGM_PREP_PYTHON": python_by_environment["ldagm_prep"]}, is_split_setup=True,
+                setup_done_path=os.path.join(old_repo_dir, "cache", "ldagm_orig_build", "our_dataset", split_name,
+                                             "A_encoder", LDAGM_LAST_INPUT_FILE_NAME)))
+        commands += [MethodCommand("project", ["published_baselines/run_old_repo_ldagm_original.py", "run", split_name,
+                                               seed_text] + ([fold_index] if fold_index is not None else []))
+                     for fold_index in fold_indices]
+        return commands
+    raise ValueError(f"unknown method {method_name}; known: {', '.join(METHODS)}")
