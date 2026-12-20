@@ -113,9 +113,11 @@ def _predict_logits_on_graphs(model, pairs, graph_indices, pair_features):
                           for batch_indices in _build_batches(len(pairs), shuffle=False)]).numpy().astype(np.float64)
 
 
-def predict_pair_logits(model, pairs, pair_features):
-    """(n_pairs,) float64 logits of pairs (node ids) read on graph 0, with their features (n_pairs, n_features)."""
-    return _predict_logits_on_graphs(model, pairs, torch.zeros(len(pairs), dtype=torch.long), pair_features)
+def predict_pair_logits(model, pairs, pair_features, graph_index=0):
+    """(n_pairs,) float64 logits of pairs (node ids) with their features (n_pairs, n_features), reading the node
+    embeddings at graph_index of the model's node_embeddings_by_graph (default graph 0)."""
+    return _predict_logits_on_graphs(model, pairs, torch.full((len(pairs),), graph_index, dtype=torch.long),
+                                     pair_features)
 
 
 def predict_expected_version_logits(model, pairs, graph_indices_by_version, version_probabilities, features_by_version):

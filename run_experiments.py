@@ -46,7 +46,8 @@ N_FOLDS = 5
 # start order of the jobs: the masked VGAE first (fast to train, and most variants read it, so their classifier commands
 # keep the CPUs busy while GraphMAE holds the GPU), then GraphMAE (larger embeddings first), then the structured-mask
 # VGAE (slow on the CPU side, light on the GPU); the jobs without embeddings are ready from the start
-EMBEDDING_MODEL_START_RANK = {"masked_vgae": 0, "graphmae": 1, "structured_masked_vgae": 2, "no_embeddings": 3}
+EMBEDDING_MODEL_START_RANK = {"masked_vgae": 0, "unmasked_vgae": 0, "graphmae": 1, "structured_masked_vgae": 2,
+                              "no_embeddings": 3}
 PERIODIC_SENSITIVITY_BASE_VARIANT = "five_features_with_embeddings_concatenated_hidden_dim_100"
 
 

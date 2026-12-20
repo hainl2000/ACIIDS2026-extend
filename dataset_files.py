@@ -9,6 +9,11 @@
                        with positive_ij.npy), negH_fold<k>.npy (heuristic test negatives; the first two columns are
                        the pair)
   multi_similarities/  di_semantic_similarity.npy, mi_func_similarity.npy, mi_gip_similarity.npy (fold-independent)
+
+Test negatives of another scheme (negative_ratio_ablation/test_negative_schemes.py: more negatives per test positive,
+another heuristic top rate): with the environment variable ACIIDS_TEST_NEGATIVE_DIR set, build_pairs_by_set reads the
+test negatives of every test set from <ACIIDS_TEST_NEGATIVE_DIR>/<split_name>_fold<k>.npz instead; the training pairs
+and the test positives do not change.
 """
 import os
 from dataclasses import dataclass
@@ -19,6 +24,8 @@ import pandas as pd
 import config
 import seeds
 import similarities
+
+TEST_NEGATIVE_DIR_VARIABLE = "ACIIDS_TEST_NEGATIVE_DIR"
 
 
 @dataclass
@@ -65,6 +72,20 @@ def load_association_matrices(split_name):
 def load_disease_names(split_name):
     """Disease names (DOID ids) in the column order of the lncRNA-disease matrix."""
     return list(_read_interaction_csv(split_name, "lnc_di").columns)
+
+
+def has_disease_doid_table(split_name):
+    """True for a split of a published dataset (data/paper_datasets): its basic/disease.csv has the columns name, doid,
+    doid_mapping_rule, and its lnc_di.csv columns are the published (MeSH) names, not DOIDs."""
+    with open(f"{_split_dir(split_name)}/basic/disease.csv") as disease_file:
+        return disease_file.readline().strip().startswith("name,doid")
+
+
+def load_disease_doids(split_name):
+    """DOID or None per disease, in the column order of the lncRNA-disease matrix, from basic/disease.csv of a split of
+    a published dataset (see has_disease_doid_table)."""
+    disease_table = pd.read_csv(f"{_split_dir(split_name)}/basic/disease.csv")
+    return [disease_doid if isinstance(disease_doid, str) else None for disease_doid in disease_table["doid"]]
 
 
 def load_n_folds(split_name):
@@ -186,10 +207,23 @@ def build_pairs_by_set(split_name, fold_index, degree_matched_negative_pairs):
             for negative_pairs, n_negatives in zip(
                 [test_negative_pairs_by_set[name] for name in ("test_uniform", "test_degree_matched", "test_heuristic")],
                 n_negatives_by_type)])
+    scheme_negative_pairs_by_set = load_scheme_test_negative_pairs(split_name, fold_index)
+    if scheme_negative_pairs_by_set is not None:
+        test_negative_pairs_by_set = scheme_negative_pairs_by_set
     for set_name, negative_pairs in test_negative_pairs_by_set.items():
         pairs_by_set[set_name] = np.vstack([fold_pairs.test_positive_pairs, negative_pairs])
         labels_by_set[set_name] = np.r_[np.ones(len(fold_pairs.test_positive_pairs)), np.zeros(len(negative_pairs))]
     return pairs_by_set, labels_by_set
+
+
+def load_scheme_test_negative_pairs(split_name, fold_index):
+    """{test set name: (n_negatives, 2) node ids} of the test-negative scheme in ACIIDS_TEST_NEGATIVE_DIR, or None when
+    the variable is unset (the split's own test negatives)."""
+    test_negative_dir = os.environ.get(TEST_NEGATIVE_DIR_VARIABLE)
+    if not test_negative_dir:
+        return None
+    with np.load(f"{test_negative_dir}/{split_name}_fold{fold_index + 1}.npz") as scheme_file:
+        return {set_name: scheme_file[set_name] for set_name in config.TEST_SET_NAMES}
 
 
 def build_graph_without_test_links(split_name, fold_index):

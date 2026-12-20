@@ -142,7 +142,7 @@ Never call a changed copy `new_*`, `cut_*`, `modified_*` or `*_2`. Say what chan
 | `mu`, `log_var`, `z` | inside the VGAE model and its loss, where they are the VAE formula's names. Outside the model, `mu` is `node_embeddings` |
 | `model`, `optimizer`, `loss`, `logits`, `loader` | when there is only one of each in the function |
 
-**Abbreviations.** Only these may appear inside names: `n_` (count prefix), `id`/`ids`, `dim`, `max`, `min`, `std`, `log`, `auc`, `aupr`, `gip`, `pbpa`, `kronrls`, `vgae`, `graphmae`, `dgl`, `ldagm`, `gbm`, `mlp`, `rwr`, `cf` (collaborative filtering), `kl`, `cv`, `doid`, `csv`, `npz`, `dir`.
+**Abbreviations.** Only these may appear inside names: `n_` (count prefix), `id`/`ids`, `dim`, `max`, `min`, `std`, `log`, `auc`, `aupr`, `gip`, `pbpa`, `kronrls`, `vgae`, `graphmae`, `dgl`, `ldagm`, `gbm`, `lightgbm`, `xgboost`, `mlp`, `rwr`, `cf` (collaborative filtering), `kl`, `cv`, `doid`, `csv`, `npz`, `dir`, `cpu`, `gpu`, `cuda`; for the published baselines (`published_baselines/`): their method names `hgcmlda`, `vghb` (LDA-VGHB), `garb` (LDA-GARB), `gchirflda`, `mvigcn`, `hgcgan` (HGC-GAN), `mmhgan`, `ldascgb` (LDA-SCGB), `glalda`, the databases `mesh`, `mndr`, `lncrnadisease`, and `svd`, `nmf`, `gcn`, `gat`, `knn`, `gmm`, `mxnet`, `rmsprop`.
 
 Spell out everything else:
 

@@ -1,12 +1,12 @@
-"""Cross-fitted node embeddings: one node-embedding model (masked VGAE, structured-mask VGAE or GraphMAE,
-config.NODE_EMBEDDING_MODELS) per
-graph of the cross-fitting plan.
+"""Cross-fitted node embeddings: one node-embedding model (masked VGAE, unmasked VGAE, structured-mask VGAE or
+GraphMAE, config.NODE_EMBEDDING_MODELS) per graph of the cross-fitting plan.
 
 Graph 0 is the graph without test links; every other graph is a chunk graph, whose lncRNA-disease block (and the lncRNA
 PBPA / GIP and disease GIP similarities computed from it) replaces graph 0's. All models of a fold use the same seed.
 Separately trained models have unrelated bases, so each chunk graph's embeddings are rotated onto graph 0's (orthogonal
 Procrustes: one global rotation, no labels). A training pair reads the embeddings of the graph its drawn version uses; a
-test pair reads graph 0.
+test pair reads graph 0's or, with config.TEST_NODE_EMBEDDING_SOURCES "chunk_graph_mean" / "all_graph_mean", the
+weighted mean of the rotated chunk-graph embeddings / of every graph's (compute_weighted_mean_node_embeddings).
 """
 import contextlib
 import dataclasses
@@ -150,11 +150,11 @@ def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_s
                                   ontology_context=None, embedding_dim=config.EMBEDDING_DIM,
                                   device=config.EMBEDDING_DEVICE):
     """(n_nodes, embedding_dim) float32 tensor: column-standardised embeddings of the graph by node_embedding_model
-    ("masked_vgae", "structured_masked_vgae" or "graphmae"), trained on the heterogeneous adjacency whose similarity
-    blocks are the fused views (PBPA + GIP, semantic + GIP, functional + GIP). The structured-mask VGAE also needs the
-    graph's scenario_probabilities and the split's ontology_context (DiseaseOntologyContext). Only the masked VGAE and
-    GraphMAE take another embedding_dim than EMBEDDING_DIM. The model is trained on device; the embeddings are
-    returned on the CPU."""
+    ("masked_vgae", "unmasked_vgae", "structured_masked_vgae" or "graphmae"), trained on the heterogeneous adjacency
+    whose similarity blocks are the fused views (PBPA + GIP, semantic + GIP, functional + GIP). The structured-mask VGAE
+    also needs the graph's scenario_probabilities and the split's ontology_context (DiseaseOntologyContext). Only the
+    masked VGAE and GraphMAE take another embedding_dim than EMBEDDING_DIM. The model is trained on device; the
+    embeddings are returned on the CPU."""
     assert node_embedding_model in ("masked_vgae", "graphmae") or embedding_dim == config.EMBEDDING_DIM
     n_lncrnas, n_diseases = graph.lncrna_disease_adjacency.shape
     n_mirnas = graph.mirna_disease_adjacency.shape[0]
@@ -164,9 +164,10 @@ def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_s
             model = train_structured_masked_vgae(graph, scenario_probabilities, ontology_context, embedding_model_seed,
                                                  device)
             node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
-        elif node_embedding_model == "masked_vgae":
+        elif node_embedding_model in ("masked_vgae", "unmasked_vgae"):
             model = masked_vgae.train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
-                                                  embedding_model_seed, embedding_dim, device)
+                                                  embedding_model_seed, embedding_dim, device,
+                                                  use_input_masking=node_embedding_model == "masked_vgae")
             node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
         elif node_embedding_model == "graphmae":
             model = graphmae_without_dgl.train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
@@ -179,7 +180,7 @@ def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_s
 
 
 def _compute_embedding_model_seed(node_embedding_model, fold_index, seed_index):
-    if node_embedding_model in ("masked_vgae", "structured_masked_vgae"):
+    if node_embedding_model in ("masked_vgae", "unmasked_vgae", "structured_masked_vgae"):
         return seeds.compute_vgae_seed(fold_index, seed_index)
     return seeds.compute_graphmae_seed(fold_index, seed_index)
 
@@ -203,6 +204,8 @@ def load_or_compute_graph_node_embeddings(graph, fold_index, seed_index, node_em
         graph_hash.update(f"vgae_seed{embedding_model_seed}".encode())
         if embedding_dim != config.EMBEDDING_DIM:
             graph_hash.update(f"embedding_dim{embedding_dim}".encode())
+    elif node_embedding_model == "unmasked_vgae":
+        graph_hash.update(f"unmasked_vgae_seed{embedding_model_seed}".encode())
     elif node_embedding_model == "structured_masked_vgae":
         graph_hash.update(f"structured_vgae_seed{embedding_model_seed}".encode())
         graph_hash.update(repr([round(probability, 12) for probability in scenario_probabilities]).encode())
@@ -274,3 +277,11 @@ def compute_cross_fitted_node_embeddings(graph_without_test_links, graph_adjacen
             node_embeddings = (node_embeddings.double() @ rotation).float()
         aligned_embeddings_by_graph.append(node_embeddings)
     return torch.stack(aligned_embeddings_by_graph)
+
+
+def compute_weighted_mean_node_embeddings(node_embeddings_by_graph, graph_weights):
+    """(n_nodes, embedding_dim) float32 tensor: the graph_weights-weighted mean (computed in float64) of the rotated
+    embeddings of node_embeddings_by_graph (n_graphs, n_nodes, embedding_dim); graph_weights (n_graphs,), summing to 1,
+    from chunk_cross_fitting.compute_chunk_graph_weights (0 for graph 0) or compute_all_graph_weights."""
+    graph_weights_tensor = torch.tensor(graph_weights, dtype=torch.float64)[:, None, None]
+    return (graph_weights_tensor * node_embeddings_by_graph.double()).sum(0).float()

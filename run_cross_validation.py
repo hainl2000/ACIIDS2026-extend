@@ -3,14 +3,20 @@
 Per fold (no validation set: every training pair is used for fitting):
   1. graph without the fold's test links; training pairs = positives + uniform and degree-matched negatives.
   2. chunk cross-fitting (chunk_cross_fitting.py): chunk graphs of the four removal scenarios, version weights from
-     the graph without test links only (the test pairs are not read).
+     the graph without test links only (the test pairs are not read). The ablation without cross-fitting
+     (Variant.use_cross_fitting False) has no chunk graphs: every training pair reads graph 0.
   3. node embeddings: one masked VGAE per graph, rotated onto graph 0's (cross_fitted_embeddings.py), or zero vectors.
-  4. scores: the 13 structural scores of every graph (stack_features.py, KronRLS sigma fixed), the variant's subset,
-     quantile-normalised (fitted on the training (pair, version) rows, no labels).
+  4. scores: the 13 structural scores of every graph (stack_features.py, KronRLS sigma fixed), the variant's subset
+     (with Variant.use_context_normalization, each also as a z-score within its lncRNA's row and its disease's column
+     of the same graph), quantile-normalised (fitted on the training (pair, version) rows, no labels).
   5. LDAGM gated network (cross_fitted_ldagm.py), TRAINING_EPOCHS epochs, one version per pair drawn every epoch.
      Periodic-encoding variants first choose sigma, k and d on a validation hold-out of the training pairs
-     (choose_periodic_encoding_settings), then fit on every training pair.
-  6. test pairs read graph 0 -> logits; AUC and AUPR per test set (uniform, degree-matched, heuristic, mixed).
+     (choose_periodic_encoding_settings), then fit on every training pair. Variants with another
+     Variant.pair_classifier fit a tree ensemble instead (ensemble_pair_classifiers.py), on one row per (pair,
+     version) weighted by the version probability.
+  6. test pairs read graph 0 (scores and node embeddings; with Variant.test_node_embedding_source "chunk_graph_mean"
+     or "all_graph_mean" the node embeddings are the weighted mean of the rotated chunk-graph ones, or of every
+     graph's) -> logits; AUC and AUPR per test set (uniform, degree-matched, heuristic, mixed).
 
     python run_cross_validation.py <variant tag|all> <split name|all> [seed index, default 0] [fold number]
     python run_cross_validation.py validation <variant tag> <split name> <seed index> <fold number>
@@ -45,6 +51,8 @@ import cross_fitted_embeddings
 import cross_fitted_ldagm
 import dataset_files
 import disease_ontology
+import ensemble_pair_classifiers
+import leaf_splits
 import seeds
 from periodic_feature_embedding import PeriodicEncodingSettings
 import stack_features
@@ -64,11 +72,23 @@ class SplitContext:
 
 
 def build_split_context(split_name):
-    disease_names = dataset_files.load_disease_names(split_name)
+    """SplitContext of a split. A split of a published dataset (MeSH-named diseases, data/paper_datasets) takes its
+    Disease-Ontology structure from the DOIDs of basic/disease.csv: disease_names = the DOID, or "unmapped:<name>" for
+    a disease without one (outside the ontology), and the ancestor matrix of leaf_splits (which allows repeated
+    DOIDs). Our splits keep the code path of the reported runs."""
     disease_ontology_graph = disease_ontology.load_disease_ontology_graph()
+    if dataset_files.has_disease_doid_table(split_name):
+        disease_doids = dataset_files.load_disease_doids(split_name)
+        disease_names = [disease_doid if disease_doid is not None else f"unmapped:{published_name}"
+                         for disease_doid, published_name in zip(disease_doids,
+                                                                 dataset_files.load_disease_names(split_name))]
+        disease_ancestor_matrix = leaf_splits.build_disease_ancestor_matrix_from_doids(disease_doids,
+                                                                                       disease_ontology_graph)
+    else:
+        disease_names = dataset_files.load_disease_names(split_name)
+        disease_ancestor_matrix = disease_ontology.build_disease_ancestor_matrix(disease_names, disease_ontology_graph)
     return SplitContext(disease_names=disease_names, disease_ontology_graph=disease_ontology_graph,
-                        disease_ancestor_matrix=disease_ontology.build_disease_ancestor_matrix(
-                            disease_names, disease_ontology_graph),
+                        disease_ancestor_matrix=disease_ancestor_matrix,
                         degree_matched_negative_pairs=dataset_files.load_degree_matched_negative_pairs(split_name))
 
 
@@ -85,8 +105,11 @@ def build_fold_result_path(variant_tag, split_name, seed_index, fold_index):
 
 
 def _quantile_normalize(train_features_by_version, version_probabilities, test_features_by_set):
-    """Quantile transform to a normal distribution, fitted on the training (pair, version) rows that can be drawn."""
+    """Quantile transform to a normal distribution, fitted on the training (pair, version) rows that can be drawn.
+    Without scores (feature set "no_scores") the empty arrays are returned unchanged."""
     n_features = train_features_by_version.shape[-1]
+    if n_features == 0:
+        return train_features_by_version, test_features_by_set
     quantile_transformer = QuantileTransformer(
         n_quantiles=config.QUANTILE_TRANSFORM_N_QUANTILES, output_distribution="normal",
         random_state=seeds.QUANTILE_TRANSFORM_SEED).fit(train_features_by_version[version_probabilities > 0])
@@ -101,8 +124,11 @@ def _quantile_normalize(train_features_by_version, version_probabilities, test_f
 class FoldInputs:
     """One fold's inputs, shared by every network fitted on it; pairs are node ids. used_train_pairs (n_used, 2) and
     used_train_labels (n_used,): the training pairs with at least one version. node_embeddings_by_graph: (n_graphs,
-    n_nodes, EMBEDDING_DIM) tensor. train_features_by_version (n_used, n_versions, n_features) and test_features_by_set
-    {test set: (n_pairs, n_features)}: the variant's scores, not normalised."""
+    n_nodes, EMBEDDING_DIM) tensor, plus one last slice (the chunk-graph or all-graph mean) when the variant's test
+    pairs read it.
+    train_features_by_version (n_used, n_versions, n_features) and test_features_by_set {test set: (n_pairs,
+    n_features)}: the variant's scores, not normalised. test_embedding_graph_index: the slice of node_embeddings_by_graph
+    the test pairs read (0 = graph 0)."""
     pairs_by_set: dict
     labels_by_set: dict
     test_set_names: list
@@ -113,6 +139,21 @@ class FoldInputs:
     node_embeddings_by_graph: torch.Tensor
     train_features_by_version: np.ndarray
     test_features_by_set: dict
+    test_embedding_graph_index: int = 0
+
+
+def build_variant_cross_fitting_plan(variant, lncrna_disease_adjacency, pairs_by_set, labels_by_set, split_context,
+                                     fold_index, seed_index):
+    """The variant's CrossFittingPlan of the binary graph without test links: the chunk graphs of its scenarios, or,
+    with Variant.use_cross_fitting False, graph 0 alone."""
+    if not variant.use_cross_fitting:
+        return chunk_cross_fitting.build_plan_without_cross_fitting(
+            lncrna_disease_adjacency, len(pairs_by_set["train"]), split_context.disease_ancestor_matrix)
+    return chunk_cross_fitting.build_cross_fitting_plan(
+        lncrna_disease_adjacency, pairs_by_set["train"], labels_by_set["train"], split_context.disease_names,
+        split_context.disease_ontology_graph, split_context.disease_ancestor_matrix,
+        seeds.compute_cross_fit_seed(fold_index, seed_index), variant.excluded_chunking_scenarios,
+        variant.n_cross_fit_chunks)
 
 
 def compute_fold_node_embeddings(variant, graph_without_test_links, cross_fitting_plan, fold_index, seed_index,
@@ -138,10 +179,9 @@ def run_embedding_fold(variant_tag, split_name, fold_index, seed_index, split_co
     pairs_by_set, labels_by_set = dataset_files.build_pairs_by_set(split_name, fold_index,
                                                                    split_context.degree_matched_negative_pairs)
     graph_without_test_links = dataset_files.build_graph_without_test_links(split_name, fold_index)
-    cross_fitting_plan = chunk_cross_fitting.build_cross_fitting_plan(
-        (graph_without_test_links.lncrna_disease_adjacency > 0).astype(float), pairs_by_set["train"],
-        labels_by_set["train"], split_context.disease_names, split_context.disease_ontology_graph,
-        split_context.disease_ancestor_matrix, seeds.compute_cross_fit_seed(fold_index, seed_index))
+    cross_fitting_plan = build_variant_cross_fitting_plan(
+        variant, (graph_without_test_links.lncrna_disease_adjacency > 0).astype(float), pairs_by_set, labels_by_set,
+        split_context, fold_index, seed_index)
     node_embeddings_by_graph = compute_fold_node_embeddings(variant, graph_without_test_links, cross_fitting_plan,
                                                             fold_index, seed_index, split_context)
     print(f"  [{split_name}] {variant.node_embedding_model} (size {variant.node_embedding_dim}) seed {seed_index} fold "
@@ -158,10 +198,8 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
     lncrna_disease_adjacency = (graph_without_test_links.lncrna_disease_adjacency > 0).astype(float)
     n_lncrnas = lncrna_disease_adjacency.shape[0]
 
-    cross_fitting_plan = chunk_cross_fitting.build_cross_fitting_plan(
-        lncrna_disease_adjacency, pairs_by_set["train"], labels_by_set["train"], split_context.disease_names,
-        split_context.disease_ontology_graph, split_context.disease_ancestor_matrix,
-        seeds.compute_cross_fit_seed(fold_index, seed_index))
+    cross_fitting_plan = build_variant_cross_fitting_plan(variant, lncrna_disease_adjacency, pairs_by_set,
+                                                          labels_by_set, split_context, fold_index, seed_index)
     used_train_pairs = pairs_by_set["train"][cross_fitting_plan.used_train_pair_mask]
     used_train_labels = labels_by_set["train"][cross_fitting_plan.used_train_pair_mask]
     n_graphs = len(cross_fitting_plan.graph_adjacencies)
@@ -172,10 +210,26 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
     else:
         n_nodes = n_lncrnas + lncrna_disease_adjacency.shape[1] + graph_without_test_links.mirna_disease_adjacency.shape[0]
         node_embeddings_by_graph = torch.zeros(n_graphs, n_nodes, config.EMBEDDING_DIM)
+    test_embedding_graph_index = 0
+    if variant.test_node_embedding_source != "graph_without_test_links":
+        # appended as a last slice, never drawn in training (versions read graphs 1 .. n_graphs - 1)
+        test_graph_weights = (chunk_cross_fitting.compute_chunk_graph_weights(cross_fitting_plan)
+                              if variant.test_node_embedding_source == "chunk_graph_mean"
+                              else chunk_cross_fitting.compute_all_graph_weights(cross_fitting_plan))
+        test_node_embeddings = cross_fitted_embeddings.compute_weighted_mean_node_embeddings(
+            node_embeddings_by_graph, test_graph_weights)
+        node_embeddings_by_graph = torch.cat([node_embeddings_by_graph, test_node_embeddings[None]])
+        test_embedding_graph_index = n_graphs
 
     feature_maps_by_graph = stack_features.compute_feature_maps_by_graph(
         cross_fitting_plan.graph_adjacencies, graph_without_test_links, [config.KRONRLS_SIGMA] * 2)
     feature_indices = config.FEATURE_INDICES_BY_SET_NAME[variant.feature_set_name]
+    if variant.use_context_normalization:
+        # the variant's scores, then their row and column z-scores on each graph; every column is kept
+        feature_maps_by_graph = [
+            stack_features.build_context_normalized_feature_maps(feature_maps[..., feature_indices])
+            for feature_maps in feature_maps_by_graph]
+        feature_indices = list(range(feature_maps_by_graph[0].shape[-1]))
     train_features_by_version = stack_features.build_train_features_by_version(
         feature_maps_by_graph, cross_fitting_plan.graph_indices_by_version, used_train_pairs, n_lncrnas)[
         ..., feature_indices]
@@ -187,7 +241,8 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
     return FoldInputs(pairs_by_set=pairs_by_set, labels_by_set=labels_by_set, test_set_names=test_set_names,
                       n_lncrnas=n_lncrnas, cross_fitting_plan=cross_fitting_plan, used_train_pairs=used_train_pairs,
                       used_train_labels=used_train_labels, node_embeddings_by_graph=node_embeddings_by_graph,
-                      train_features_by_version=train_features_by_version, test_features_by_set=test_features_by_set)
+                      train_features_by_version=train_features_by_version, test_features_by_set=test_features_by_set,
+                      test_embedding_graph_index=test_embedding_graph_index)
 
 
 def build_pair_classifier(variant, fold_inputs, periodic_encoding_settings):
@@ -225,9 +280,10 @@ def build_validation_holdout(fold_inputs, fold_index, seed_index):
     fit_pair_mask = ~validation_pair_mask
     train_features_by_version = fold_inputs.train_features_by_version
     validation_features_by_version = train_features_by_version[validation_pair_mask]
+    n_validation_pairs, n_versions, n_features = validation_features_by_version.shape
     normalized_fit_features_by_version, normalized_validation_features_by_set = _quantile_normalize(
         train_features_by_version[fit_pair_mask], fold_inputs.cross_fitting_plan.version_probabilities[fit_pair_mask],
-        {"validation": validation_features_by_version.reshape(-1, train_features_by_version.shape[-1])})
+        {"validation": validation_features_by_version.reshape(n_validation_pairs * n_versions, n_features)})
     return ValidationHoldout(
         fit_pair_mask=fit_pair_mask, validation_pair_mask=validation_pair_mask,
         normalized_fit_features_by_version=normalized_fit_features_by_version,
@@ -242,6 +298,19 @@ def compute_holdout_validation_auc(variant, fold_inputs, validation_holdout, per
     logits averaged with its version probabilities. The test pairs are not read."""
     cross_fitting_plan = fold_inputs.cross_fitting_plan
     fit_pair_mask, validation_pair_mask = validation_holdout.fit_pair_mask, validation_holdout.validation_pair_mask
+    if variant.pair_classifier != "ldagm":
+        model = ensemble_pair_classifiers.train_ensemble_pair_classifier(
+            variant.pair_classifier, fold_inputs.node_embeddings_by_graph, fold_inputs.used_train_pairs[fit_pair_mask],
+            fold_inputs.used_train_labels[fit_pair_mask], cross_fitting_plan.graph_indices_by_version[fit_pair_mask],
+            cross_fitting_plan.version_probabilities[fit_pair_mask],
+            validation_holdout.normalized_fit_features_by_version,
+            seeds.compute_pair_classifier_seed(fold_index, seed_index))
+        validation_logits = ensemble_pair_classifiers.predict_expected_version_logits(
+            model, fold_inputs.node_embeddings_by_graph, fold_inputs.used_train_pairs[validation_pair_mask],
+            cross_fitting_plan.graph_indices_by_version[validation_pair_mask],
+            cross_fitting_plan.version_probabilities[validation_pair_mask],
+            validation_holdout.normalized_validation_features_by_version)
+        return roc_auc_score(fold_inputs.used_train_labels[validation_pair_mask], validation_logits)
     seeds.seed_global_generators(seeds.compute_pair_classifier_seed(fold_index, seed_index))
     model = build_pair_classifier(variant, fold_inputs, periodic_encoding_settings)
     cross_fitted_ldagm.train_cross_fitted_ldagm(
@@ -282,11 +351,22 @@ def choose_periodic_encoding_settings(variant, fold_inputs, validation_holdout, 
 
 
 def predict_test_logits_by_set(variant, fold_inputs, periodic_encoding_settings, fold_index, seed_index):
-    """Steps 5-6: fit the variant's network on every used training pair, then {test set: (n_pairs,) logits} on graph 0."""
+    """Steps 5-6: fit the variant's network on every used training pair, then {test set: (n_pairs,) logits}: scores of
+    graph 0, node embeddings at fold_inputs.test_embedding_graph_index."""
     cross_fitting_plan = fold_inputs.cross_fitting_plan
     normalized_train_features_by_version, normalized_test_features_by_set = _quantile_normalize(
         fold_inputs.train_features_by_version, cross_fitting_plan.version_probabilities,
         fold_inputs.test_features_by_set)
+    if variant.pair_classifier != "ldagm":
+        model = ensemble_pair_classifiers.train_ensemble_pair_classifier(
+            variant.pair_classifier, fold_inputs.node_embeddings_by_graph, fold_inputs.used_train_pairs,
+            fold_inputs.used_train_labels, cross_fitting_plan.graph_indices_by_version,
+            cross_fitting_plan.version_probabilities, normalized_train_features_by_version,
+            seeds.compute_pair_classifier_seed(fold_index, seed_index))
+        return {set_name: ensemble_pair_classifiers.predict_ensemble_pair_logits(
+                    model, fold_inputs.node_embeddings_by_graph, fold_inputs.pairs_by_set[set_name],
+                    normalized_test_features_by_set[set_name], fold_inputs.test_embedding_graph_index)
+                for set_name in fold_inputs.test_set_names}
     seeds.seed_global_generators(seeds.compute_pair_classifier_seed(fold_index, seed_index))
     model = build_pair_classifier(variant, fold_inputs, periodic_encoding_settings)
     cross_fitted_ldagm.train_cross_fitted_ldagm(
@@ -294,7 +374,8 @@ def predict_test_logits_by_set(variant, fold_inputs, periodic_encoding_settings,
         cross_fitting_plan.version_probabilities, normalized_train_features_by_version,
         np.random.default_rng(seeds.compute_version_draw_seed(fold_index, seed_index)))
     return {set_name: cross_fitted_ldagm.predict_pair_logits(model, fold_inputs.pairs_by_set[set_name],
-                                                             normalized_test_features_by_set[set_name])
+                                                             normalized_test_features_by_set[set_name],
+                                                             fold_inputs.test_embedding_graph_index)
             for set_name in fold_inputs.test_set_names}
 
 

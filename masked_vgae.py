@@ -4,6 +4,10 @@ Encoder: an MLP on the rows of the heterogeneous adjacency (-> VGAE_HIDDEN_DIM -
 decoder: inner product. Every epoch a random MASK_EDGE_RATE of the association edges, plus the lncRNA-disease rows of
 MASK_ROW_RATE of the lncRNAs, are hidden from the input; the loss reconstructs them, with the non-edges, on the
 association blocks only (lncRNA-disease, lncRNA-miRNA, miRNA-disease).
+
+With use_input_masking False (node-embedding model "unmasked_vgae", an ablation of the masking) it is a plain VGAE
+(Kipf and Welling, 2016) with the same encoder, decoder, loss and settings: nothing is hidden, the input is the whole
+adjacency every epoch and the loss reconstructs every entry of the association blocks, edges and non-edges.
 """
 import numpy as np
 import torch
@@ -40,9 +44,11 @@ def build_association_block_mask(n_lncrnas, n_diseases, n_mirnas):
 
 
 def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, vgae_seed,
-                      embedding_dim=config.EMBEDDING_DIM, device="cpu"):
+                      embedding_dim=config.EMBEDDING_DIM, device="cpu", use_input_masking=True):
     """MaskedVGAE (latent size embedding_dim) trained on the heterogeneous adjacency (n_nodes, n_nodes), nodes ordered
-    lncRNAs, diseases, miRNAs, on device (the initial weights are drawn on the CPU, the masks on device)."""
+    lncRNAs, diseases, miRNAs, on device (the initial weights are drawn on the CPU, the masks on device). With
+    use_input_masking False no edge is hidden: the input is the whole adjacency and every association-block entry is
+    scored (plain VGAE)."""
     torch.manual_seed(vgae_seed)
     rng = np.random.default_rng(vgae_seed)
     adjacency = torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32, device=device)
@@ -57,18 +63,21 @@ def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, 
     for _ in range(config.VGAE_EPOCHS):
         model.train()
         optimizer.zero_grad()
-        hidden_edge_mask = torch.rand(len(edge_node_ids), device=device) < config.MASK_EDGE_RATE
-        hidden_row_lncrna_ids = torch.as_tensor(rng.choice(
-            n_lncrnas, size=max(1, int(config.MASK_ROW_RATE * n_lncrnas)), replace=False), device=device)
-        hidden_edge_mask |= lncrna_disease_edge_mask & torch.isin(edge_node_ids[:, 0], hidden_row_lncrna_ids)
-        hidden_edge_node_ids = edge_node_ids[hidden_edge_mask]
-        masked_input_adjacency = adjacency.clone()
-        masked_input_adjacency[hidden_edge_node_ids[:, 0], hidden_edge_node_ids[:, 1]] = 0.0
-        masked_input_adjacency[hidden_edge_node_ids[:, 1], hidden_edge_node_ids[:, 0]] = 0.0
-        scored_mask = association_block_mask & (adjacency < 0.5)
-        scored_mask[hidden_edge_node_ids[:, 0], hidden_edge_node_ids[:, 1]] = True
-        scored_mask[hidden_edge_node_ids[:, 1], hidden_edge_node_ids[:, 0]] = True
-        edge_logits, mu, log_var = model(masked_input_adjacency)
+        if use_input_masking:
+            hidden_edge_mask = torch.rand(len(edge_node_ids), device=device) < config.MASK_EDGE_RATE
+            hidden_row_lncrna_ids = torch.as_tensor(rng.choice(
+                n_lncrnas, size=max(1, int(config.MASK_ROW_RATE * n_lncrnas)), replace=False), device=device)
+            hidden_edge_mask |= lncrna_disease_edge_mask & torch.isin(edge_node_ids[:, 0], hidden_row_lncrna_ids)
+            hidden_edge_node_ids = edge_node_ids[hidden_edge_mask]
+            input_adjacency = adjacency.clone()
+            input_adjacency[hidden_edge_node_ids[:, 0], hidden_edge_node_ids[:, 1]] = 0.0
+            input_adjacency[hidden_edge_node_ids[:, 1], hidden_edge_node_ids[:, 0]] = 0.0
+            scored_mask = association_block_mask & (adjacency < 0.5)
+            scored_mask[hidden_edge_node_ids[:, 0], hidden_edge_node_ids[:, 1]] = True
+            scored_mask[hidden_edge_node_ids[:, 1], hidden_edge_node_ids[:, 0]] = True
+        else:
+            input_adjacency, scored_mask = adjacency, association_block_mask
+        edge_logits, mu, log_var = model(input_adjacency)
         targets = adjacency[scored_mask]
         n_positive_targets = targets.sum()
         reconstruction_loss = F.binary_cross_entropy_with_logits(

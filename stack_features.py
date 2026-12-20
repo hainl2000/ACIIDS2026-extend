@@ -130,7 +130,7 @@ def compute_feature_maps_by_graph(graph_adjacencies, graph, kronrls_sigmas):
 
 
 def build_train_features_by_version(feature_maps_by_graph, graph_indices_by_version, train_pairs, n_lncrnas):
-    """(n_train_pairs, n_versions, 13): each training pair's scores on the graph its version reads
+    """(n_train_pairs, n_versions, n_features): each training pair's scores on the graph its version reads
     (graph_indices_by_version (n_train_pairs, n_versions); graph 0 where the version is not available)."""
     lncrna_indices, disease_indices = train_pairs[:, 0], train_pairs[:, 1] - n_lncrnas
     n_pairs, n_versions = graph_indices_by_version.shape
@@ -141,3 +141,19 @@ def build_train_features_by_version(feature_maps_by_graph, graph_indices_by_vers
             train_features_by_version[pair_mask, version_index] = feature_maps_by_graph[graph_index][
                 lncrna_indices[pair_mask], disease_indices[pair_mask]]
     return train_features_by_version
+
+
+CONTEXT_STD_OFFSET = 1e-9   # added to the row and column standard deviations: a constant row or column gives z = 0
+
+
+def build_context_normalized_feature_maps(feature_maps):
+    """(n_lncrnas, n_diseases, 3 * n_features) from feature_maps (n_lncrnas, n_diseases, n_features) of one graph: the
+    scores, then each score as a z-score within its lncRNA's row (over every disease), then as a z-score within its
+    disease's column (over every lncRNA), on the same graph. The z-scores say where a pair stands among its lncRNA's
+    candidate diseases and among its disease's candidate lncRNAs (the old repo's context normalisation of SCF-LG). No
+    labels are read."""
+    row_z_scores = ((feature_maps - feature_maps.mean(1, keepdims=True))
+                    / (feature_maps.std(1, keepdims=True) + CONTEXT_STD_OFFSET))
+    column_z_scores = ((feature_maps - feature_maps.mean(0, keepdims=True))
+                       / (feature_maps.std(0, keepdims=True) + CONTEXT_STD_OFFSET))
+    return np.concatenate([feature_maps, row_z_scores, column_z_scores], -1)

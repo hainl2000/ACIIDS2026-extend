@@ -324,3 +324,246 @@ embeddings (its output was replaced by zeros).
   structured-mask VGAE (`EMBEDDING_MODEL_START_RANK`). Measured on an RTX 3090 + 32 vCPU (torch 2.8.0): GraphMAE 20 s
   per graph (one process, GPU about 62% busy while training), classifier commands about 88 s each (about 2.4 times
   the Apple M1 Pro's), so a job's 30-odd commands in sequence left most vCPUs idle at the end of a run.
+- 2026-12-15, at the user's request: the MCI chunking without the pair scenario. `Variant.excluded_chunking_scenarios`
+  (default `()`, the old behaviour), passed to `chunk_cross_fitting.build_cross_fitting_plan` and
+  `compute_input_derived_version_weights` (`excluded_chunking_scenarios` argument): an excluded scenario gets weight 0
+  before the final normalisation, so the others are renormalised (w_v / (1 - w_pair)) and it gets no chunk graphs.
+  Variants `five_features_{with,without}_embeddings_without_pair_chunking`. On dataset1_v2026_leaf the pair weight is
+  already 0 (rho = 1), so the weights, the plan and the results are those of `five_features_{with,without}_embeddings`;
+  only the two Zhou splits were run (logs `logs/cross_fitted_ldagm/run_without_pair_chunking_<split>_fold<k>.log`).
+  Checked: `five_features_{with,without}_embeddings` rerun on dataset2_v2026 fold 1 gave the cached test logits exactly.
+- 2026-12-15, at the user's request: the test pairs can read the chunk graphs' node embeddings instead of graph 0's.
+  `Variant.test_node_embedding_source` (one of `config.TEST_NODE_EMBEDDING_SOURCES`; default
+  `"graph_without_test_links"`, the old behaviour). With `"chunk_graph_mean"`, `run_cross_validation.build_fold_inputs`
+  appends `cross_fitted_embeddings.compute_chunk_graph_mean_node_embeddings` (the weighted mean, in float64, of the
+  rotated chunk-graph embeddings; weights from the new `chunk_cross_fitting.compute_chunk_graph_weights`: each
+  scenario's version weight split evenly over its chunk graphs, graph 0 weight 0) as a last slice of
+  `node_embeddings_by_graph`, never drawn in training, and the test pairs read it (`FoldInputs.test_embedding_graph_index`,
+  new `graph_index` argument of `cross_fitted_ldagm.predict_pair_logits`, default 0). Graph 0's embeddings still fix
+  the Procrustes rotation, and the test scores still come from graph 0. Variant
+  `five_features_with_embeddings_test_reads_chunk_graph_mean` (logs
+  `logs/cross_fitted_ldagm/run_test_reads_chunk_graph_mean_<split>.log`); README count of variants 28 -> 31.
+  Checked: `five_features_{with,without}_embeddings` rerun on dataset2_v2026 fold 1 gave the cached test logits exactly.
+- 2026-12-15, at the user's request: the ablations of the chunk-graph-mean model. Renamed
+  `cross_fitted_embeddings.compute_chunk_graph_mean_node_embeddings(node_embeddings_by_graph, chunk_graph_weights)` ->
+  `compute_weighted_mean_node_embeddings(node_embeddings_by_graph, graph_weights)` (it now also takes the all-graph
+  weights); in `run_cross_validation.build_fold_inputs`, `chunk_graph_mean_node_embeddings` -> `test_node_embeddings`.
+  New `chunk_cross_fitting.compute_all_graph_weights` (graph 0 1 / n_graphs, the chunk graphs the rest in the
+  `compute_chunk_graph_weights` proportions), `config.TEST_NODE_EMBEDDING_SOURCES["all_graph_mean"]`, feature set
+  `config.FEATURE_INDICES_BY_SET_NAME["no_scores"]` (`[]`; `run_cross_validation._quantile_normalize` returns empty
+  arrays unchanged, and `build_validation_holdout` reshapes with explicit sizes, since `reshape(-1, 0)` fails). Variants `five_features_with_embeddings_test_reads_all_graph_mean`,
+  `node_embeddings_only_test_reads_chunk_graph_mean` and
+  `five_features_with_embeddings_test_reads_chunk_graph_mean_without_{pair,row,family,leaf}_chunking` (on
+  dataset1_v2026_leaf the pair weight is already 0, so `..._without_pair_chunking` equals the base there). README count
+  of variants 31 -> 37. Checked: `five_features_with_embeddings` and
+  `five_features_with_embeddings_test_reads_chunk_graph_mean` rerun on dataset2_v2026 fold 1 gave the cached test
+  logits exactly.
+- 2026-12-15, at the user's request: variant
+  `five_features_with_embeddings_test_reads_chunk_graph_mean_without_pair_and_family_chunking` (only row and leaf
+  chunking, their weights renormalised to sum to 1); README count of variants 37 -> 38. No rename.
+- 2026-12-15, at the user's request: the cold-start lncRNA splits `dataset1_v2026_cs` and `dataset2_v2026_cs`, copied
+  unchanged from `../ACIIDS2026/our_dataset/` into `data/our_dataset/` and added to `config.SPLITS` ("Fu cold-start
+  lncRNA", "Zhou cold-start lncRNA"). `run_experiments.py --splits all` still runs the three main splits only
+  (`SPLIT_NAMES`); `run_cross_validation.py <variant> all`, `compare_with_old_repo.py` and
+  `run_periodic_sensitivity.py` now loop over five splits (the last two skip splits without results). No rename.
+- 2026-12-15, at the user's request: variants
+  `five_features_with_embeddings_test_reads_chunk_graph_mean_{pair,row,family,leaf}_chunking_only` (one chunking
+  scenario kept, weight 1); README count of variants 38 -> 42. `chunk_cross_fitting.compute_input_derived_version_weights`
+  now asserts that at least one scenario is kept, and when every kept scenario has weight 0 from rho and s (only pair
+  kept where rho = 1) the kept scenarios share the weight evenly instead of dividing by zero; the weights of every
+  earlier variant are unchanged. No rename.
+- 2026-12-15, at the user's request: `config.Variant.n_cross_fit_chunks` (default `N_CROSS_FIT_CHUNKS` = 5) and the
+  `n_chunks` argument of `chunk_cross_fitting.build_cross_fitting_plan` (default `config.N_CROSS_FIT_CHUNKS`; passed by
+  both callers in `run_cross_validation.py`). Checked: the default plan equals the plan built with `n_chunks=5`
+  (dataset2_v2026 fold 1). The structured-mask VGAE still draws its masks with `N_CROSS_FIT_CHUNKS`; a config assert
+  keeps it out of variants with another number of chunks. Variants
+  `five_features_with_embeddings_test_reads_chunk_graph_mean{,_without_family_chunking,_pair_chunking_only,_row_chunking_only,_leaf_chunking_only}_three_chunks`;
+  README count of variants 42 -> 47. No rename.
+- 2026-12-15, at the user's request: the same five variants with 2 and 4 chunks per scenario
+  (`..._two_chunks`, `..._four_chunks`); README count of variants 47 -> 57. No rename.
+- 2026-12-15, at the user's request: leave-one-score-out of the five scores. Feature sets
+  `config.FEATURE_INDICES_BY_SET_NAME["five_one_per_group_without_<score name>"]` (one per score) and
+  `"five_one_per_group_with_degrees"` (the five + log lncRNA and disease degrees); variants
+  `five_features_with_embeddings_test_reads_chunk_graph_mean_without_<score name>`,
+  `five_features_and_degrees_with_embeddings_test_reads_chunk_graph_mean` and
+  `five_features_and_degrees_without_embeddings`; README count of variants 57 -> 64. No rename.
+- 2026-12-15, at the user's request: leave-one-group-out of the five scores. Feature sets
+  `config.FEATURE_INDICES_BY_SET_NAME["five_one_per_group_without_structural_scores"]` (without kronrls_gip_score and
+  log_three_path_count), `"five_one_per_group_without_mirna_scores"` (without log_mirna_path_count and
+  shared_mirna_lncrna_profile), `"structural_scores_only"`, `"mirna_scores_only"` and `"semantic_score_only"`; variants
+  `five_features_with_embeddings_test_reads_chunk_graph_mean_without_{structural,mirna}_scores` and
+  `{structural_scores,mirna_scores,semantic_score}_with_embeddings_test_reads_chunk_graph_mean`; README count of
+  variants 64 -> 69. No rename.
+- 2026-12-16, at the user's request: tree-ensemble pair classifiers in place of LDAGM. New module
+  `ensemble_pair_classifiers.py` (random forest, LightGBM, XGBoost; one row per (training pair, drawable version)
+  weighted by the version probability; settings `config.RANDOM_FOREST_PARAMS`, `LIGHTGBM_PARAMS`, `XGBOOST_PARAMS`,
+  fixed in advance). New field `config.Variant.pair_classifier` (default `"ldagm"`, one of `config.PAIR_CLASSIFIERS`);
+  `run_cross_validation.predict_test_logits_by_set` and `compute_holdout_validation_auc` branch on it, the LDAGM path
+  unchanged. Variants `three_features_with_embeddings_test_reads_chunk_graph_mean_{random_forest,lightgbm,xgboost}`
+  (feature set `five_one_per_group_without_mirna_scores`); their fold results keep the pipeline's
+  `cross_fitted_ldagm_` file prefix. requirements: lightgbm 4.7.0, xgboost 3.2.0. CLAUDE.md: `lightgbm` and `xgboost`
+  added to the allowed abbreviations. README count of variants 69 -> 72. No rename.
+- 2026-12-16, at the user's request: context normalisation of the scores (the old SCF-LG's `ctx=True`, `nodein.py
+  version_features`). New field `config.Variant.use_context_normalization` (default False) and
+  `stack_features.build_context_normalized_feature_maps` (old inline `zr`, `zc` -> `row_z_scores`, `column_z_scores`;
+  offset 1e-9 -> `CONTEXT_STD_OFFSET`); `run_cross_validation.build_fold_inputs` applies it to the variant's scores on
+  every graph, the default path unchanged. Variant
+  `three_features_with_context_normalization_with_embeddings_test_reads_chunk_graph_mean` (9 score inputs). README
+  count of variants 72 -> 73.
+- 2026-12-16, at the user's request: the ablation without cross-fitting (the old `nochunk=True`, `nodein.py
+  nochunk_inputs`, SCF-LG's `hfcg-nocf`). New field `config.Variant.use_cross_fitting` (default True),
+  `chunk_cross_fitting.build_plan_without_cross_fitting` (graph 0 alone, one version of weight 1) and
+  `run_cross_validation.build_variant_cross_fitting_plan` (both former `build_cross_fitting_plan` calls go through it;
+  checked: the cross-fitted path reproduces the saved logits of dataset2_v2026 fold 1).
+  `build_scenario_probabilities_by_graph` loops over the plan's version columns instead of
+  `len(CHUNKING_SCENARIOS)` (the same for every cross-fitted plan).
+  Variant `three_features_with_embeddings_without_cross_fitting`. README count of variants 73 -> 74.
+- 2026-12-16, at the user's request: the published baselines HGCMLDA, LDA-VGHB, LDA-GARB, GCHIRFLDA and MVIGCN, their
+  datasets and their runs on dataset1_v2026_leaf / dataset2_v2026_leaf (U / D / H / MIX). New module `leaf_splits.py`,
+  a port of the old repo's `build_eval_splits.py` `build_leaf` + `heuristic_negatives` (renamed only):
+  `build_leaf` -> `build_leaf_split` (returns a `LeafSplit`; writing split off into `write_leaf_split_index`),
+  `heuristic_negatives` -> `draw_heuristic_negative_pairs`, `ancestor_matrix` -> `build_disease_ancestor_matrix_from_doids`
+  (also takes diseases without a DOID and repeated DOIDs), `auc` -> `compute_rank_auc`; inside: `Y0` ->
+  `labelled_adjacency`, `Y` -> `completed_adjacency`, `A` -> `disease_ancestor_matrix`, `implicit` ->
+  `implicit_positive_mask`, `pos` -> `positive_pair_indices`, `posidx` -> `positive_row_by_cell`, `leaves` ->
+  `leaf_pair_indices`, `leaf_fold` -> `leaf_fold_indices`, `ind` -> `build_indicator_matrix`, `closure` ->
+  `build_ancestor_closure`, `off` -> `convert_to_node_ids`, `pf` / `nidx` -> `positive_fold_indices` /
+  `negative_fold_indices`, `free` -> `free_pair_masks`, `Ytr` / `Ytrs` -> `training_adjacency` / `training_adjacencies`,
+  `Yfit` -> `fit_adjacency`, `val` -> `validation_groups`, `neg` -> `negative_pair_indices`, `negD` ->
+  `degree_matched_negative_indices`, `negH` -> `heuristic_negative_rows`, `S` / `S1` / `S2` / `S3` ->
+  `heuristic_scores` / `three_path_counts` / `mirna_path_counts` / `max_semantic_similarity`, `TOP` ->
+  `HEURISTIC_TOP_RATE`, `K` -> `N_LEAF_SPLIT_FOLDS`, `VAL_RATIO` -> `LEAF_SPLIT_VALIDATION_RATE`. Checked:
+  `published_baselines/build_paper_dataset_splits.py --check-old-splits` rebuilds every index file, the split report and
+  the completed lnc_di.csv of dataset1_v2026_leaf and dataset2_v2026_leaf bit for bit. New folder `published_baselines/`
+  (datasets: `paper_datasets.py`, `build_paper_dataset_splits.py` -> data/paper_datasets/, `compute_paper_dataset_statistics.py`
+  -> logs/paper_datasets/; runs: `build_fold_arrays.py`, `fold_arrays.py`, `published_code.py`, `run_<method>.py`,
+  `summarize_published_baselines.py` -> logs/published_baselines/). The baselines' own code keeps its authors' names.
+  CLAUDE.md: the baselines' method names, `mesh`, `mndr`, `lncrnadisease`, `svd`, `nmf`, `gcn`, `gat`, `knn`, `gmm`,
+  `mxnet`, `rmsprop` added to the allowed abbreviations. No rename of existing code.
+- 2026-12-16, at the user's request: a miRNA layer for the four MeSH-named published datasets (lncrnadisease_benchmark,
+  mndr_benchmark, hgcmlda_dataset1, hgcmlda_dataset2), which ship none. New module
+  `published_baselines/public_mirna_links.py`: miRNA nodes = the union of the miRNA families of our dataset1_v2026 and
+  dataset2_v2026 (513 families, Fu's family-key convention), links from ENCORI hg38 (clipExpNum >= 1) and HMDD v4.0 with
+  the name matching of the old repo's build_updated_datasets.py (ported, renamed: `load_hgnc` ->
+  `load_hgnc_symbol_canonicalizer`, `canon` -> `canonicalize_symbol`, `mir_key` -> `compute_mirna_family_key`, `MIR` ->
+  `MIRNA_NAME_PATTERN`, `MIN_CLIP` -> `MIN_CLIP_EXPERIMENT_COUNT`). `PaperDataset.mirna_layer` (new field);
+  `build_paper_dataset_splits.attach_public_mirna_layer`; the dataset folders gain provenance/lnc_mi_edges.csv,
+  provenance/mi_di_edges.csv and build_report.txt. Their leaf splits were rebuilt: folds, U and D negatives unchanged
+  (drawn before H), H negatives changed (the miRNA-path heuristic now has paths). compute_paper_dataset_statistics.py:
+  miRNA columns. No rename of existing code.
+- 2026-12-16, at the user's request: our final model (`five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores`)
+  on the leaf splits of the four MeSH-named published datasets (`ACIIDS_DATASET_DIR=./data/paper_datasets`). New
+  `dataset_files.has_disease_doid_table` and `dataset_files.load_disease_doids` (basic/disease.csv with name, doid,
+  doid_mapping_rule); `run_cross_validation.build_split_context` takes such a split's Disease-Ontology structure from
+  its DOIDs (`disease_names` = the DOID or "unmapped:<published name>", ancestor matrix from
+  `leaf_splits.build_disease_ancestor_matrix_from_doids`). Our splits keep the old code path: checked, disease names,
+  ancestor matrix and degree-matched negatives equal the old ones on dataset1_v2026_leaf, dataset2_v2026_leaf,
+  dataset2_v2026, dataset1_v2026_cs and dataset2_v2026_cs. No rename.
+- 2026-12-17, at the user's request: the nine published baselines on lncrnadisease_benchmark_leaf and
+  mndr_benchmark_leaf (seed 0). The five of published_baselines/ through build_fold_arrays.py (with
+  ACIIDS_DATASET_DIR=./data/paper_datasets) and their run_*.py. The old repo's four through its own runners, the two
+  splits linked into ../ACIIDS2026/our_dataset/ (symlinks; checked: the old loader's U / D / H / MIX test pairs equal
+  ours): HGC-GAN (`run_hgcgan.py run <split> paper|val 0`, base env), LDA-SCGB (`run_ldascgb.py build`, `run <split>
+  0 <fold>`), original LDAGM (new `published_baselines/run_old_repo_ldagm_original.py`: sandbox inputs with basic/ in
+  the notebook's format, upstream "dataset2" hyper-parameters). MMHGAN fails on these splits (its training graph gets
+  13 lncRNA nodes more than its graph: not fixed). summarize_published_baselines.py: split names on the command line,
+  and the old repo's baselines (OLD_REPO_BASELINES, read from ../ACIIDS2026/logs). No rename.
+- 2026-12-17: MMHGAN fixed and the nine baselines run on hgcmlda_dataset1_leaf as well (seed 0). New
+  `published_baselines/run_old_repo_mmhgan.py`: the old runner plus change 8, the hard-coded case-study disease node
+  251 of their train.py set to the last disease on datasets with at most 251 diseases (those edges are never trained on
+  nor read; on Fu, Zhou and hgcmlda_dataset1 the code is unchanged), one process per fold. Diff written to
+  ../ACIIDS2026/logs/mmhgan/case_disease_<split>.diff.
+- 2026-12-17, at the user's request: the test scores of the old repo's four baselines are saved, for ROC / PR curves,
+  on dataset1_v2026_leaf, dataset2_v2026_leaf, lncrnadisease_benchmark_leaf, mndr_benchmark_leaf and
+  hgcmlda_dataset1_leaf (seed 0). New `published_baselines/old_repo_baselines.py` (shared by the drivers:
+  `load_old_repo_script`, moved from run_old_repo_ldagm_original.py and now registering the module in sys.modules;
+  `back_up_old_repo_result` copies an old runner's json to `../ACIIDS2026/logs/<method>/before_score_rerun/` before a
+  rerun overwrites it; `save_old_repo_fold_scores` checks that the saved scores give the old runner's AUC), new
+  `run_old_repo_hgcgan.py` and `run_old_repo_ldascgb.py`; `run_old_repo_mmhgan.py` (`load_mmhgan_runner` ->
+  `old_repo_baselines.load_old_repo_script("run_mmhgan")`) and `run_old_repo_ldagm_original.py` save scores, skip the
+  folds whose scores exist, and take a fold index. `run_old_repo_ldagm_original.py` now gives the upstream "dataset2"
+  hyper-parameters to paper splits only (before: to whatever split it was given, which would have given Fu's splits
+  Zhou's settings; it had only been run on paper splits) and builds an old-repo split with
+  `build_ldagm_original_inputs.build`. Score files: `cache/published_baselines/<method>/`, method names
+  `hgcgan_validation` (old runner protocol "val"), `hgcgan_paper`, `mmhgan`, `ldascgb`, `ldagm_original`.
+  `fold_arrays.FOLD_INPUT_DIR` and `RESULT_CACHE_DIR` are now absolute (`fold_arrays.REPOSITORY_ROOT`), since the
+  drivers run from ../ACIIDS2026. LDA-SCGB: numpy's global generator is seeded with the runner's fold seed before
+  run_fold, because their svds call draws its starting vector from it and the old runner's runs differ from each other
+  (three runs of one fold: MIX AUC 0.6985, 0.7060, 0.7044); its seed-0 results change accordingly. CLAUDE.md:
+  abbreviations `hgcgan`, `mmhgan`, `ldascgb`.
+- 2026-12-17, at the user's request: HGC-GAN's "val" protocol (epoch chosen on validation) is dropped from the
+  comparison: `summarize_published_baselines.OLD_REPO_BASELINES` no longer lists ("hgcgan", "val", ...); HGC-GAN is
+  reported with the "paper" protocol only (its code's own: epoch chosen on test U). Its earlier results stay in
+  ../ACIIDS2026/logs/hgcgan/*_val_s*.json (not deleted); `run_old_repo_hgcgan.py` still accepts val.
+- 2026-12-17, at the user's request: `published_baselines/run_hgcmlda.py` runs hgcmlda_dataset2_leaf (the authors' own
+  Dataset2) with their data_and_code_for_Dataset2/ folder and its settings: 1600 epochs, beta 0.04, K_neigs [14] (and
+  their Module.py without the two unused Conv1d layers). `TRAINING_EPOCHS`, `KNN_NEIGHBOUR_COUNTS` ->
+  `HGCMLDA_PARAMS_BY_CODE_FOLDER[<folder>]["training_epochs" | "knn_neighbour_counts"]` (with "beta", checked against
+  their param.py); new `CODE_FOLDER_BY_SPLIT`, `DEFAULT_CODE_FOLDER`, `choose_code_folder`;
+  `import_hgcmlda_modules(code_folder)`, `predict_hgcmlda_scores(..., hgcmlda_params)`; the result json gains
+  "code_folder". Every other split keeps Dataset1's folder and settings: checked, lncrnadisease_benchmark_leaf fold 1
+  seed 0 gives the saved scores bit for bit with BASELINE_N_THREADS=2, the setting of every HGCMLDA run so far (with 1
+  thread the scores differ by up to 0.02, AUC by up to 0.0014: the thread count changes the order of float sums).
+- 2026-12-19, at the user's request: ablation of the VGAE masking. `masked_vgae.train_masked_vgae` gains
+  `use_input_masking` (default True, the unchanged masked VGAE); with False nothing is hidden: the input is the whole
+  adjacency every epoch and the loss scores every entry of the association blocks (plain VGAE), with the same encoder,
+  decoder, loss, settings and seed. Its local `masked_input_adjacency` -> `input_adjacency` (the masked copy, or the
+  adjacency itself without masking). New node-embedding model `"unmasked_vgae"` in `config.NODE_EMBEDDING_MODELS`
+  (`cross_fitted_embeddings`: trained by `train_masked_vgae(..., use_input_masking=False)`, VGAE seed, hash key
+  `unmasked_vgae_seed<k>`, cache files `cache/node_embeddings/unmasked_vgae_seed<k>_fold<k>_<hash>.npy`;
+  `run_experiments.EMBEDDING_MODEL_START_RANK` 0) and variant
+  `five_features_with_unmasked_vgae_embeddings_test_reads_chunk_graph_mean_without_mirna_scores` (the final model
+  with only `node_embedding_model` changed). README count of variants 74 -> 75. Checked: the masked VGAE retrained after
+  the edit gives the cached embeddings of dataset2_v2026_leaf fold 1 (graph 0 and chunk graphs 1 and 7) bit for bit.
+  Runs: logs/cross_fitted_ldagm/unmasked_vgae_runs/ (six leaf splits, one at a time).
+- 2026-12-19, at the user's request: GLALDA (Ma et al., IEEE TCBB 2026) on dataset1_v2026_leaf and
+  dataset2_v2026_leaf. New `published_baselines/run_old_repo_glalda.py` (base env, DGL 2.2): runs the old repo's
+  `experiments/run_glalda.py` (authors' scripts/train_eval.py unmodified, size literals replaced for Zhou's sizes), builds
+  its inputs when missing, one process per fold; hooks: `install_score_recorder` wraps `run_glalda.aupr` (called once per
+  evaluation set per epoch, then once per test set on the degree rule) and saves the chosen epoch's scores as
+  `cache/published_baselines/glalda_paper/` (protocol "paper": epoch chosen on test U, as their code; method names
+  `glalda_paper`, `glalda_validation`); `install_positional_encoding_cache` (default; `--without-positional-encoding-cache`
+  turns it off) computes their `laplacian_positional_encoding` (dense scipy eigh of the N x N Laplacian, called in every
+  forward on the never-changing fold graph) once per graph. Checked on dataset1_v2026_leaf fold 1: the scores of the
+  first 4 epochs are identical bit for bit with and without the cache; 5.45 s instead of about 10 s per epoch (with 4
+  torch threads instead of the runner's 1: 6.74 s per epoch and scores off by up to 3e-3, so the runner's 1 thread is
+  kept). `summarize_published_baselines.OLD_REPO_BASELINES` gains ("glalda", "paper", ...). CLAUDE.md: abbreviation
+  `glalda`. README: the command and the method name.
+- 2026-12-19, at the user's request: GLALDA stops early instead of training the authors' fixed 999 epochs.
+  `run_old_repo_glalda.install_epoch_patience` (option `--epoch-patience=N`, used with 10) replaces the `range` name of
+  their train_eval module, through `importlib.util.module_from_spec`, so that only their `for epoch in range(1, 1000)`
+  yields epoch numbers until N epochs in a row fall below the best selection AUC; `chosen_epoch` stays the first best
+  epoch among those run, and the result json records `epoch_patience`. The rule is the one in HGC-GAN's own code
+  (cache/hgcgan_orig/train.py), so both baselines stop the same way. This lowers GLALDA's numbers: on
+  dataset1_v2026_leaf fold 1 it keeps epoch 6 (test U 0.9123, MIX 0.7755) where 999 epochs reached U 0.9325 at epoch
+  108. Also new: `install_old_repo_working_directory` wraps `run_glalda.sizes`, because run() chdirs into the fold's run
+  directory and then calls sizes(), which reads our_dataset/ through relative paths and raised FileNotFoundError there
+  (no GLALDA fold had ever been run to its end: ../ACIIDS2026/logs/glalda/ held no result).
+- 2026-12-20, at the user's request: new folder `negative_ratio_ablation/` runs our model and nine baselines (MVIGCN
+  left out) on test-negative schemes, 1:x test negatives per test positive and a chosen heuristic top rate, saving every
+  test score; built for a Linux server with an NVIDIA L40S (CUDA untested: no NVIDIA GPU here). New modules:
+  `scheme_layout.py` (scheme names `ratio_<x>_heuristic_top_<percent>[_without_training_negatives]` and folders under
+  `cache/negative_ratio_ablation/<scheme>/`, `build_scheme_environment`), `test_negative_schemes.py` (the scheme's test
+  negatives on top of the split's own: `build_free_pair_mask` rebuilds leaf_splits' free pairs from index/leaves.npy,
+  `draw_uniform_negative_indices`, `draw_degree_matched_negative_rounds`, `draw_heuristic_negative_rounds` = the rule
+  of `leaf_splits.draw_heuristic_negative_pairs` with a top-rate argument, `draw_mixed_negative_pairs`; then the scheme's
+  fold inputs with `build_fold_arrays`), `method_registry.py`, `run_ablation.py`, `run_our_model.py`,
+  `summarize_ablation.py`, `check_reference_reproduction.py`, `prepare_external_code.py`, `package_for_server.sh`,
+  `environments/`, `python_paths/`. Changes to existing code, defaults unchanged: `fold_arrays.FOLD_INPUT_DIR` /
+  `RESULT_CACHE_DIR` read `ACIIDS_FOLD_INPUT_DIR` / `ACIIDS_RESULT_CACHE_DIR`; `dataset_files.build_pairs_by_set` reads
+  the test negatives from `ACIIDS_TEST_NEGATIVE_DIR` when set (new `load_scheme_test_negative_pairs`,
+  `TEST_NEGATIVE_DIR_VARIABLE`); `old_repo_baselines` gains `install_test_negative_scheme` (the old repo's
+  `data.load_split` / `data.fold_sets` return the scheme's test negatives), `redirect_old_runner_outputs` (an old
+  runner's LOGS / RUNS under `ACIIDS_OLD_REPO_RUN_DIR`), `override_runner_setting` (`run_ldascgb.OLD_ENV` from
+  `ACIIDS_LDASCGB_PYTHON`, `build_ldagm_original_inputs.BASE_PY` from `ACIIDS_LDAGM_PREP_PYTHON`), `is_cuda_requested`,
+  used by the five old-repo drivers; `run_old_repo_glalda.load_glalda_runner` (with `ACIIDS_BASELINE_DEVICE=cuda` their
+  train_eval.py keeps cuda:0: `keep_torch_device` replaces `install_cpu_device`); `run_hgcmlda.py`: the Tensor.cuda
+  stand-in now depends on the requested device (`ACIIDS_BASELINE_DEVICE`, default cpu) instead of
+  `torch.cuda.is_available()` (on a GPU server the old condition mixed CPU parameters with .cuda(0) noise), and
+  `predict_hgcmlda_scores(..., device)` moves the model and its inputs as their main_experiments.py does (`.to(cpu)` is
+  a no-op: unchanged on the CPU). CLAUDE.md: abbreviations `cpu`, `gpu`, `cuda`. `.gitignore`:
+  `negative_ratio_ablation/external/` (the authors' code: none of the nine repositories has a license and this
+  repository is public) and the server archive. Found while building it: the split's own rules let a test negative be
+  a training negative of the fold (uniform test negatives excepted for the training uniform ones): on
+  dataset1_v2026_leaf fold 1, 663 of 1381 heuristic, 118 uniform, 113 degree-matched test negatives;
+  `--exclude-training-negatives` builds schemes without these overlaps.

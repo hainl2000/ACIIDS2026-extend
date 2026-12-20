@@ -34,7 +34,7 @@ To read the data from somewhere else, pass `--dataset-dir` and `--disease-ontolo
 # list the jobs without running them
 python run_experiments.py --dry-run
 
-# everything (28 variants x 3 splits x 5 folds), one job per CPU
+# everything (75 variants x 3 splits x 5 folds), one job per CPU
 nohup python run_experiments.py > run.out 2>&1 &
 
 # a subset: tags or shell patterns of config.VARIANTS_BY_TAG, chosen splits, 6 parallel jobs
@@ -107,14 +107,65 @@ Embeddings trained on a GPU differ from CPU ones in the last digits:
 | `config.py` | Every setting, and the experiment variants (`VARIANTS_BY_TAG`, each with a one-line description) |
 | `dataset_files.py` | Reading the split folders: pairs, folds, test sets, graphs |
 | `chunk_cross_fitting.py` | Chunk graphs of the four removal scenarios and the version weights |
-| `cross_fitted_embeddings.py`, `masked_vgae.py`, `graphmae_without_dgl.py` | Node embeddings per graph (masked VGAE, structured-mask VGAE, GraphMAE), rotated onto graph 0 |
+| `cross_fitted_embeddings.py`, `masked_vgae.py`, `graphmae_without_dgl.py` | Node embeddings per graph (masked VGAE, unmasked VGAE, structured-mask VGAE, GraphMAE), rotated onto graph 0 |
 | `stack_features.py`, `similarities.py`, `disease_ontology.py` | The 13 structural scores, the similarities and the Disease Ontology |
 | `cross_fitted_ldagm.py`, `periodic_feature_embedding.py`, `LDAGM.py` | The pair classifier |
+| `ensemble_pair_classifiers.py` | Random forest, LightGBM and XGBoost in place of the LDAGM pair classifier |
 | `run_cross_validation.py` | One variant on one split, fold by fold, plus the validation AUC |
 | `run_periodic_sensitivity.py` | Sensitivity of the periodic encoding to sigma, k and d |
 | `run_experiments.py` | Everything above in parallel, with logs and the results archive |
 | `docs/rename_map.md` | Names of the original code, and every later change |
 | `run_*.sh` | The shell scripts of the authors' own runs (macOS paths) |
+| `leaf_splits.py` | The leaf split with U / D / H negatives (port of the old repo's `build_leaf`; rebuilds our two leaf splits bit for bit) |
+| `published_baselines/` | The five published baselines (HGCMLDA, LDA-VGHB, LDA-GARB, GCHIRFLDA, MVIGCN): their datasets, statistics and leaf splits, and their runs on our leaf splits; drivers of the old repo's four (HGC-GAN, MMHGAN, LDA-SCGB, original LDAGM) that save their test scores (see [Published baselines](#published-baselines)) |
+| `negative_ratio_ablation/` | Our model and nine baselines on test-negative schemes (1:x test negatives per test positive, chosen heuristic top rate), every test score saved; one entry point for a CUDA server (see its [README](negative_ratio_ablation/README.md)) |
+
+## Published baselines
+
+`published_baselines/` holds five published lncRNA–disease methods, their datasets and their runs on our two leaf splits.
+Each method runs in its own conda environment, with the library versions of its README where they still install.
+
+```bash
+# the five published datasets in our split format, and their leaf splits with U / D / H negatives; the four MeSH-named
+# datasets get a miRNA layer (every miRNA family of ENCORI and HMDD v4.0 linked to them: public_mirna_links.py)
+# (needs xlrd; --check-old-splits first checks that leaf_splits.py rebuilds our two leaf splits bit for bit)
+python published_baselines/build_paper_dataset_splits.py [--check-old-splits]
+python published_baselines/compute_paper_dataset_statistics.py        # -> logs/paper_datasets/
+
+# fold inputs (project env), the five methods, the summary (-> logs/published_baselines/summary.md)
+python published_baselines/build_fold_arrays.py
+python published_baselines/run_gchirflda.py --seeds 0,1,2                                  # project env
+python published_baselines/run_mvigcn.py --seeds 0,1,2                                     # project env
+/opt/homebrew/anaconda3/envs/conda_hgcmlda/bin/python published_baselines/run_hgcmlda.py   # python 3.8, torch 1.13.1
+/opt/homebrew/anaconda3/envs/conda_garb/bin/python published_baselines/run_garb.py         # xgboost 2.0.0, optuna 3.6.1
+/opt/homebrew/anaconda3/envs/conda_vghb_vgae/bin/python published_baselines/run_vghb.py features   # TensorFlow (arm64)
+DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/anaconda3/envs/conda_vghb/lib \
+  /opt/homebrew/anaconda3/envs/conda_vghb/bin/python published_baselines/run_vghb.py classify      # snapml (x86_64)
+python published_baselines/summarize_published_baselines.py
+```
+
+Every module's docstring lists what was taken verbatim from the authors' code, what was ported, and every change made
+from outside (inputs from the fold's training graph instead of the full matrix, missing files, library updates).
+
+Four more baselines run through the old repo's runners (`../ACIIDS2026/experiments/run_<method>.py`), which the
+`run_old_repo_*.py` drivers call without editing them. Besides the old runner's AUC / AUPR json
+(`../ACIIDS2026/logs/<method>/`), each fold's test scores are saved like the five methods' above
+(`old_repo_baselines.py`), so that ROC / PR curves can be drawn from them:
+
+```bash
+# A paper split must be linked into ../ACIIDS2026/our_dataset/; seed 0
+/opt/homebrew/anaconda3/bin/python published_baselines/run_old_repo_hgcgan.py <split> paper 0      # DGL 2.2
+/opt/homebrew/anaconda3/bin/python published_baselines/run_old_repo_mmhgan.py <split> paper 0
+/opt/homebrew/anaconda3/bin/python published_baselines/run_old_repo_glalda.py <split> paper 0 [fold index]  # 999 epochs a fold
+python published_baselines/run_old_repo_ldascgb.py <split> 0              # re-runs itself in conda_ldascgb
+python published_baselines/run_old_repo_ldagm_original.py build <split>   # not for dataset1_v2026_leaf (archived inputs)
+python published_baselines/run_old_repo_ldagm_original.py run <split> 0 [fold index]
+```
+
+Score files of every baseline: `cache/published_baselines/<method>/<method>_<split>_seed<k>_fold<k>.npz`, with
+`<test set>_scores` and `<test set>_labels` aligned with the pairs of the fold inputs (the pairs our model is scored on),
+for `<method>` in hgcmlda, vghb, garb, gchirflda, mvigcn, hgcgan_paper, mmhgan, ldascgb, glalda_paper and
+ldagm_original. Our model's are `cache/cross_fitted_ldagm_<variant>_<split>_seed<k>_fold<k>.npz` (`<test set>_logits`).
 
 ## Third-party code
 

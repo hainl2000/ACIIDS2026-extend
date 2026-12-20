@@ -23,6 +23,8 @@ SPLITS = {
     "dataset2_v2026": "Zhou random",
     "dataset1_v2026_leaf": "Fu leaf (P2x)",
     "dataset2_v2026_leaf": "Zhou leaf",
+    "dataset1_v2026_cs": "Fu cold-start lncRNA",     # every link of a test lncRNA is a test pair (run_experiments.py
+    "dataset2_v2026_cs": "Zhou cold-start lncRNA",   # runs these only when --splits names them)
 }
 TEST_SET_NAMES = ("test_uniform", "test_degree_matched", "test_heuristic", "test_mixed")
 PAPER_LABEL_BY_TEST_SET = {"test_uniform": "U", "test_degree_matched": "D", "test_heuristic": "H", "test_mixed": "MIX"}
@@ -44,8 +46,9 @@ MASK_ROW_RATE = 0.1             # share of the lncRNAs whose lncRNA-disease row 
 # The authors' Cora settings (third_party/GraphMAE/configs.yml), except the hidden size (EMBEDDING_DIM, the masked VGAE's
 # embedding size). Fixed in advance: there is no validation set to tune them on.
 # "structured_masked_vgae": the masked VGAE whose per-epoch masks follow the graph's chunking scenario
-# (cross_fitted_embeddings.train_structured_masked_vgae)
-NODE_EMBEDDING_MODELS = ("masked_vgae", "graphmae", "structured_masked_vgae")
+# (cross_fitted_embeddings.train_structured_masked_vgae); "unmasked_vgae": the masked VGAE trained without masks
+# (plain VGAE: the whole adjacency as input, every association-block entry scored; ablation of the masking)
+NODE_EMBEDDING_MODELS = ("masked_vgae", "graphmae", "structured_masked_vgae", "unmasked_vgae")
 GRAPHMAE_N_LAYERS = 2
 GRAPHMAE_N_HEADS = 4
 GRAPHMAE_N_OUTPUT_HEADS = 1
@@ -86,6 +89,21 @@ FEATURE_INDICES_BY_SET_NAME = {
     "eleven_without_degrees": [0, 1] + list(range(4, 13)),
     # one score per group, chosen on the leave-one-feature-out test results of 3 splits (optimistic choice)
     "five_one_per_group": [1, 4, 6, 8, 10],
+    "no_scores": [],    # node embeddings only (ablation)
+    "five_one_per_group_without_kronrls_gip_score": [4, 6, 8, 10],
+    "five_one_per_group_without_log_three_path_count": [1, 6, 8, 10],
+    "five_one_per_group_without_log_mirna_path_count": [1, 4, 8, 10],
+    "five_one_per_group_without_shared_mirna_lncrna_profile": [1, 4, 6, 10],
+    "five_one_per_group_without_mean_semantic_similarity": [1, 4, 6, 8],
+    "five_one_per_group_with_degrees": [1, 2, 3, 4, 6, 8, 10],   # + log lncRNA and disease degrees
+    # score groups of the 5: structural (from the lncRNA-disease adjacency only) = kronrls_gip_score and
+    # log_three_path_count; mirna = log_mirna_path_count and shared_mirna_lncrna_profile; semantic =
+    # mean_semantic_similarity (without it: five_one_per_group_without_mean_semantic_similarity)
+    "five_one_per_group_without_structural_scores": [6, 8, 10],
+    "five_one_per_group_without_mirna_scores": [1, 4, 10],
+    "structural_scores_only": [1, 4],
+    "mirna_scores_only": [6, 8],
+    "semantic_score_only": [10],
 }
 QUANTILE_TRANSFORM_N_QUANTILES = 1000
 
@@ -97,6 +115,16 @@ LEARNING_RATE = 1e-3
 WEIGHT_DECAY = 2e-4
 BATCH_SIZE = 64
 TRAINING_EPOCHS = 20            # fixed in advance (no validation set)
+
+# ------------------------------------------------------------------ tree-ensemble pair classifiers (in place of LDAGM)
+# ensemble_pair_classifiers.py; fixed in advance (no validation set to choose them), one thread, the pair classifier's
+# seed. Inputs [lncRNA node embedding, disease node embedding, scores], one row per (training pair, drawable version)
+# weighted by the version probability.
+RANDOM_FOREST_PARAMS = {"n_estimators": 500, "max_features": "sqrt", "min_samples_leaf": 5}
+LIGHTGBM_PARAMS = {"n_estimators": 500, "learning_rate": 0.05, "num_leaves": 31, "subsample": 0.8, "subsample_freq": 1,
+                   "colsample_bytree": 0.8}
+XGBOOST_PARAMS = {"n_estimators": 500, "learning_rate": 0.05, "max_depth": 6, "subsample": 0.8,
+                  "colsample_bytree": 0.8, "tree_method": "hist"}
 
 # ------------------------------------------------------------------ periodic feature encoding (PLR)
 # Gorishniy et al., NeurIPS 2022 (periodic_feature_embedding.py). Chosen per fold on a validation hold-out of the used
@@ -119,6 +147,14 @@ class Variant:
     branch_combination: str = "sum"             # one of BRANCH_COMBINATIONS
     ldagm_hidden_dim: int = LDAGM_HIDDEN_DIM    # width of the LDAGM layers (= size of the layer input)
     node_embedding_dim: int = EMBEDDING_DIM     # output size of the node-embedding model (masked VGAE, GraphMAE)
+    excluded_chunking_scenarios: tuple = ()     # CHUNKING_SCENARIOS given weight 0; the others' weights renormalised
+    test_node_embedding_source: str = "graph_without_test_links"   # one of TEST_NODE_EMBEDDING_SOURCES
+    n_cross_fit_chunks: int = N_CROSS_FIT_CHUNKS    # chunks per scenario of the cross-fitting plan
+    pair_classifier: str = "ldagm"                  # one of PAIR_CLASSIFIERS
+    use_context_normalization: bool = False     # each score also as a z-score within its lncRNA's row and its
+                                                # disease's column of the same graph (3 inputs per score)
+    use_cross_fitting: bool = True              # False: no chunk graphs, every training pair reads graph 0, where
+                                                # its own positive link is present (ablation)
 
 
 FEATURE_ENCODINGS = {
@@ -128,6 +164,22 @@ FEATURE_ENCODINGS = {
 BRANCH_COMBINATIONS = {
     "sum": "node-embedding and score branches each projected to ldagm_hidden_dim, then summed",
     "concat": "node-embedding and score branches each projected to ldagm_hidden_dim / 2, then concatenated",
+}
+PAIR_CLASSIFIERS = {
+    "ldagm": "LDAGM gated network (cross_fitted_ldagm.py), each training pair shown in one version drawn every epoch",
+    "random_forest": "scikit-learn random forest (RANDOM_FOREST_PARAMS), one weighted row per (pair, version)",
+    "lightgbm": "LightGBM gradient boosting (LIGHTGBM_PARAMS), one weighted row per (pair, version)",
+    "xgboost": "XGBoost gradient boosting (XGBOOST_PARAMS), one weighted row per (pair, version)",
+}
+TEST_NODE_EMBEDDING_SOURCES = {
+    "graph_without_test_links": "test pairs read the node embeddings of graph 0 (the graph without test links)",
+    "chunk_graph_mean": "test pairs read the weighted mean of the chunk graphs' rotated node embeddings (a chunk "
+                        "graph weighs its scenario's version weight over the scenario's number of chunk graphs, the "
+                        "mixture the training pairs are shown in); graph 0's embeddings only fix the rotation. The "
+                        "scores of the test pairs still come from graph 0",
+    "all_graph_mean": "test pairs read the weighted mean of the rotated node embeddings of every graph of the plan: "
+                      "graph 0 weighs 1 / n_graphs, the chunk graphs share the rest in the chunk_graph_mean "
+                      "proportions. The scores of the test pairs still come from graph 0",
 }
 
 
@@ -210,11 +262,232 @@ VARIANTS_BY_TAG = {
         "five_one_per_group", True, "5 scores + cross-fitted GraphMAE embeddings (encoder output 256), "
         "each branch projected to 50 and concatenated, LDAGM width 100", "graphmae", branch_combination="concat",
         ldagm_hidden_dim=100, node_embedding_dim=256),
+    "five_features_with_embeddings_without_pair_chunking": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings; no pair chunking, the row, family and "
+        "leaf weights renormalised to sum to 1", excluded_chunking_scenarios=("pair",)),
+    "five_features_without_embeddings_without_pair_chunking": Variant(
+        "five_one_per_group", False, "5 scores, no node embeddings; no pair chunking, the row, family and leaf "
+        "weights renormalised to sum to 1", excluded_chunking_scenarios=("pair",)),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings; the test pairs read the weighted mean "
+        "of the 20 (Fu leaf: 15) chunk graphs' rotated embeddings instead of graph 0's, their scores still from graph 0",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_all_graph_mean": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings; the test pairs read the weighted mean "
+        "of all 21 (Fu leaf: 16) graphs' rotated embeddings, graph 0 included with weight 1/21 (Fu leaf: 1/16)",
+        test_node_embedding_source="all_graph_mean"),
+    "node_embeddings_only_test_reads_chunk_graph_mean": Variant(
+        "no_scores", True, "cross-fitted node embeddings only, no scores; the test pairs read the chunk-graph mean",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_pair_chunking": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; no pair chunking, the other scenarios' weights renormalised to sum to 1",
+        excluded_chunking_scenarios=("pair",), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_row_chunking": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; no row chunking, the other scenarios' weights renormalised to sum to 1",
+        excluded_chunking_scenarios=("row",), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_family_chunking": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; no family chunking, the other scenarios' weights renormalised to sum to 1",
+        excluded_chunking_scenarios=("family",), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_leaf_chunking": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; no leaf chunking, the other scenarios' weights renormalised to sum to 1",
+        excluded_chunking_scenarios=("leaf",), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_pair_and_family_chunking": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only row and leaf chunking, their weights renormalised to sum to 1",
+        excluded_chunking_scenarios=("pair", "family"), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_pair_chunking_only": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only pair chunking (weight 1, also where rho = 1 gives it 0)",
+        excluded_chunking_scenarios=("row", "family", "leaf"), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_row_chunking_only": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only row chunking",
+        excluded_chunking_scenarios=("pair", "family", "leaf"), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_family_chunking_only": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only family chunking",
+        excluded_chunking_scenarios=("pair", "row", "leaf"), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_leaf_chunking_only": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only leaf chunking",
+        excluded_chunking_scenarios=("pair", "row", "family"), test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_three_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; every scenario cut into 3 chunks instead of N_CROSS_FIT_CHUNKS",
+        test_node_embedding_source="chunk_graph_mean", n_cross_fit_chunks=3),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_family_chunking_three_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; no family chunking, the other scenarios' weights renormalised; 3 chunks per scenario",
+        excluded_chunking_scenarios=("family",), test_node_embedding_source="chunk_graph_mean", n_cross_fit_chunks=3),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_pair_chunking_only_three_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only pair chunking, 3 chunks",
+        excluded_chunking_scenarios=("row", "family", "leaf"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=3),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_row_chunking_only_three_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only row chunking, 3 chunks",
+        excluded_chunking_scenarios=("pair", "family", "leaf"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=3),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_leaf_chunking_only_three_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only leaf chunking, 3 chunks",
+        excluded_chunking_scenarios=("pair", "row", "family"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=3),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_two_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; every scenario cut into 2 chunks instead of N_CROSS_FIT_CHUNKS",
+        test_node_embedding_source="chunk_graph_mean", n_cross_fit_chunks=2),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_family_chunking_two_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; no family chunking, the other scenarios' weights renormalised; 2 chunks per scenario",
+        excluded_chunking_scenarios=("family",), test_node_embedding_source="chunk_graph_mean", n_cross_fit_chunks=2),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_pair_chunking_only_two_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only pair chunking, 2 chunks",
+        excluded_chunking_scenarios=("row", "family", "leaf"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=2),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_row_chunking_only_two_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only row chunking, 2 chunks",
+        excluded_chunking_scenarios=("pair", "family", "leaf"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=2),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_leaf_chunking_only_two_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only leaf chunking, 2 chunks",
+        excluded_chunking_scenarios=("pair", "row", "family"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=2),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_four_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; every scenario cut into 4 chunks instead of N_CROSS_FIT_CHUNKS",
+        test_node_embedding_source="chunk_graph_mean", n_cross_fit_chunks=4),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_family_chunking_four_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; no family chunking, the other scenarios' weights renormalised; 4 chunks per scenario",
+        excluded_chunking_scenarios=("family",), test_node_embedding_source="chunk_graph_mean", n_cross_fit_chunks=4),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_pair_chunking_only_four_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only pair chunking, 4 chunks",
+        excluded_chunking_scenarios=("row", "family", "leaf"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=4),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_row_chunking_only_four_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only row chunking, 4 chunks",
+        excluded_chunking_scenarios=("pair", "family", "leaf"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=4),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_leaf_chunking_only_four_chunks": Variant(
+        "five_one_per_group", True, "5 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph "
+        "mean; only leaf chunking, 4 chunks",
+        excluded_chunking_scenarios=("pair", "row", "family"), test_node_embedding_source="chunk_graph_mean",
+        n_cross_fit_chunks=4),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_kronrls_gip_score": Variant(
+        "five_one_per_group_without_kronrls_gip_score", True,
+        "the 5 scores without kronrls_gip_score + cross-fitted node embeddings, the test pairs reading the "
+        "chunk-graph mean (leave-one-score-out)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_log_three_path_count": Variant(
+        "five_one_per_group_without_log_three_path_count", True,
+        "the 5 scores without log_three_path_count + cross-fitted node embeddings, the test pairs reading the "
+        "chunk-graph mean (leave-one-score-out)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_log_mirna_path_count": Variant(
+        "five_one_per_group_without_log_mirna_path_count", True,
+        "the 5 scores without log_mirna_path_count + cross-fitted node embeddings, the test pairs reading the "
+        "chunk-graph mean (leave-one-score-out)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_shared_mirna_lncrna_profile": Variant(
+        "five_one_per_group_without_shared_mirna_lncrna_profile", True,
+        "the 5 scores without shared_mirna_lncrna_profile + cross-fitted node embeddings, the test pairs reading the "
+        "chunk-graph mean (leave-one-score-out)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mean_semantic_similarity": Variant(
+        "five_one_per_group_without_mean_semantic_similarity", True,
+        "the 5 scores without mean_semantic_similarity + cross-fitted node embeddings, the test pairs reading the "
+        "chunk-graph mean (leave-one-score-out)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_and_degrees_with_embeddings_test_reads_chunk_graph_mean": Variant(
+        "five_one_per_group_with_degrees", True, "the 5 scores + log lncRNA and disease degrees + cross-fitted node "
+        "embeddings, the test pairs reading the chunk-graph mean",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_and_degrees_without_embeddings": Variant(
+        "five_one_per_group_with_degrees", False, "the 5 scores + log lncRNA and disease degrees, no node embeddings"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_structural_scores": Variant(
+        "five_one_per_group_without_structural_scores", True,
+        "the 5 scores without kronrls_gip_score and log_three_path_count + cross-fitted node embeddings, the test "
+        "pairs reading the chunk-graph mean (leave-one-group-out)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the 5 scores without log_mirna_path_count and shared_mirna_lncrna_profile + cross-fitted node embeddings, "
+        "the test pairs reading the chunk-graph mean (leave-one-group-out)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "structural_scores_with_embeddings_test_reads_chunk_graph_mean": Variant(
+        "structural_scores_only", True, "kronrls_gip_score and log_three_path_count + cross-fitted node embeddings, "
+        "the test pairs reading the chunk-graph mean (one score group added to the embeddings)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "mirna_scores_with_embeddings_test_reads_chunk_graph_mean": Variant(
+        "mirna_scores_only", True, "log_mirna_path_count and shared_mirna_lncrna_profile + cross-fitted node "
+        "embeddings, the test pairs reading the chunk-graph mean (one score group added to the embeddings)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "semantic_score_with_embeddings_test_reads_chunk_graph_mean": Variant(
+        "semantic_score_only", True, "mean_semantic_similarity + cross-fitted node embeddings, the test pairs reading "
+        "the chunk-graph mean (one score group added to the embeddings)",
+        test_node_embedding_source="chunk_graph_mean"),
+    "three_features_with_embeddings_test_reads_chunk_graph_mean_random_forest": Variant(
+        "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups) + "
+        "cross-fitted node embeddings, the test pairs reading the chunk-graph mean; random forest in place of LDAGM",
+        test_node_embedding_source="chunk_graph_mean", pair_classifier="random_forest"),
+    "three_features_with_embeddings_test_reads_chunk_graph_mean_lightgbm": Variant(
+        "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups) + "
+        "cross-fitted node embeddings, the test pairs reading the chunk-graph mean; LightGBM in place of LDAGM",
+        test_node_embedding_source="chunk_graph_mean", pair_classifier="lightgbm"),
+    "three_features_with_embeddings_test_reads_chunk_graph_mean_xgboost": Variant(
+        "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups) + "
+        "cross-fitted node embeddings, the test pairs reading the chunk-graph mean; XGBoost in place of LDAGM",
+        test_node_embedding_source="chunk_graph_mean", pair_classifier="xgboost"),
+    "three_features_with_context_normalization_with_embeddings_test_reads_chunk_graph_mean": Variant(
+        "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups), each also as "
+        "a z-score within its lncRNA's row and its disease's column of the same graph (9 score inputs, the old "
+        "SCF-LG's context normalisation) + cross-fitted node embeddings, the test pairs reading the chunk-graph mean",
+        test_node_embedding_source="chunk_graph_mean", use_context_normalization=True),
+    "five_features_with_unmasked_vgae_embeddings_test_reads_chunk_graph_mean_without_mirna_scores": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model (the 3 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph mean) "
+        "with the 21 node-embedding models trained as a plain VGAE, without masks (ablation of the masking)",
+        node_embedding_model="unmasked_vgae", test_node_embedding_source="chunk_graph_mean"),
+    "three_features_with_embeddings_without_cross_fitting": Variant(
+        "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups) + node "
+        "embeddings, no cross-fitting: every training pair reads graph 0, where its own positive link is present, as "
+        "do the test pairs (ablation of the cross-fitting)", use_cross_fitting=False),
 }
 assert all(variant.node_embedding_model in NODE_EMBEDDING_MODELS for variant in VARIANTS_BY_TAG.values())
+assert all(variant.test_node_embedding_source in TEST_NODE_EMBEDDING_SOURCES for variant in VARIANTS_BY_TAG.values())
+assert all(variant.use_node_embeddings or variant.test_node_embedding_source == "graph_without_test_links"
+           for variant in VARIANTS_BY_TAG.values())
+assert all(set(variant.excluded_chunking_scenarios) < set(CHUNKING_SCENARIOS) for variant in VARIANTS_BY_TAG.values())
 assert all(variant.feature_encoding in FEATURE_ENCODINGS for variant in VARIANTS_BY_TAG.values())
 assert all(variant.branch_combination in BRANCH_COMBINATIONS for variant in VARIANTS_BY_TAG.values())
+assert all(variant.pair_classifier in PAIR_CLASSIFIERS for variant in VARIANTS_BY_TAG.values())
+# without cross-fitting there are only graph 0 and its embeddings: no scenario settings, no chunk-graph means
+assert all(variant.use_cross_fitting or (variant.test_node_embedding_source == "graph_without_test_links" and
+                                         not variant.excluded_chunking_scenarios and
+                                         variant.n_cross_fit_chunks == N_CROSS_FIT_CHUNKS and
+                                         variant.node_embedding_model != "structured_masked_vgae")
+           for variant in VARIANTS_BY_TAG.values())
+# the tree ensembles read the scores as they are and have no LDAGM branches
+assert all(variant.pair_classifier == "ldagm" or (variant.feature_encoding == "linear" and
+                                                  variant.branch_combination == "sum" and
+                                                  variant.ldagm_hidden_dim == LDAGM_HIDDEN_DIM)
+           for variant in VARIANTS_BY_TAG.values())
 assert all(variant.node_embedding_model in ("masked_vgae", "graphmae") or variant.node_embedding_dim == EMBEDDING_DIM
+           for variant in VARIANTS_BY_TAG.values())
+# the structured-mask VGAE draws its masks with N_CROSS_FIT_CHUNKS, so it is not combined with another number of chunks
+assert all(variant.n_cross_fit_chunks >= 2 and (variant.n_cross_fit_chunks == N_CROSS_FIT_CHUNKS or
+                                                variant.node_embedding_model != "structured_masked_vgae")
            for variant in VARIANTS_BY_TAG.values())
 
 # ------------------------------------------------------------------ periodic sensitivity analysis

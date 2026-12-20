@@ -1,7 +1,7 @@
 """Split-consistent cross-fitting with input-derived version weights (MCI in the old repo's notes).
 
 Every training pair gets up to four versions, one per removal scenario (config.CHUNKING_SCENARIOS), each cut into
-N_CROSS_FIT_CHUNKS chunks. A version reads its scores and node embeddings from the chunk graph that lacks the pair's
+N_CROSS_FIT_CHUNKS chunks (a variant may set another number). A version reads its scores and node embeddings from the chunk graph that lacks the pair's
 own chunk, so a training pair sees its graph the way a test pair sees the graph without test links:
   pair    random positive cells are removed                                  (random test split)
   row     every link of the chunk's lncRNAs is removed                       (cold-start lncRNA test split)
@@ -181,24 +181,36 @@ def compute_unlinked_lncrna_share(lncrna_disease_adjacency):
     return float((lncrna_disease_adjacency.sum(1) == 0).mean())
 
 
-def compute_input_derived_version_weights(ancestor_closure_share, unlinked_lncrna_share):
-    """Version weights in CHUNKING_SCENARIOS order (pair, row, family, leaf), summing to 1."""
+def compute_input_derived_version_weights(ancestor_closure_share, unlinked_lncrna_share,
+                                          excluded_chunking_scenarios=()):
+    """Version weights in CHUNKING_SCENARIOS order (pair, row, family, leaf), summing to 1. The scenarios named in
+    excluded_chunking_scenarios get weight 0 and the others are renormalised (default: none excluded). When every kept
+    scenario has weight 0 from rho and s (only pair kept where rho = 1), the kept scenarios share the weight evenly."""
     n_scenarios = len(config.CHUNKING_SCENARIOS)
+    assert len(set(excluded_chunking_scenarios)) < n_scenarios, "at least one chunking scenario must be kept"
     version_weights = np.full(n_scenarios, 0.25)
     version_weights[PAIR_SCENARIO_INDEX] = 0.25 * (1 - ancestor_closure_share)
     version_weights[LEAF_SCENARIO_INDEX] = 0.25 * (1 + ancestor_closure_share)
     version_weights = ((1 - unlinked_lncrna_share) * version_weights +
                        unlinked_lncrna_share * np.eye(n_scenarios)[ROW_SCENARIO_INDEX])
+    for scenario_name in excluded_chunking_scenarios:
+        version_weights[config.CHUNKING_SCENARIOS.index(scenario_name)] = 0.0
+    if version_weights.sum() == 0:
+        version_weights = np.array([float(scenario_name not in excluded_chunking_scenarios)
+                                    for scenario_name in config.CHUNKING_SCENARIOS])
     return tuple(float(weight) for weight in version_weights / version_weights.sum())
 
 
 def build_cross_fitting_plan(lncrna_disease_adjacency, train_pairs, train_labels, disease_names,
-                             disease_ontology_graph, disease_ancestor_matrix, cross_fit_seed):
+                             disease_ontology_graph, disease_ancestor_matrix, cross_fit_seed,
+                             excluded_chunking_scenarios=(), n_chunks=config.N_CROSS_FIT_CHUNKS):
     """CrossFittingPlan of a binary lncRNA-disease graph (the graph without test links) and its training pairs
-    (node ids, (n_train_pairs, 2)) with labels (n_train_pairs,)."""
+    (node ids, (n_train_pairs, 2)) with labels (n_train_pairs,); excluded_chunking_scenarios get no chunk graphs, and
+    every other scenario is cut into n_chunks chunks."""
     ancestor_closure_share = compute_ancestor_closure_share(lncrna_disease_adjacency, disease_ancestor_matrix)
     unlinked_lncrna_share = compute_unlinked_lncrna_share(lncrna_disease_adjacency)
-    version_weights = compute_input_derived_version_weights(ancestor_closure_share, unlinked_lncrna_share)
+    version_weights = compute_input_derived_version_weights(ancestor_closure_share, unlinked_lncrna_share,
+                                                            excluded_chunking_scenarios)
     removal_units = build_removal_units(lncrna_disease_adjacency, disease_names, disease_ontology_graph,
                                        disease_ancestor_matrix)
     chunk_uniforms = draw_chunk_uniforms(removal_units, lncrna_disease_adjacency.shape[0], len(train_pairs),
@@ -212,7 +224,7 @@ def build_cross_fitting_plan(lncrna_disease_adjacency, train_pairs, train_labels
         one_scenario_probabilities = tuple(float(scenario_index == other_index) for other_index in range(n_scenarios))
         for adjacency_without_chunk, used_pair_mask in build_chunk_graphs(
                 lncrna_disease_adjacency, train_pairs, train_labels, removal_units, chunk_uniforms,
-                one_scenario_probabilities, config.N_CROSS_FIT_CHUNKS, disease_ancestor_matrix):
+                one_scenario_probabilities, n_chunks, disease_ancestor_matrix):
             if used_pair_mask.any():
                 graph_adjacencies.append(adjacency_without_chunk)
                 all_graph_indices_by_version[used_pair_mask, scenario_index] = len(graph_adjacencies) - 1
@@ -227,15 +239,50 @@ def build_cross_fitting_plan(lncrna_disease_adjacency, train_pairs, train_labels
                             unlinked_lncrna_share=unlinked_lncrna_share)
 
 
+def build_plan_without_cross_fitting(lncrna_disease_adjacency, n_train_pairs, disease_ancestor_matrix):
+    """CrossFittingPlan of the no-cross-fitting ablation: no chunk graphs, every training pair reads graph 0 (the binary
+    graph without test links, where a positive training pair's own link is present) in one version of weight 1.
+    rho and s are recorded only."""
+    return CrossFittingPlan(graph_adjacencies=[lncrna_disease_adjacency],
+                            used_train_pair_mask=np.ones(n_train_pairs, dtype=bool),
+                            graph_indices_by_version=np.zeros((n_train_pairs, 1), dtype=np.int64),
+                            version_probabilities=np.ones((n_train_pairs, 1)), version_weights=(1.0,),
+                            ancestor_closure_share=compute_ancestor_closure_share(lncrna_disease_adjacency,
+                                                                                  disease_ancestor_matrix),
+                            unlinked_lncrna_share=compute_unlinked_lncrna_share(lncrna_disease_adjacency))
+
+
 def build_scenario_probabilities_by_graph(cross_fitting_plan):
     """[scenario probabilities (CHUNKING_SCENARIOS order) per graph of the plan]: graph 0 gets the version weights (the
     mixture the training pairs are shown in), a chunk graph the one-hot of the scenario it was cut by."""
     n_scenarios = len(config.CHUNKING_SCENARIOS)
     scenario_index_by_graph = {}
-    for scenario_index in range(n_scenarios):
+    for scenario_index in range(cross_fitting_plan.graph_indices_by_version.shape[1]):   # 1 without cross-fitting
         for graph_index in np.unique(cross_fitting_plan.graph_indices_by_version[:, scenario_index]):
             if graph_index > 0:
                 scenario_index_by_graph[int(graph_index)] = scenario_index
     return [tuple(cross_fitting_plan.version_weights)] + [
         tuple(float(scenario_index_by_graph[graph_index] == other_index) for other_index in range(n_scenarios))
         for graph_index in range(1, len(cross_fitting_plan.graph_adjacencies))]
+
+
+def compute_chunk_graph_weights(cross_fitting_plan):
+    """(n_graphs,) float64, summing to 1: the weight of each graph of the plan for a pair outside every chunk (a test
+    pair). Each scenario's version weight is split evenly over its chunk graphs, the mixture the training pairs are
+    shown in; graph 0 gets 0."""
+    chunk_graph_weights = np.zeros(len(cross_fitting_plan.graph_adjacencies))
+    for scenario_index, version_weight in enumerate(cross_fitting_plan.version_weights):
+        scenario_graph_indices = np.unique(cross_fitting_plan.graph_indices_by_version[:, scenario_index])
+        scenario_graph_indices = scenario_graph_indices[scenario_graph_indices > 0]
+        if len(scenario_graph_indices):
+            chunk_graph_weights[scenario_graph_indices] = version_weight / len(scenario_graph_indices)
+    return chunk_graph_weights / chunk_graph_weights.sum()
+
+
+def compute_all_graph_weights(cross_fitting_plan):
+    """(n_graphs,) float64, summing to 1: graph 0 weighs 1 / n_graphs, the chunk graphs share the rest in the
+    proportions of compute_chunk_graph_weights."""
+    n_graphs = len(cross_fitting_plan.graph_adjacencies)
+    all_graph_weights = compute_chunk_graph_weights(cross_fitting_plan) * (n_graphs - 1) / n_graphs
+    all_graph_weights[0] = 1.0 / n_graphs
+    return all_graph_weights
