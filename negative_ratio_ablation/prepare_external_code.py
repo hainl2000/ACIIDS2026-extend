@@ -7,9 +7,9 @@
          negative_ratio_ablation/external/ACIIDS2026_archive_20261111/   the original LDAGM's archived inputs of
                                                                dataset1_v2026_leaf and its GCN auto-encoder notebook
 
-external/ is not committed: it holds the authors' code (none of the nine repositories has a license, and this
-repository is public) and data. package_for_server.sh puts it, with the paper datasets and the published baselines'
-extracted code, into one archive for the server. The layout keeps the paths the old runners compute from their own
+external/ is not committed as files: it holds the authors' code (none of the nine repositories has a license) and
+data. package_for_server.sh puts it, with the paper datasets and the published baselines' extracted code, into one
+archive for the server, aciids_negative_ratio_ablation_server.tar.gz, stored in the repository with Git LFS. The layout keeps the paths the old runners compute from their own
 folder (ROOT = external/old_repo, ROOT/../ACIIDS2026_archive_20261111), and our_dataset/<split> links to this
 repository's data/ (the old repo's copies of the two leaf splits are the same files), so no runner is edited.
 """

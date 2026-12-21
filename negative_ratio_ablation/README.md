@@ -85,18 +85,22 @@ GLALDA can use the GPU.
 
 ## Running on the server
 
-Repository (public) and archive. The authors' code has no license, so it is not committed. It travels in an archive
-together with the published datasets.
+The authors' code (`negative_ratio_ablation/external/`) and the four published datasets travel in one archive,
+`aciids_negative_ratio_ablation_server.tar.gz`, stored in the repository with Git LFS. None of the nine baselines'
+repositories has a license. No step needs sudo: clone into a folder you own, over https.
 
 ```bash
-# on the Mac
+# on the Mac, after a change to the authors' code or the published datasets
 bash negative_ratio_ablation/package_for_server.sh            # -> aciids_negative_ratio_ablation_server.tar.gz
-scp aciids_negative_ratio_ablation_server.tar.gz <server>:
+git add aciids_negative_ratio_ablation_server.tar.gz && git commit -m "Server archive" && git push
 
-# on the server
-git clone git@github.com:hainl2000/ACIIDS2026-extend.git && cd ACIIDS2026-extend
-git checkout ablation-test
-tar -xzf ~/aciids_negative_ratio_ablation_server.tar.gz       # at the repository root
+# on the server; git-lfs without sudo, if it is missing: conda install -y -c conda-forge git-lfs
+git lfs install
+git clone https://github.com/hainl2000/ACIIDS2026-extend.git && cd ACIIDS2026-extend
+git checkout ablation-test && git lfs pull
+tar -xzf aciids_negative_ratio_ablation_server.tar.gz         # at the repository root
+# without git-lfs, download the archive itself:
+#   wget https://media.githubusercontent.com/media/hainl2000/ACIIDS2026-extend/ablation-test/aciids_negative_ratio_ablation_server.tar.gz
 bash negative_ratio_ablation/environments/create_server_environments.sh
 export CONDA_ENVS_DIR="$(conda info --base)/envs"
 bash negative_ratio_ablation/environments/check_server_environments.sh

@@ -589,3 +589,6 @@ embeddings (its output was replaced by zeros).
   `max_shortfall_rate`, `max_fold_shortfall_rate`, `is_skipped`; `scheme_layout.DEFAULT_MAX_SHORTFALL_RATE` (0.02),
   `SKIPPED_SPLIT_EXIT_CODE` (3), `load_test_negative_report`; `run_ablation.prepare_scheme_split` returns
   "prepared" / "skipped" / "failed" (new `describe_skipped_split`); `summarize_ablation` lists the skipped splits.
+- 2026-12-21, at the user's request: `aciids_negative_ratio_ablation_server.tar.gz` (the authors' code and the four
+  published datasets) is committed with Git LFS (`.gitattributes`) on ablation-test, so that the server gets it with
+  git lfs pull; `.gitignore` no longer lists it. The repository stays public.

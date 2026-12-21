@@ -10,7 +10,6 @@ __pycache__/
 .venv/
 # results unpacked from runs on other machines (results_<run id>.tar.gz)
 remote_runs/
-# negative_ratio_ablation: the authors' code and data copied for a server (prepare_external_code.py) and its
-# archive (package_for_server.sh); the repository is public and the baselines' code has no license
+# negative_ratio_ablation: the authors' code and data copied for a server (prepare_external_code.py); they reach the
+# server in aciids_negative_ratio_ablation_server.tar.gz (package_for_server.sh), stored with Git LFS (.gitattributes)
 negative_ratio_ablation/external/
-aciids_negative_ratio_ablation_server.tar.gz

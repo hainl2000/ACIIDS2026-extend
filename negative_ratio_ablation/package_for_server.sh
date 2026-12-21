@@ -3,7 +3,8 @@
 #   negative_ratio_ablation/external/            old repo runners + the authors' code + LDAGM archive (prepare_external_code.py)
 #   data/paper_datasets/<4 leaf splits>/          the published datasets (not committed)
 #   cache/published_baselines/{hgcmlda,vghb,garb}_code/   the published baselines' code, extracted at the pinned commits
-# On the server, extract it at the repository root:  tar -xzf aciids_negative_ratio_ablation_server.tar.gz
+# The archive is stored in the repository with Git LFS (.gitattributes): commit and push it after rebuilding.
+# On the server, after git lfs pull, extract it at the repository root:  tar -xzf aciids_negative_ratio_ablation_server.tar.gz
 set -euo pipefail
 repository_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repository_root"
