@@ -58,7 +58,7 @@ for environment_key in "${requested_environments[@]}"; do
       install_into_environment aciids_hgcmlda torch==1.13.1 --extra-index-url https://download.pytorch.org/whl/cu117 ;;
     garb)
       create_environment aciids_garb 3.10 torch==2.2.2 xgboost==2.0.0 numpy==1.23.5 pandas==2.1.4 \
-        scikit-learn==1.3.0 scipy==1.10.1 networkx==3.4.2 tqdm ;;
+        scikit-learn==1.3.0 scipy==1.10.1 networkx==3.4.2 tqdm optuna==3.6.1 ;;   # optuna: main.robustxgb_binary
     vghb_features)   # the VGAE features of LDA-VGHB (TensorFlow 2.16, as on the Mac)
       create_environment aciids_vghb_features 3.10 tensorflow==2.16.2 numpy==1.26.4 scipy==1.11.4 pandas==2.1.4 h5py ;;
     vghb_classify)   # snapml boosting of LDA-VGHB (Linux x86_64 wheels; on the Mac it needed an x86 environment)

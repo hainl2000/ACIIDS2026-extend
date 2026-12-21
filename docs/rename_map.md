@@ -602,4 +602,5 @@ embeddings (its output was replaced by zeros).
   torch does not put there. `method_registry`: glalda is no longer CUDA capable (CPU, as on the Mac).
   `check_server_environments.sh`: no DGL graph moved to the GPU; snapml's version from importlib.metadata (snapml
   has no `__version__`). `import dgl` also loads yaml and pydantic (graphbolt): pyyaml 6.0.1 and pydantic 2.12.5, the
-  Mac's versions, added to the dgl environment.
+  Mac's versions, added to the dgl environment. The garb environment gets optuna 3.6.1 (LDA-GARB's
+  `main.robustxgb_binary` tunes XGBoost with it; the Mac's conda_garb has it), and the check imports it.
