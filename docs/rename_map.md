@@ -595,3 +595,6 @@ embeddings (its output was replaced by zeros).
 - 2026-12-21: `environments/create_server_environments.sh` installs with pip inside the activated environment (new
   `install_into_environment`) instead of `conda run`, whose output only appeared when the install ended, so the
   server showed nothing for minutes; an environment that exists is kept and completed, so a stopped run can resume.
+- 2026-12-21: DGL's wheel index data.dgl.ai no longer resolves (NXDOMAIN, from the Mac and the server), so
+  `create_server_environments.sh` installs DGL 2.2.0 (torch 2.2, CUDA 12.1) from the dglteam conda channel (label
+  th22_cu121) with `--no-deps`, plus psutil, requests, tqdm and torchdata 0.7.1 (`--no-deps`), as on the Mac.
