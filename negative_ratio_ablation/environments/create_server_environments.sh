@@ -10,8 +10,8 @@
 #
 # CUDA wheels: torch 2.2.x on PyPI is built for CUDA 12.1 (runs on an L40S with a driver >= 530). The torch of
 # aciids_project (torch>=2.8, from PyPI) is a CUDA 13 build from torch 2.15 on, which needs a recent driver: see
-# check_server_environments.sh (torch.cuda.is_available()). DGL comes from the dglteam conda channel (label
-# th22_cu121): its wheel index data.dgl.ai is gone. Check every environment with
+# check_server_environments.sh (torch.cuda.is_available()). DGL is the CPU build of the dglteam conda channel (label
+# th22_cpu): its wheel index data.dgl.ai is gone. Check every environment with
 #   bash negative_ratio_ablation/environments/check_server_environments.sh
 set -euo pipefail
 requested_environments=("$@")
@@ -45,10 +45,12 @@ for environment_key in "${requested_environments[@]}"; do
     dgl)       # HGC-GAN, MMHGAN, GLALDA, and the original LDAGM's input preparation (numpy < 2: np.mat)
       create_environment aciids_dgl 3.10 torch==2.2.0 numpy==1.26.4 scipy==1.13.1 pandas==2.2.2 scikit-learn==1.5.1 \
         networkx==3.3 h5py==3.11.0 openpyxl==3.1.5 matplotlib==3.9.2 psutil requests tqdm
-      # DGL's wheel index data.dgl.ai no longer resolves (NXDOMAIN, 2026-12-21): DGL 2.2.0 for torch 2.2 / CUDA 12.1
-      # from the dglteam conda channel, without its conda dependencies (numpy, scipy, ... come from pip above, and a
-      # conda numpy 2 would break torch 2.2); torchdata 0.7.1 without its torch pin, as on the Mac
-      conda install -y -n aciids_dgl -c dglteam/label/th22_cu121 "dgl=2.2.0.th22.cu121" --no-deps
+      # DGL's wheel index data.dgl.ai no longer resolves (NXDOMAIN, 2026-12-21): DGL 2.2.0 for torch 2.2, CPU build
+      # (as on the Mac; HGC-GAN and MMHGAN have no CUDA path, GLALDA runs on the CPU), from the dglteam conda channel,
+      # without its conda dependencies (numpy, scipy, ... come from pip above, and a conda numpy 2 would break torch
+      # 2.2); torchdata 0.7.1 without its torch pin, as on the Mac. The CUDA build (label th22_cu121) needs
+      # libnvrtc.so.12 on the loader path, which pip's torch does not put there.
+      conda install -y -n aciids_dgl -c dglteam/label/th22_cpu "dgl=2.2.0.th22.cpu" --no-deps
       install_into_environment aciids_dgl torchdata==0.7.1 --no-deps ;;
     hgcmlda)   # torch 1.13.1 + CUDA 11.7, as their code; if it does not run on the GPU, use --cpu-methods hgcmlda
       create_environment aciids_hgcmlda 3.8 numpy==1.24.4 pandas==2.0.3 scikit-learn==1.3.2 scipy==1.10.1

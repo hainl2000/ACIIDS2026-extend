@@ -9,9 +9,9 @@ check() {   # environment, python code
   else echo "FAILED  $environment_name"; fi
 }
 check aciids_project 'import numpy, pandas, sklearn, lightgbm, xgboost, networkx, obonet, torch; print("  torch", torch.__version__, "cuda", torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")'
-check aciids_dgl 'import torch, dgl, numpy, h5py, openpyxl, matplotlib; assert numpy.__version__.startswith("1."); g = dgl.graph(([0, 1], [1, 2])); g = g.to("cuda") if torch.cuda.is_available() else g; print("  torch", torch.__version__, "dgl", dgl.__version__, "graph on", g.device)'
+check aciids_dgl 'import torch, dgl, numpy, h5py, openpyxl, matplotlib; assert numpy.__version__.startswith("1."); g = dgl.graph(([0, 1], [1, 2])); print("  torch", torch.__version__, "dgl", dgl.__version__, "(CPU build) graph with", g.num_edges(), "edges")'
 check aciids_hgcmlda 'import torch, numpy, sklearn; x = torch.ones(2).cuda() if torch.cuda.is_available() else torch.ones(2); print("  torch", torch.__version__, "tensor on", x.device)'
 check aciids_garb 'import torch, xgboost, numpy, sklearn, networkx; print("  torch", torch.__version__, "xgboost", xgboost.__version__)'
 check aciids_vghb_features 'import tensorflow as tf; print("  tensorflow", tf.__version__, "GPUs", tf.config.list_physical_devices("GPU"))'
-check aciids_vghb_classify 'import snapml, sklearn; print("  snapml", snapml.__version__)'
+check aciids_vghb_classify 'import importlib.metadata, snapml, sklearn; print("  snapml", importlib.metadata.version("snapml"), "scikit-learn", sklearn.__version__)'
 check aciids_ldascgb 'import sklearn, numpy, scipy; assert sklearn.__version__ == "1.3.0"; print("  scikit-learn", sklearn.__version__)'

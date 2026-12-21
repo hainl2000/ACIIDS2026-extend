@@ -76,12 +76,12 @@ python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negativ
 | `hgcgan` / HGC-GAN (2023), paper protocol | `hgcgan_paper` | dgl | CPU (the authors' code has no CUDA) |
 | `mmhgan` (2024) | `mmhgan` | dgl | CPU (the authors' code has no CUDA) |
 | `ldascgb` / LDA-SCGB (2025) | `ldascgb` | project + ldascgb | CPU |
-| `glalda` (2026), paper protocol, patience 30 | `glalda_paper` | dgl | `--device`; CUDA path untested |
+| `glalda` (2026), paper protocol, patience 30 | `glalda_paper` | dgl | CPU (DGL's CPU build, as on the Mac) |
 | `ldagm_original` (2024) | `ldagm_original` | project (+ dgl for its inputs) | CPU |
 
 MVIGCN is left out (no published code). Settings are those of the reported runs (`method_registry.py`). On a server,
-most of the speed-up comes from running jobs in parallel on the CPU cores (`--n-jobs`). Only our model, HGCMLDA and
-GLALDA can use the GPU.
+most of the speed-up comes from running jobs in parallel on the CPU cores (`--n-jobs`). Only our model and HGCMLDA use
+the GPU.
 
 ## Running on the server
 
@@ -127,7 +127,7 @@ python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negativ
 # no test negative is a training negative
 python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negative-ratio 5 --exclude-training-negatives --device cuda --n-jobs 12
 # if the CUDA path of a method fails, keep it on the CPU
-python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negative-ratio 5 --device cuda --cpu-methods hgcmlda glalda
+python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negative-ratio 5 --device cuda --cpu-methods hgcmlda
 ```
 
 Options: `--methods`, `--splits`, `--seeds 0,1,2`, `--folds 1,2`, `--dry-run` (print the commands). A method skips the

@@ -14,7 +14,7 @@ writes <scheme>/results/<score method name>/<score method name>_<split>_seed<k>_
     hgcgan            hgcgan_paper       dgl                                   CPU (the authors' code has no CUDA)
     mmhgan            mmhgan             dgl                                   CPU (the authors' code has no CUDA)
     ldascgb           ldascgb            project (inputs), then ldascgb        CPU
-    glalda            glalda_paper       dgl                                   --device (CUDA path untested here)
+    glalda            glalda_paper       dgl                                   CPU (DGL is the CPU build, as on the Mac)
     ldagm_original    ldagm_original     project; ldagm_prep for its inputs    CPU
 
 Settings are those of the reported runs: HGCMLDA with 2 threads (its scores depend on the thread count), LDA-GARB with 2
@@ -62,7 +62,7 @@ METHODS = {method.name: method for method in (
     Method("hgcgan", "hgcgan_paper", False, "HGC-GAN (2023), paper protocol (epoch chosen on test U)"),
     Method("mmhgan", "mmhgan", False, "MMHGAN (2024)"),
     Method("ldascgb", "ldascgb", False, "LDA-SCGB (2025)"),
-    Method("glalda", "glalda_paper", True,
+    Method("glalda", "glalda_paper", False,
            f"GLALDA (2026), paper protocol, early stopping with patience {GLALDA_EPOCH_PATIENCE}"),
     Method("ldagm_original", "ldagm_original", False, "LDAGM (2024), the authors' main.py settings"),
 )}

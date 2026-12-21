@@ -598,3 +598,7 @@ embeddings (its output was replaced by zeros).
 - 2026-12-21: DGL's wheel index data.dgl.ai no longer resolves (NXDOMAIN, from the Mac and the server), so
   `create_server_environments.sh` installs DGL 2.2.0 (torch 2.2, CUDA 12.1) from the dglteam conda channel (label
   th22_cu121) with `--no-deps`, plus psutil, requests, tqdm and torchdata 0.7.1 (`--no-deps`), as on the Mac.
+  Then the CPU build (label th22_cpu): the CUDA build's graphbolt needs libnvrtc.so.12 on the loader path, which pip's
+  torch does not put there. `method_registry`: glalda is no longer CUDA capable (CPU, as on the Mac).
+  `check_server_environments.sh`: no DGL graph moved to the GPU; snapml's version from importlib.metadata (snapml
+  has no `__version__`).
