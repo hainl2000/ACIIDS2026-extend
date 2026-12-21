@@ -17,11 +17,23 @@ requested_environments=("$@")
 [ ${#requested_environments[@]} -gt 0 ] || requested_environments=(project dgl hgcmlda garb vghb_features vghb_classify ldascgb)
 eval "$(conda shell.bash hook)"
 
-create_environment() {   # name, python version, then pip arguments
-  local environment_name=$1 python_version=$2; shift 2
-  conda create -y -n "$environment_name" "python=$python_version" pip
-  conda run -n "$environment_name" python -m pip install --upgrade pip
-  conda run -n "$environment_name" python -m pip install "$@"
+install_into_environment() {   # name, then pip arguments; pip runs in the activated environment, so its download
+  local environment_name=$1; shift   # progress shows live (conda run holds the output until the command ends)
+  set +u; conda activate "$environment_name"; set -u
+  python -m pip install "$@"
+  set +u; conda deactivate; set -u
+}
+
+create_environment() {   # name, python version, then pip arguments; an existing environment is kept and completed,
+  local environment_name=$1 python_version=$2; shift 2   # so a stopped run can be started again
+  if conda env list | awk '{print $1}' | grep -x "$environment_name" > /dev/null; then
+    echo "== $environment_name exists: installing what is missing"
+  else
+    echo "== creating $environment_name (python $python_version)"
+    conda create -y -n "$environment_name" "python=$python_version" pip
+  fi
+  install_into_environment "$environment_name" --upgrade pip
+  install_into_environment "$environment_name" "$@"
 }
 
 for environment_key in "${requested_environments[@]}"; do
@@ -32,10 +44,10 @@ for environment_key in "${requested_environments[@]}"; do
     dgl)       # HGC-GAN, MMHGAN, GLALDA, and the original LDAGM's input preparation (numpy < 2: np.mat)
       create_environment aciids_dgl 3.10 torch==2.2.0 numpy==1.26.4 scipy==1.13.1 pandas==2.2.2 scikit-learn==1.5.1 \
         networkx==3.3 h5py==3.11.0 openpyxl==3.1.5 matplotlib==3.9.2
-      conda run -n aciids_dgl python -m pip install dgl==2.2.0 -f https://data.dgl.ai/wheels/torch-2.2/cu121/repo.html ;;
+      install_into_environment aciids_dgl dgl==2.2.0 -f https://data.dgl.ai/wheels/torch-2.2/cu121/repo.html ;;
     hgcmlda)   # torch 1.13.1 + CUDA 11.7, as their code; if it does not run on the GPU, use --cpu-methods hgcmlda
       create_environment aciids_hgcmlda 3.8 numpy==1.24.4 pandas==2.0.3 scikit-learn==1.3.2 scipy==1.10.1
-      conda run -n aciids_hgcmlda python -m pip install torch==1.13.1 --extra-index-url https://download.pytorch.org/whl/cu117 ;;
+      install_into_environment aciids_hgcmlda torch==1.13.1 --extra-index-url https://download.pytorch.org/whl/cu117 ;;
     garb)
       create_environment aciids_garb 3.10 torch==2.2.2 xgboost==2.0.0 numpy==1.23.5 pandas==2.1.4 \
         scikit-learn==1.3.0 scipy==1.10.1 networkx==3.4.2 tqdm ;;

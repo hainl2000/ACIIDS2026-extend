@@ -592,3 +592,6 @@ embeddings (its output was replaced by zeros).
 - 2026-12-21, at the user's request: `aciids_negative_ratio_ablation_server.tar.gz` (the authors' code and the four
   published datasets) is committed with Git LFS (`.gitattributes`) on ablation-test, so that the server gets it with
   git lfs pull; `.gitignore` no longer lists it. The repository stays public.
+- 2026-12-21: `environments/create_server_environments.sh` installs with pip inside the activated environment (new
+  `install_into_environment`) instead of `conda run`, whose output only appeared when the install ended, so the
+  server showed nothing for minutes; an environment that exists is kept and completed, so a stopped run can resume.
