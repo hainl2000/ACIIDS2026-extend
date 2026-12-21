@@ -642,3 +642,11 @@ embeddings (its output was replaced by zeros).
   aciids_project) imports matplotlib; neither environment had them (on the Mac they ran in anaconda base, which has
   both). `create_server_environments.sh` adds obonet 1.1.1 to aciids_dgl and matplotlib 3.11.2 to aciids_project (the
   Mac's versions); `check_server_environments.sh` imports them.
+- 2026-12-21: faster ablation runs, no result changed. `method_registry.Method` gains `runs_per_fold` (False for hgcgan,
+  whose driver runs the five folds in one call, and ldascgb, which rebuilds the split's inputs at every call) and
+  `relative_cost`; new `N_FOLDS`, `SPLITS_BY_DECREASING_COST`. `run_ablation.py`: one job per (method, split, fold)
+  (`build_jobs`, `compute_job_order_key`: the jobs that wait last, then the costliest first), `run_method_on_split`
+  -> `run_method_job(method, split, fold_number)`, per-fold logs `<method>_<split>_seed<k>_fold<k>.log`, the variant's
+  wait per fold; split setup commands under a per-path lock (`run_command` -> `execute_command`,
+  `_split_setup_locks_by_path`); the splits prepared in parallel. `run_old_repo_glalda.build_glalda_inputs_if_missing`
+  builds under a file lock (`build_<split>_<protocol>.lock`), so parallel folds build the split's inputs once.

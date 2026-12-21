@@ -137,8 +137,13 @@ python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negativ
 ```
 
 Options: `--methods`, `--splits`, `--seeds 0,1,2`, `--folds 1,2`, `--dry-run` (print the commands). A method skips the
-folds whose scores are saved, so a stopped run resumes when started again. Each method keeps its own thread settings,
-so `--n-jobs` of about half the cores leaves room for them.
+folds whose scores are saved, so a stopped run resumes when started again.
+
+Jobs are per (method, split, fold): the five folds of a split run in parallel (HGC-GAN and LDA-SCGB, whose drivers
+run a split in one call, keep one job per split). The longest jobs start first (GLALDA and the original LDAGM, the
+HGCMLDA datasets first). A split's shared setup (the original LDAGM's input build, GLALDA's inputs) is built once:
+the other folds wait for it. None of this changes a result. Most jobs use one core: on the L40S server (30 threads
+available) use `--n-jobs 24 --n-gpu-jobs 8` with `OMP_NUM_THREADS=2`.
 
 ## Outputs
 

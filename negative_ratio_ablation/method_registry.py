@@ -56,35 +56,46 @@ class MethodCommand:
 
 @dataclass
 class Method:
-    """runs_after: a method whose job on the same split must end before this one starts (run_ablation.py), when both
-    are run: the variant of our model then reads the node embeddings the final model cached, instead of training its
-    own at the same time (on a GPU, two trainings need not give the same embeddings)."""
+    """runs_after: a method whose job on the same split (and fold) must end before this one starts (run_ablation.py),
+    when both are run: the variant of our model then reads the node embeddings the final model cached, instead of
+    training its own at the same time (on a GPU, two trainings need not give the same embeddings).
+    runs_per_fold: run_ablation.py runs each fold as its own job (the folds of a split in parallel); False for a driver
+    that runs a split's five folds in one call (HGC-GAN) or rebuilds the split's inputs at every call (LDA-SCGB).
+    relative_cost: rough cost of a job, to start the long jobs first (it changes no result)."""
     name: str
     score_method_name: str
     is_cuda_capable: bool
     description: str
     runs_after: str = ""
+    runs_per_fold: bool = True
+    relative_cost: int = 1
 
 
 METHODS = {method.name: method for method in (
     Method("cross_fitted_ldagm", "cross_fitted_ldagm", True,
            "our model: cross-fitted masked-VGAE embeddings + 3 scores, LDAGM pair classifier with early stopping on "
-           "a validation hold-out of the training pairs"),
+           "a validation hold-out of the training pairs", relative_cost=4),
     Method("cross_fitted_ldagm_without_degree_matched_training_negatives",
            "cross_fitted_ldagm_without_degree_matched_training_negatives", True,
            "our model, its pair classifier trained 1:1 on the uniform training negatives only (as the baselines)",
-           runs_after="cross_fitted_ldagm"),
-    Method("hgcmlda", "hgcmlda", True, "HGCMLDA (2025), the authors' model and training step"),
-    Method("vghb", "vghb", False, "LDA-VGHB (2024): VGAE features (TensorFlow), snapml boosting"),
-    Method("garb", "garb", False, "LDA-GARB (2025): graph autoencoder (PyTorch port) + gradient boosting"),
+           runs_after="cross_fitted_ldagm", relative_cost=3),
+    Method("hgcmlda", "hgcmlda", True, "HGCMLDA (2025), the authors' model and training step", relative_cost=3),
+    Method("vghb", "vghb", False, "LDA-VGHB (2024): VGAE features (TensorFlow), snapml boosting", relative_cost=2),
+    Method("garb", "garb", False, "LDA-GARB (2025): graph autoencoder (PyTorch port) + gradient boosting",
+           relative_cost=2),
     Method("gchirflda", "gchirflda", False, "GCHIRFLDA (2022), ported from the authors' R scripts"),
-    Method("hgcgan", "hgcgan_paper", False, "HGC-GAN (2023), paper protocol (epoch chosen on test U)"),
-    Method("mmhgan", "mmhgan", False, "MMHGAN (2024)"),
-    Method("ldascgb", "ldascgb", False, "LDA-SCGB (2025)"),
+    Method("hgcgan", "hgcgan_paper", False, "HGC-GAN (2023), paper protocol (epoch chosen on test U)",
+           runs_per_fold=False),
+    Method("mmhgan", "mmhgan", False, "MMHGAN (2024)", relative_cost=2),
+    Method("ldascgb", "ldascgb", False, "LDA-SCGB (2025)", runs_per_fold=False),
     Method("glalda", "glalda_paper", False,
-           f"GLALDA (2026), paper protocol, early stopping with patience {GLALDA_EPOCH_PATIENCE}"),
-    Method("ldagm_original", "ldagm_original", False, "LDAGM (2024), the authors' main.py settings"),
+           f"GLALDA (2026), paper protocol, early stopping with patience {GLALDA_EPOCH_PATIENCE}", relative_cost=5),
+    Method("ldagm_original", "ldagm_original", False, "LDAGM (2024), the authors' main.py settings", relative_cost=5),
 )}
+N_FOLDS = 5
+# the splits from the longest jobs to the shortest (the run of 2026-12-21 on the server), to start the long jobs first
+SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_leaf", "hgcmlda_dataset1_leaf", "dataset1_v2026_leaf",
+                             "dataset2_v2026_leaf", "mndr_benchmark_leaf", "lncrnadisease_benchmark_leaf")
 DEFAULT_METHOD_ORDER = ("cross_fitted_ldagm", "cross_fitted_ldagm_without_degree_matched_training_negatives", "hgcgan", "mmhgan", "ldascgb", "gchirflda", "garb", "vghb", "hgcmlda",
                         "ldagm_original", "glalda")
 

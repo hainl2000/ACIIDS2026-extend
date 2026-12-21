@@ -11,21 +11,24 @@ top rate, every method scored on the same pairs, every test score saved (standar
 For each split, the scheme's test negatives and fold inputs are built first (test_negative_schemes.py, skipped when
 they exist and were built with the same --max-shortfall-rate). A split that cannot give the scheme's 1:x test sets (a
 fold's test set lacks more than --max-shortfall-rate of its negatives) is skipped and reported: no method runs on it,
-and the run goes on with the other splits. Then one job per (method, split) runs that method's commands one after another (method_registry.py),
---n-jobs jobs at a time; a job of a CUDA capable method on a CUDA --device holds one of --n-gpu-jobs GPU slots. A
-method skips the folds whose scores are saved, so a stopped run resumes where it stopped. At the end
-summarize_ablation.py writes the scheme's tables.
+and the run goes on with the other splits; the splits are prepared in parallel. Then one job per (method, split,
+fold) runs that method's commands for that fold (method_registry.py; one job per (method, split) for a method whose
+driver runs the five folds in one call), --n-jobs jobs at a time, the longest jobs first (method_registry
+relative_cost, SPLITS_BY_DECREASING_COST); a job of a CUDA capable method on a CUDA --device holds one of
+--n-gpu-jobs GPU slots. A split setup command (the original LDAGM's input build) runs once per split: the other jobs
+of the split wait for it. A method skips the folds whose scores are saved, so a stopped run resumes where it stopped.
+At the end summarize_ablation.py writes the scheme's tables.
 
 Outputs (scheme_layout.py): cache/negative_ratio_ablation/<scheme>/
     results/<method>/<method>_<split>_seed<k>_fold<k>.npz    <test set>_scores, <test set>_labels  (for ROC / PR plots)
                                                      .json   AUC / AUPR of those scores, run details
-    logs/<method>_<split>_seed<k>.log                        each command's output, exit code and duration
+    logs/<method>_<split>_seed<k>[_fold<k>].log              each command's output, exit code and duration
     logs/run_<time>.log                                      the run: settings, jobs, durations, failures
     summary.csv, summary.md                                  fold-mean AUC / AUPR of every method, split and test set
 
 Methods: cross_fitted_ldagm (ours), hgcmlda, vghb, garb, gchirflda, hgcgan, mmhgan, ldascgb, glalda, ldagm_original.
-On this Mac (no NVIDIA GPU) run with --n-jobs 1 (one model at a time); on a server, --n-jobs up to the number of CPU
-cores divided by about 2, --device cuda for the methods that can use it (cross_fitted_ldagm, hgcmlda, glalda).
+On this Mac (no NVIDIA GPU) run with --n-jobs 1 (one model at a time); on a server, --n-jobs up to about 80% of the
+CPU threads (most jobs use one core), --device cuda for the methods that can use it (our model and HGCMLDA).
 """
 import argparse
 import datetime
@@ -45,6 +48,8 @@ import scheme_layout  # noqa: E402
 DEFAULT_OLD_REPO_DIRS = (os.path.join(ABLATION_DIR, "external", "old_repo"),
                          os.path.join(scheme_layout.REPOSITORY_ROOT, "..", "ACIIDS2026"))
 COMMAND_NOT_STARTED_EXIT_CODE = 127   # exit code recorded for a command that could not be started
+_split_setup_locks_by_path = {}       # one lock per split setup command (setup_done_path), shared by the job threads
+_split_setup_locks_guard = threading.Lock()
 ENVIRONMENT_VARIABLES_SHOWN_IN_LOGS = ("ACIIDS_DATASET_DIR", "ACIIDS_TEST_NEGATIVE_DIR", "ACIIDS_FOLD_INPUT_DIR",
                                        "ACIIDS_RESULT_CACHE_DIR", "ACIIDS_OLD_REPO_RUN_DIR", "ACIIDS_OLD_REPO_DIR",
                                        "ACIIDS_BASELINE_DEVICE", "BASELINE_N_THREADS", "OMP_NUM_THREADS")
@@ -70,7 +75,7 @@ def parse_arguments():
     parser.add_argument("--device", default="cpu", help="cpu, cuda or cuda:<k> (for the CUDA capable methods)")
     parser.add_argument("--cpu-methods", nargs="*", default=[],
                         help="methods kept on the CPU even with a CUDA --device (e.g. hgcmlda, if its CUDA path fails)")
-    parser.add_argument("--n-jobs", type=int, default=1, help="(method, split) jobs at a time")
+    parser.add_argument("--n-jobs", type=int, default=1, help="(method, split, fold) jobs at a time")
     parser.add_argument("--n-gpu-jobs", type=int, default=1, help="CUDA jobs at a time")
     parser.add_argument("--old-repo-dir", default="", help="copy of ../ACIIDS2026 (default: external/old_repo, then "
                                                            "../ACIIDS2026)")
@@ -121,10 +126,24 @@ class RunLog:
 
 def run_command(command, python_by_environment, environment_by_key, base_environment, scheme_name, log_path,
                 run_log, is_dry_run):
-    """Run one MethodCommand from the repository root, its output appended to log_path; returns the exit code."""
-    if command.is_split_setup and command.setup_done_path and os.path.exists(command.setup_done_path):
-        run_log.write(f"  skip (done): {' '.join(command.arguments)}")
-        return 0
+    """Run one MethodCommand from the repository root, its output appended to log_path; returns the exit code. A split
+    setup command runs under its split's lock: the jobs of the other folds wait, then skip it once it is done."""
+    if not (command.is_split_setup and command.setup_done_path):
+        return execute_command(command, python_by_environment, environment_by_key, base_environment, scheme_name,
+                               log_path, run_log, is_dry_run)
+    with _split_setup_locks_guard:
+        split_setup_lock = _split_setup_locks_by_path.setdefault(command.setup_done_path, threading.Lock())
+    with split_setup_lock:
+        if os.path.exists(command.setup_done_path):
+            run_log.write(f"  skip (done): {' '.join(command.arguments)}")
+            return 0
+        return execute_command(command, python_by_environment, environment_by_key, base_environment, scheme_name,
+                               log_path, run_log, is_dry_run)
+
+
+def execute_command(command, python_by_environment, environment_by_key, base_environment, scheme_name, log_path,
+                    run_log, is_dry_run):
+    """Start one MethodCommand and wait for it (run_command's work); returns the exit code."""
     interpreter = python_by_environment[command.environment_key]
     arguments = [interpreter] + [argument.replace("{scheme}", scheme_name) for argument in command.arguments]
     command_environment = {**base_environment, **environment_by_key.get(command.environment_key, {}),
@@ -147,6 +166,31 @@ def run_command(command, python_by_environment, environment_by_key, base_environ
             exit_code = COMMAND_NOT_STARTED_EXIT_CODE
         command_log.write(f"=== exit {exit_code} after {time.time() - start_time:.0f} s\n")
     return exit_code
+
+
+def compute_job_order_key(job):
+    """Sort key of a (method, split, fold number or None) job: the jobs that wait for another method last, then the
+    costliest methods and splits first."""
+    method_name, split_name, fold_number = job
+    method = method_registry.METHODS[method_name]
+    split_cost_rank = (method_registry.SPLITS_BY_DECREASING_COST.index(split_name)
+                       if split_name in method_registry.SPLITS_BY_DECREASING_COST
+                       else len(method_registry.SPLITS_BY_DECREASING_COST))
+    return bool(method.runs_after), -method.relative_cost, split_cost_rank, fold_number or 0
+
+
+def build_jobs(method_names, split_names, fold_numbers):
+    """[(method, split, fold number or None)] in run order: one job per fold for a method that runs per fold (the
+    folds of --folds, or all N_FOLDS), one job per split for the others."""
+    jobs = []
+    for method_name in method_names:
+        for split_name in split_names:
+            if method_registry.METHODS[method_name].runs_per_fold:
+                jobs += [(method_name, split_name, fold_number)
+                         for fold_number in (fold_numbers or range(1, method_registry.N_FOLDS + 1))]
+            else:
+                jobs.append((method_name, split_name, None))
+    return sorted(jobs, key=compute_job_order_key)
 
 
 def describe_skipped_split(scheme_name, split_name):
@@ -225,8 +269,11 @@ def run_ablation(arguments):
                                    and not os.path.exists(python_by_environment[key])})
     if missing_interpreters and not arguments.dry_run:
         run_log.write(f"warning: missing interpreters for {missing_interpreters}; their methods will fail")
-    preparation_by_split = {split_name: prepare_scheme_split(split_name, arguments, python_by_environment,
-                                                             scheme_name, run_log) for split_name in split_names}
+    with ThreadPoolExecutor(max_workers=max(1, min(arguments.n_jobs, len(split_names)))) as executor:
+        preparation_futures = {split_name: executor.submit(prepare_scheme_split, split_name, arguments,
+                                                           python_by_environment, scheme_name, run_log)
+                               for split_name in split_names}
+    preparation_by_split = {split_name: future.result() for split_name, future in preparation_futures.items()}
     prepared_splits = [split_name for split_name, status in preparation_by_split.items() if status == "prepared"]
     skipped_splits = [split_name for split_name, status in preparation_by_split.items() if status == "skipped"]
     unbuilt_splits = [split_name for split_name, status in preparation_by_split.items() if status == "failed"]
@@ -236,55 +283,59 @@ def run_ablation(arguments):
     gpu_slots = threading.Semaphore(max(1, arguments.n_gpu_jobs))
     failures = []
 
-    def run_job(method_name, split_name):
+    def run_job(job):
         try:
-            run_method_on_split(method_name, split_name)
+            run_method_job(*job)
         finally:
-            job_done_events[(method_name, split_name)].set()
+            job_done_events[job].set()
 
-    def run_method_on_split(method_name, split_name):
+    def run_method_job(method_name, split_name, fold_number):
+        """One method on one split, for one fold (fold_number, 1-based) or for the folds of --folds (None)."""
         method = method_registry.METHODS[method_name]
+        job_label = f"{method_name} {split_name}" + (f" fold{fold_number}" if fold_number else "")
+        job_fold_numbers = [fold_number] if fold_number else fold_numbers
         job_device = "cpu" if method_name in arguments.cpu_methods else arguments.device
         uses_gpu = job_device.startswith("cuda") and method.is_cuda_capable
         base_environment = {**os.environ, **scheme_layout.build_scheme_environment(scheme_name, split_name),
                             "ACIIDS_OLD_REPO_DIR": old_repo_dir, "PYTHONUNBUFFERED": "1"}
-        if (method.runs_after, split_name) in job_done_events:
-            run_log.write(f"{method_name} {split_name} waits for {method.runs_after} {split_name}")
-            job_done_events[(method.runs_after, split_name)].wait()
+        for prerequisite_job in ((method.runs_after, split_name, fold_number), (method.runs_after, split_name, None)):
+            if method.runs_after and prerequisite_job in job_done_events:
+                run_log.write(f"{job_label} waits for {prerequisite_job[0]} {split_name}" +
+                              (f" fold{prerequisite_job[2]}" if prerequisite_job[2] else ""))
+                job_done_events[prerequisite_job].wait()
         start_time = time.time()
         if uses_gpu:
             gpu_slots.acquire()
         try:
-            run_log.write(f"start {method_name} {split_name}" + (" (GPU slot)" if uses_gpu else ""))
+            run_log.write(f"start {job_label}" + (" (GPU slot)" if uses_gpu else ""))
             for seed_index in seed_indices:
-                log_path = os.path.join(log_dir, f"{method_name}_{split_name}_seed{seed_index}.log")
+                log_path = os.path.join(log_dir, f"{method_name}_{split_name}_seed{seed_index}" +
+                                        (f"_fold{fold_number}" if fold_number else "") + ".log")
                 for command in method_registry.build_method_commands(
-                        method_name, split_name, seed_index, job_device, fold_numbers, python_by_environment,
+                        method_name, split_name, seed_index, job_device, job_fold_numbers, python_by_environment,
                         old_repo_dir):
                     exit_code = run_command(command, python_by_environment, environment_by_key, base_environment,
                                             scheme_name, log_path, run_log, arguments.dry_run)
                     if exit_code != 0:
-                        failures.append((method_name, split_name, seed_index, log_path))
-                        run_log.write(f"FAILED {method_name} {split_name} seed{seed_index}: exit {exit_code} "
-                                      f"(see {log_path})")
+                        failures.append((job_label, seed_index, log_path))
+                        run_log.write(f"FAILED {job_label} seed{seed_index}: exit {exit_code} (see {log_path})")
                         return
-            run_log.write(f"done {method_name} {split_name} in {time.time() - start_time:.0f} s")
+            run_log.write(f"done {job_label} in {time.time() - start_time:.0f} s")
         finally:
             if uses_gpu:
                 gpu_slots.release()
 
-    # a job that runs after another method's job is queued after every other job, so that it seldom waits
-    jobs = sorted([(method_name, split_name) for method_name in method_names for split_name in prepared_splits],
-                  key=lambda job: bool(method_registry.METHODS[job[0]].runs_after))
+    jobs = build_jobs(method_names, prepared_splits, fold_numbers)
     job_done_events = {job: threading.Event() for job in jobs}
+    run_log.write(f"{len(jobs)} jobs, the longest first")
     with ThreadPoolExecutor(max_workers=max(1, arguments.n_jobs)) as executor:
-        for future in [executor.submit(run_job, method_name, split_name) for method_name, split_name in jobs]:
+        for future in [executor.submit(run_job, job) for job in jobs]:
             future.result()
     if not arguments.dry_run:
         subprocess.call([python_by_environment["project"], os.path.join(ABLATION_DIR, "summarize_ablation.py"),
                          scheme_name], cwd=scheme_layout.REPOSITORY_ROOT)
     run_log.write(f"finished: {len(jobs) - len(failures)} of {len(jobs)} jobs done" +
-                  ("; failed: " + ", ".join(f"{method} {split} seed{seed}" for method, split, seed, _ in failures)
+                  ("; failed: " + ", ".join(f"{job_label} seed{seed}" for job_label, seed, _ in failures)
                    if failures else "") +
                   (f"; skipped splits (cannot give 1:{arguments.test_negative_ratio}): {', '.join(skipped_splits)}"
                    if skipped_splits else "") +

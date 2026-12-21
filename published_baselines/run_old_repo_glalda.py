@@ -204,9 +204,15 @@ def run_glalda_fold_with_scores(split_name, protocol, seed_index, fold_index, us
 
 
 def build_glalda_inputs_if_missing(split_name, protocol):
+    """The split's inputs (every fold's), built once: under a file lock, so that the folds run as parallel processes
+    (run_ablation.py) wait for the one that builds them instead of building them at the same time."""
+    import fcntl
     glalda_runner = load_glalda_runner(SCORE_METHOD_NAME_BY_PROTOCOL[protocol])
-    if not os.path.exists(f"{glalda_runner.RUNS}/data_{split_name}_{protocol}/ours/dataset1/A_4.npy"):
-        glalda_runner.build(split_name, protocol)
+    os.makedirs(glalda_runner.RUNS, exist_ok=True)
+    with open(f"{glalda_runner.RUNS}/build_{split_name}_{protocol}.lock", "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        if not os.path.exists(f"{glalda_runner.RUNS}/data_{split_name}_{protocol}/ours/dataset1/A_4.npy"):
+            glalda_runner.build(split_name, protocol)
 
 
 if __name__ == "__main__":
