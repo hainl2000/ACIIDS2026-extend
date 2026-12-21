@@ -237,11 +237,20 @@ def run_ablation(arguments):
     failures = []
 
     def run_job(method_name, split_name):
+        try:
+            run_method_on_split(method_name, split_name)
+        finally:
+            job_done_events[(method_name, split_name)].set()
+
+    def run_method_on_split(method_name, split_name):
         method = method_registry.METHODS[method_name]
         job_device = "cpu" if method_name in arguments.cpu_methods else arguments.device
         uses_gpu = job_device.startswith("cuda") and method.is_cuda_capable
         base_environment = {**os.environ, **scheme_layout.build_scheme_environment(scheme_name, split_name),
                             "ACIIDS_OLD_REPO_DIR": old_repo_dir, "PYTHONUNBUFFERED": "1"}
+        if (method.runs_after, split_name) in job_done_events:
+            run_log.write(f"{method_name} {split_name} waits for {method.runs_after} {split_name}")
+            job_done_events[(method.runs_after, split_name)].wait()
         start_time = time.time()
         if uses_gpu:
             gpu_slots.acquire()
@@ -264,7 +273,10 @@ def run_ablation(arguments):
             if uses_gpu:
                 gpu_slots.release()
 
-    jobs = [(method_name, split_name) for method_name in method_names for split_name in prepared_splits]
+    # a job that runs after another method's job is queued after every other job, so that it seldom waits
+    jobs = sorted([(method_name, split_name) for method_name in method_names for split_name in prepared_splits],
+                  key=lambda job: bool(method_registry.METHODS[job[0]].runs_after))
+    job_done_events = {job: threading.Event() for job in jobs}
     with ThreadPoolExecutor(max_workers=max(1, arguments.n_jobs)) as executor:
         for future in [executor.submit(run_job, method_name, split_name) for method_name, split_name in jobs]:
             future.result()

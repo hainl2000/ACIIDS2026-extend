@@ -620,3 +620,8 @@ embeddings (its output was replaced by zeros).
   in DEFAULT_METHOD_ORDER), `run_our_model.py --method-name`. Checked on the Mac: the final variant's logits on
   lncrnadisease_benchmark_leaf fold 1 stay bit-identical to the reported ones; the new variant trains its classifier
   on 980 pairs (490 + 490) instead of 1470 and reads the cached node embeddings.
+  Then `method_registry.Method.runs_after` (the variant: "cross_fitted_ldagm") and, in `run_ablation.py`,
+  `run_method_on_split` (the old body of `run_job`) and `job_done_events`: when both run, the variant's job on a split
+  waits for the final model's job on that split, so it reads the node embeddings the final model cached instead of
+  training its own at the same time (on a GPU two trainings need not agree); such jobs are queued after every other
+  job, so they seldom wait.

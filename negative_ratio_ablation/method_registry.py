@@ -54,10 +54,14 @@ class MethodCommand:
 
 @dataclass
 class Method:
+    """runs_after: a method whose job on the same split must end before this one starts (run_ablation.py), when both
+    are run: the variant of our model then reads the node embeddings the final model cached, instead of training its
+    own at the same time (on a GPU, two trainings need not give the same embeddings)."""
     name: str
     score_method_name: str
     is_cuda_capable: bool
     description: str
+    runs_after: str = ""
 
 
 METHODS = {method.name: method for method in (
@@ -65,7 +69,8 @@ METHODS = {method.name: method for method in (
            "our model: cross-fitted masked-VGAE embeddings + 3 scores, LDAGM pair classifier (final variant)"),
     Method("cross_fitted_ldagm_without_degree_matched_training_negatives",
            "cross_fitted_ldagm_without_degree_matched_training_negatives", True,
-           "our model, its pair classifier trained 1:1 on the uniform training negatives only (as the baselines)"),
+           "our model, its pair classifier trained 1:1 on the uniform training negatives only (as the baselines)",
+           runs_after="cross_fitted_ldagm"),
     Method("hgcmlda", "hgcmlda", True, "HGCMLDA (2025), the authors' model and training step"),
     Method("vghb", "vghb", False, "LDA-VGHB (2024): VGAE features (TensorFlow), snapml boosting"),
     Method("garb", "garb", False, "LDA-GARB (2025): graph autoencoder (PyTorch port) + gradient boosting"),
