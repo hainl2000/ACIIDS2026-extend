@@ -155,6 +155,10 @@ class Variant:
                                                 # disease's column of the same graph (3 inputs per score)
     use_cross_fitting: bool = True              # False: no chunk graphs, every training pair reads graph 0, where
                                                 # its own positive link is present (ablation)
+    use_degree_matched_training_negatives: bool = True   # False: the pair classifier learns from the training
+                                                # positives and the uniform training negatives only (1:1); the
+                                                # cross-fitting plan, chunk graphs, node embeddings and test reading
+                                                # stay those of the variant with them (ablation)
 
 
 FEATURE_ENCODINGS = {
@@ -459,6 +463,12 @@ VARIANTS_BY_TAG = {
         "the final model (the 3 scores + cross-fitted node embeddings, the test pairs reading the chunk-graph mean) "
         "with the 21 node-embedding models trained as a plain VGAE, without masks (ablation of the masking)",
         node_embedding_model="unmasked_vgae", test_node_embedding_source="chunk_graph_mean"),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_without_degree_matched_training_negatives": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with its pair classifier trained on the training positives and the uniform training "
+        "negatives only, 1:1 as the baselines (the degree-matched training negatives left out); same chunk graphs, "
+        "node embeddings and test reading (ablation of the degree-matched training negatives)",
+        test_node_embedding_source="chunk_graph_mean", use_degree_matched_training_negatives=False),
     "three_features_with_embeddings_without_cross_fitting": Variant(
         "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups) + node "
         "embeddings, no cross-fitting: every training pair reads graph 0, where its own positive link is present, as "

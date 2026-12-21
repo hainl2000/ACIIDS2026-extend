@@ -216,6 +216,22 @@ def build_pairs_by_set(split_name, fold_index, degree_matched_negative_pairs):
     return pairs_by_set, labels_by_set
 
 
+def build_train_degree_matched_negative_mask(split_name, fold_index, degree_matched_negative_pairs):
+    """(n_train_pairs,) bool, aligned with build_pairs_by_set's "train" pairs: True on its degree-matched negatives
+    (the fit ones, then the validation ones), False on its positives and uniform negatives."""
+    fold_pairs = load_fold_pairs(split_name, fold_index)
+    fit_positive_pairs, fit_uniform_negative_pairs, validation_positive_pairs, validation_uniform_negative_pairs = \
+        _split_off_validation_pairs(fold_pairs.train_positive_pairs, fold_pairs.train_uniform_negative_pairs,
+                                    split_name, fold_index)
+    _, fit_degree_matched_negative_pairs, _, validation_degree_matched_negative_pairs = _split_off_validation_pairs(
+        fold_pairs.train_positive_pairs,
+        degree_matched_negative_pairs[fold_pairs.positive_fold_indices[fold_index]["train"]], split_name, fold_index)
+    return np.r_[np.zeros(len(fit_positive_pairs) + len(fit_uniform_negative_pairs), dtype=bool),
+                 np.ones(len(fit_degree_matched_negative_pairs), dtype=bool),
+                 np.zeros(len(validation_positive_pairs) + len(validation_uniform_negative_pairs), dtype=bool),
+                 np.ones(len(validation_degree_matched_negative_pairs), dtype=bool)]
+
+
 def load_scheme_test_negative_pairs(split_name, fold_index):
     """{test set name: (n_negatives, 2) node ids} of the test-negative scheme in ACIIDS_TEST_NEGATIVE_DIR, or None when
     the variable is unset (the split's own test negatives)."""

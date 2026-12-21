@@ -7,6 +7,8 @@ writes <scheme>/results/<score method name>/<score method name>_<split>_seed<k>_
 
     method            score files        environment(s)                        device
     cross_fitted_ldagm  cross_fitted_ldagm  project                           node embeddings on --device (CUDA ok)
+    cross_fitted_ldagm_without_degree_matched_training_negatives   (same name)    project   as cross_fitted_ldagm
+        our model with its pair classifier trained 1:1 on the uniform training negatives only, as the baselines
     hgcmlda           hgcmlda            hgcmlda                               --device (CUDA path untested here)
     vghb              vghb               vghb_features, then vghb_classify     CPU (TensorFlow uses a GPU it finds)
     garb              garb               garb                                  CPU
@@ -29,6 +31,12 @@ GLALDA_EPOCH_PATIENCE = 30
 LDAGM_ARCHIVED_INPUT_SPLITS = ("dataset1_v2026_leaf",)   # run_old_repo_ldagm_original.py: inputs read from the archive
 # the last input run_fold reads for fold 5 with the "dataset2" hyper-parameters (2 networks) of every other split
 LDAGM_LAST_INPUT_FILE_NAME = "A_5_2.npy"
+# our model's variants (config.VARIANTS_BY_TAG tags), run by run_our_model.py under their own method names
+OUR_MODEL_VARIANT_TAG_BY_METHOD = {
+    "cross_fitted_ldagm": "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores",
+    "cross_fitted_ldagm_without_degree_matched_training_negatives":
+        "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_without_degree_matched_training_negatives",
+}
 ENVIRONMENT_KEYS = ("project", "hgcmlda", "garb", "vghb_features", "vghb_classify", "dgl", "ldascgb", "ldagm_prep")
 
 
@@ -55,6 +63,9 @@ class Method:
 METHODS = {method.name: method for method in (
     Method("cross_fitted_ldagm", "cross_fitted_ldagm", True,
            "our model: cross-fitted masked-VGAE embeddings + 3 scores, LDAGM pair classifier (final variant)"),
+    Method("cross_fitted_ldagm_without_degree_matched_training_negatives",
+           "cross_fitted_ldagm_without_degree_matched_training_negatives", True,
+           "our model, its pair classifier trained 1:1 on the uniform training negatives only (as the baselines)"),
     Method("hgcmlda", "hgcmlda", True, "HGCMLDA (2025), the authors' model and training step"),
     Method("vghb", "vghb", False, "LDA-VGHB (2024): VGAE features (TensorFlow), snapml boosting"),
     Method("garb", "garb", False, "LDA-GARB (2025): graph autoencoder (PyTorch port) + gradient boosting"),
@@ -66,7 +77,7 @@ METHODS = {method.name: method for method in (
            f"GLALDA (2026), paper protocol, early stopping with patience {GLALDA_EPOCH_PATIENCE}"),
     Method("ldagm_original", "ldagm_original", False, "LDAGM (2024), the authors' main.py settings"),
 )}
-DEFAULT_METHOD_ORDER = ("cross_fitted_ldagm", "hgcgan", "mmhgan", "ldascgb", "gchirflda", "garb", "vghb", "hgcmlda",
+DEFAULT_METHOD_ORDER = ("cross_fitted_ldagm", "cross_fitted_ldagm_without_degree_matched_training_negatives", "hgcgan", "mmhgan", "ldascgb", "gchirflda", "garb", "vghb", "hgcmlda",
                         "ldagm_original", "glalda")
 
 
@@ -80,9 +91,11 @@ def build_method_commands(method_name, split_name, seed_index, device, fold_numb
     fold_option = ["--folds", ",".join(str(fold_number) for fold_number in fold_numbers)] if fold_numbers else []
     fold_indices = [str(fold_number - 1) for fold_number in fold_numbers] or [None]
     seed_text = str(seed_index)
-    if method_name == "cross_fitted_ldagm":
+    if method_name in OUR_MODEL_VARIANT_TAG_BY_METHOD:
         return [MethodCommand("project", ["negative_ratio_ablation/run_our_model.py", split_name, "--scheme",
-                                          "{scheme}", "--seeds", seed_text, "--device", method_device] + fold_option)]
+                                          "{scheme}", "--seeds", seed_text, "--device", method_device,
+                                          "--method-name", method_name,
+                                          "--variant", OUR_MODEL_VARIANT_TAG_BY_METHOD[method_name]] + fold_option)]
     if method_name == "hgcmlda":
         return [MethodCommand("hgcmlda", ["published_baselines/run_hgcmlda.py", split_name, "--seeds", seed_text] +
                               fold_option, {"BASELINE_N_THREADS": "2", "ACIIDS_BASELINE_DEVICE": method_device})]

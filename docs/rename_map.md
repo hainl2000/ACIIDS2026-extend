@@ -607,3 +607,16 @@ embeddings (its output was replaced by zeros).
   `run_ablation.py`: stops at the start when an interpreter path still names an unset variable (CONDA_ENVS_DIR not
   exported), and a command that cannot start counts as a failed job (exit `COMMAND_NOT_STARTED_EXIT_CODE` = 127)
   instead of ending the run with a traceback.
+- 2026-12-21, at the user's request: our model trained 1:1 as the baselines, an ablation of the degree-matched
+  training negatives. New `Variant.use_degree_matched_training_negatives` (default True) and variant
+  `five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_without_degree_matched_training_negatives`:
+  the pair classifier learns from the training positives and uniform negatives only; the cross-fitting plan, chunk
+  graphs, node embeddings (same cache files) and test reading keep every training pair, so this is the only
+  difference from the final variant. New `dataset_files.build_train_degree_matched_negative_mask` (the D rows of
+  build_pairs_by_set's "train" pairs), `chunk_cross_fitting.build_plan_restricted_to_train_pairs`;
+  `run_cross_validation.build_fold_inputs` keeps `embedding_cross_fitting_plan` for the embeddings and the test
+  chunk-graph weights. README count of variants 75 -> 76. Ablation: method
+  `cross_fitted_ldagm_without_degree_matched_training_negatives` (`method_registry.OUR_MODEL_VARIANT_TAG_BY_METHOD`,
+  in DEFAULT_METHOD_ORDER), `run_our_model.py --method-name`. Checked on the Mac: the final variant's logits on
+  lncrnadisease_benchmark_leaf fold 1 stay bit-identical to the reported ones; the new variant trains its classifier
+  on 980 pairs (490 + 490) instead of 1470 and reads the cached node embeddings.

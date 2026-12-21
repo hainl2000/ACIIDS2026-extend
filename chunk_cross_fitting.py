@@ -252,6 +252,18 @@ def build_plan_without_cross_fitting(lncrna_disease_adjacency, n_train_pairs, di
                             unlinked_lncrna_share=compute_unlinked_lncrna_share(lncrna_disease_adjacency))
 
 
+def build_plan_restricted_to_train_pairs(cross_fitting_plan, kept_train_pair_mask):
+    """The plan with only the training pairs of kept_train_pair_mask (n_train_pairs,) used: same graphs and version
+    weights, its per-pair rows (graph_indices_by_version, version_probabilities) cut to the kept used pairs. Read it
+    for the pair classifier only: the scenario probabilities and chunk-graph weights of a plan come from its pairs."""
+    import dataclasses
+    kept_used_pair_mask = kept_train_pair_mask[cross_fitting_plan.used_train_pair_mask]
+    return dataclasses.replace(
+        cross_fitting_plan, used_train_pair_mask=cross_fitting_plan.used_train_pair_mask & kept_train_pair_mask,
+        graph_indices_by_version=cross_fitting_plan.graph_indices_by_version[kept_used_pair_mask],
+        version_probabilities=cross_fitting_plan.version_probabilities[kept_used_pair_mask])
+
+
 def build_scenario_probabilities_by_graph(cross_fitting_plan):
     """[scenario probabilities (CHUNKING_SCENARIOS order) per graph of the plan]: graph 0 gets the version weights (the
     mixture the training pairs are shown in), a chunk graph the one-hot of the scenario it was cut by."""

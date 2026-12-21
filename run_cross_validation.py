@@ -1,7 +1,9 @@
 """Cross-validation of the validation-free cross-fitted LDAGM.
 
 Per fold (no validation set: every training pair is used for fitting):
-  1. graph without the fold's test links; training pairs = positives + uniform and degree-matched negatives.
+  1. graph without the fold's test links; training pairs = positives + uniform and degree-matched negatives. With
+     Variant.use_degree_matched_training_negatives False the pair classifier learns from the positives and uniform
+     negatives only (1:1); the cross-fitting plan, node embeddings and test reading keep every training pair.
   2. chunk cross-fitting (chunk_cross_fitting.py): chunk graphs of the four removal scenarios, version weights from
      the graph without test links only (the test pairs are not read). The ablation without cross-fitting
      (Variant.use_cross_fitting False) has no chunk graphs: every training pair reads graph 0.
@@ -200,22 +202,35 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
 
     cross_fitting_plan = build_variant_cross_fitting_plan(variant, lncrna_disease_adjacency, pairs_by_set,
                                                           labels_by_set, split_context, fold_index, seed_index)
+    embedding_cross_fitting_plan = cross_fitting_plan   # the node embeddings and the test reading come from it
+    if not variant.use_degree_matched_training_negatives:
+        degree_matched_negative_mask = dataset_files.build_train_degree_matched_negative_mask(
+            split_name, fold_index, split_context.degree_matched_negative_pairs)
+        assert len(degree_matched_negative_mask) == len(pairs_by_set["train"])
+        assert not labels_by_set["train"][degree_matched_negative_mask].any()
+        expected_degree_matched_pairs = split_context.degree_matched_negative_pairs[
+            dataset_files.load_fold_pairs(split_name, fold_index).positive_fold_indices[fold_index]["train"]]
+        assert sorted(map(tuple, pairs_by_set["train"][degree_matched_negative_mask].tolist())) == \
+            sorted(map(tuple, expected_degree_matched_pairs.tolist()))
+        cross_fitting_plan = chunk_cross_fitting.build_plan_restricted_to_train_pairs(
+            cross_fitting_plan, ~degree_matched_negative_mask)
     used_train_pairs = pairs_by_set["train"][cross_fitting_plan.used_train_pair_mask]
     used_train_labels = labels_by_set["train"][cross_fitting_plan.used_train_pair_mask]
     n_graphs = len(cross_fitting_plan.graph_adjacencies)
 
     if variant.use_node_embeddings:
-        node_embeddings_by_graph = compute_fold_node_embeddings(variant, graph_without_test_links, cross_fitting_plan,
-                                                                fold_index, seed_index, split_context)
+        node_embeddings_by_graph = compute_fold_node_embeddings(variant, graph_without_test_links,
+                                                                embedding_cross_fitting_plan, fold_index, seed_index,
+                                                                split_context)
     else:
         n_nodes = n_lncrnas + lncrna_disease_adjacency.shape[1] + graph_without_test_links.mirna_disease_adjacency.shape[0]
         node_embeddings_by_graph = torch.zeros(n_graphs, n_nodes, config.EMBEDDING_DIM)
     test_embedding_graph_index = 0
     if variant.test_node_embedding_source != "graph_without_test_links":
         # appended as a last slice, never drawn in training (versions read graphs 1 .. n_graphs - 1)
-        test_graph_weights = (chunk_cross_fitting.compute_chunk_graph_weights(cross_fitting_plan)
+        test_graph_weights = (chunk_cross_fitting.compute_chunk_graph_weights(embedding_cross_fitting_plan)
                               if variant.test_node_embedding_source == "chunk_graph_mean"
-                              else chunk_cross_fitting.compute_all_graph_weights(cross_fitting_plan))
+                              else chunk_cross_fitting.compute_all_graph_weights(embedding_cross_fitting_plan))
         test_node_embeddings = cross_fitted_embeddings.compute_weighted_mean_node_embeddings(
             node_embeddings_by_graph, test_graph_weights)
         node_embeddings_by_graph = torch.cat([node_embeddings_by_graph, test_node_embeddings[None]])
