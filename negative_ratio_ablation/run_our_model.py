@@ -19,6 +19,7 @@ scheme reproduces the reported logits. --device cuda trains the node-embedding m
 their caches get a _cuda name); the pair classifier stays on the CPU, as in run_experiments.py.
 """
 import argparse
+import json
 import os
 import sys
 import time
@@ -28,7 +29,7 @@ sys.path.insert(0, ABLATION_DIR)
 import scheme_layout  # noqa: E402
 
 METHOD_NAME = "cross_fitted_ldagm"
-FINAL_VARIANT_TAG = "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores"
+FINAL_VARIANT_TAG = "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping"
 
 
 def parse_arguments():
@@ -65,7 +66,13 @@ def run_our_model(split_name, scheme_name, seed_indices, fold_indices, variant_t
     for seed_index in seed_indices:
         for fold_index in (fold_indices if fold_indices else range(dataset_files.load_n_folds(split_name))):
             if fold_arrays.is_fold_done(method_name, split_name, seed_index, fold_index):
-                continue
+                with open(fold_arrays.build_result_path(method_name, split_name, seed_index, fold_index, "json")) as \
+                        record_file:
+                    saved_variant_tag = json.load(record_file).get("variant")
+                if saved_variant_tag == variant_tag:
+                    continue
+                print(f"  {method_name} {split_name} seed{seed_index} fold{fold_index + 1}: saved scores are of "
+                      f"{saved_variant_tag}, run again with {variant_tag}", flush=True)
             start_time = time.time()
             fold_result = run_cross_validation.run_fold(variant_tag, split_name, fold_index, seed_index, split_context)
             fold_inputs = fold_arrays.load_fold_arrays(split_name, fold_index)

@@ -68,8 +68,13 @@ python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negativ
 
 | method | score files | environment | device |
 |---|---|---|---|
-| `cross_fitted_ldagm` (ours, final variant) | `cross_fitted_ldagm` | project | node embeddings on `--device` (CUDA worked on an RTX 3090 before) |
+| `cross_fitted_ldagm` (ours, final variant with early stopping) | `cross_fitted_ldagm` | project | node embeddings on `--device` (CUDA worked on an RTX 3090 before) |
 | `cross_fitted_ldagm_without_degree_matched_training_negatives` (ours, ablation) | same name | project | as `cross_fitted_ldagm`: the same node embeddings (shared cache), its pair classifier trained 1:1 on the uniform training negatives only, as the baselines |
+
+Both runs of our model choose LDAGM's epoch count by early stopping: fitted on 80% of each label's training pairs, the
+validation AUC on the other 20% after every epoch (each validation pair read on the chunk graphs where its own link is
+hidden), stopped after 20 epochs without a better one (at most 200), then fitted on every training pair for the best
+epoch count. The test pairs are never read for this choice. A fold saved with another variant is run again.
 | `hgcmlda` (2025) | `hgcmlda` | hgcmlda (torch 1.13) | `--device`; CUDA path untested |
 | `vghb` / LDA-VGHB (2024) | `vghb` | vghb_features (TF), vghb_classify (snapml) | CPU |
 | `garb` / LDA-GARB (2025) | `garb` | garb | CPU |

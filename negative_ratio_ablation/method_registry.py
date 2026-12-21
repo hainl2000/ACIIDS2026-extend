@@ -31,11 +31,13 @@ GLALDA_EPOCH_PATIENCE = 30
 LDAGM_ARCHIVED_INPUT_SPLITS = ("dataset1_v2026_leaf",)   # run_old_repo_ldagm_original.py: inputs read from the archive
 # the last input run_fold reads for fold 5 with the "dataset2" hyper-parameters (2 networks) of every other split
 LDAGM_LAST_INPUT_FILE_NAME = "A_5_2.npy"
-# our model's variants (config.VARIANTS_BY_TAG tags), run by run_our_model.py under their own method names
+# our model's variants (config.VARIANTS_BY_TAG tags), run by run_our_model.py under their own method names; both
+# with LDAGM's epoch count chosen by early stopping (patience config.EARLY_STOPPING_PATIENCE) on a validation hold-out
+# of the training pairs. A saved fold of another variant is run again (run_our_model.py checks the variant).
 OUR_MODEL_VARIANT_TAG_BY_METHOD = {
-    "cross_fitted_ldagm": "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores",
+    "cross_fitted_ldagm": "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping",
     "cross_fitted_ldagm_without_degree_matched_training_negatives":
-        "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_without_degree_matched_training_negatives",
+        "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_without_degree_matched_training_negatives_with_early_stopping",
 }
 ENVIRONMENT_KEYS = ("project", "hgcmlda", "garb", "vghb_features", "vghb_classify", "dgl", "ldascgb", "ldagm_prep")
 
@@ -66,7 +68,8 @@ class Method:
 
 METHODS = {method.name: method for method in (
     Method("cross_fitted_ldagm", "cross_fitted_ldagm", True,
-           "our model: cross-fitted masked-VGAE embeddings + 3 scores, LDAGM pair classifier (final variant)"),
+           "our model: cross-fitted masked-VGAE embeddings + 3 scores, LDAGM pair classifier with early stopping on "
+           "a validation hold-out of the training pairs"),
     Method("cross_fitted_ldagm_without_degree_matched_training_negatives",
            "cross_fitted_ldagm_without_degree_matched_training_negatives", True,
            "our model, its pair classifier trained 1:1 on the uniform training negatives only (as the baselines)",

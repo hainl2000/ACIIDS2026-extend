@@ -74,10 +74,12 @@ def draw_versions(version_probabilities, rng):
 
 
 def train_cross_fitted_ldagm(model, train_pairs, train_labels, graph_indices_by_version, version_probabilities,
-                             train_features_by_version, version_draw_rng, n_epochs=config.TRAINING_EPOCHS):
-    """Adam on the binary cross-entropy for exactly n_epochs epochs; every epoch each training pair (node ids,
+                             train_features_by_version, version_draw_rng, n_epochs=config.TRAINING_EPOCHS,
+                             stop_after_epoch=None):
+    """Adam on the binary cross-entropy for n_epochs epochs; every epoch each training pair (node ids,
     (n_pairs, 2); labels (n_pairs,)) is shown in a version drawn anew, reading that version's graph and features
-    (train_features_by_version (n_pairs, n_versions, n_features))."""
+    (train_features_by_version (n_pairs, n_versions, n_features)). stop_after_epoch: None, or a function called after
+    every epoch (no argument) that returns True to end the training there (early stopping)."""
     n_lncrnas = model.n_lncrnas
     train_lncrna_indices = torch.tensor(train_pairs[:, 0])
     train_disease_indices = torch.tensor(train_pairs[:, 1] - n_lncrnas)
@@ -97,6 +99,8 @@ def train_cross_fitted_ldagm(model, train_pairs, train_labels, graph_indices_by_
             loss = F.binary_cross_entropy_with_logits(logits, train_label_tensor[batch_indices])
             loss.backward()
             optimizer.step()
+        if stop_after_epoch is not None and stop_after_epoch():
+            break
     return model
 
 

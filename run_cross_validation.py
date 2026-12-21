@@ -11,7 +11,9 @@ Per fold (no validation set: every training pair is used for fitting):
   4. scores: the 13 structural scores of every graph (stack_features.py, KronRLS sigma fixed), the variant's subset
      (with Variant.use_context_normalization, each also as a z-score within its lncRNA's row and its disease's column
      of the same graph), quantile-normalised (fitted on the training (pair, version) rows, no labels).
-  5. LDAGM gated network (cross_fitted_ldagm.py), TRAINING_EPOCHS epochs, one version per pair drawn every epoch.
+  5. LDAGM gated network (cross_fitted_ldagm.py), TRAINING_EPOCHS epochs, one version per pair drawn every epoch. With
+     Variant.early_stopping_patience > 0 the epoch count is chosen first on a validation hold-out of the training pairs
+     (choose_early_stopping_epoch_count), then the network is fitted on every training pair for that many epochs.
      Periodic-encoding variants first choose sigma, k and d on a validation hold-out of the training pairs
      (choose_periodic_encoding_settings), then fit on every training pair. Variants with another
      Variant.pair_classifier fit a tree ensemble instead (ensemble_pair_classifiers.py), on one row per (pair,
@@ -365,9 +367,41 @@ def choose_periodic_encoding_settings(variant, fold_inputs, validation_holdout, 
     return chosen_settings, validation_auc_by_settings
 
 
-def predict_test_logits_by_set(variant, fold_inputs, periodic_encoding_settings, fold_index, seed_index):
-    """Steps 5-6: fit the variant's network on every used training pair, then {test set: (n_pairs,) logits}: scores of
-    graph 0, node embeddings at fold_inputs.test_embedding_graph_index."""
+def choose_early_stopping_epoch_count(variant, fold_inputs, validation_holdout, periodic_encoding_settings,
+                                      fold_index, seed_index):
+    """(epoch count, (n_epochs_run,) validation AUC after each epoch): LDAGM fitted on the fit pairs of the
+    validation hold-out, its validation AUC (as compute_holdout_validation_auc) after every epoch, stopped after
+    variant.early_stopping_patience epochs without a better one or at config.EARLY_STOPPING_MAX_EPOCHS; the epoch
+    count is that of the best validation AUC (the first, on ties). The test pairs are not read."""
+    cross_fitting_plan = fold_inputs.cross_fitting_plan
+    fit_pair_mask, validation_pair_mask = validation_holdout.fit_pair_mask, validation_holdout.validation_pair_mask
+    validation_labels = fold_inputs.used_train_labels[validation_pair_mask]
+    seeds.seed_global_generators(seeds.compute_pair_classifier_seed(fold_index, seed_index))
+    model = build_pair_classifier(variant, fold_inputs, periodic_encoding_settings)
+    validation_aucs = []
+
+    def record_validation_auc_and_check_stop():
+        validation_logits = cross_fitted_ldagm.predict_expected_version_logits(
+            model, fold_inputs.used_train_pairs[validation_pair_mask],
+            cross_fitting_plan.graph_indices_by_version[validation_pair_mask],
+            cross_fitting_plan.version_probabilities[validation_pair_mask],
+            validation_holdout.normalized_validation_features_by_version)
+        validation_aucs.append(roc_auc_score(validation_labels, validation_logits))
+        return len(validation_aucs) - 1 - int(np.argmax(validation_aucs)) >= variant.early_stopping_patience
+
+    cross_fitted_ldagm.train_cross_fitted_ldagm(
+        model, fold_inputs.used_train_pairs[fit_pair_mask], fold_inputs.used_train_labels[fit_pair_mask],
+        cross_fitting_plan.graph_indices_by_version[fit_pair_mask],
+        cross_fitting_plan.version_probabilities[fit_pair_mask], validation_holdout.normalized_fit_features_by_version,
+        np.random.default_rng(seeds.compute_version_draw_seed(fold_index, seed_index)),
+        n_epochs=config.EARLY_STOPPING_MAX_EPOCHS, stop_after_epoch=record_validation_auc_and_check_stop)
+    return int(np.argmax(validation_aucs)) + 1, np.array(validation_aucs)
+
+
+def predict_test_logits_by_set(variant, fold_inputs, periodic_encoding_settings, fold_index, seed_index,
+                               n_epochs=config.TRAINING_EPOCHS):
+    """Steps 5-6: fit the variant's network on every used training pair (LDAGM: for n_epochs epochs), then
+    {test set: (n_pairs,) logits}: scores of graph 0, node embeddings at fold_inputs.test_embedding_graph_index."""
     cross_fitting_plan = fold_inputs.cross_fitting_plan
     normalized_train_features_by_version, normalized_test_features_by_set = _quantile_normalize(
         fold_inputs.train_features_by_version, cross_fitting_plan.version_probabilities,
@@ -387,7 +421,7 @@ def predict_test_logits_by_set(variant, fold_inputs, periodic_encoding_settings,
     cross_fitted_ldagm.train_cross_fitted_ldagm(
         model, fold_inputs.used_train_pairs, fold_inputs.used_train_labels, cross_fitting_plan.graph_indices_by_version,
         cross_fitting_plan.version_probabilities, normalized_train_features_by_version,
-        np.random.default_rng(seeds.compute_version_draw_seed(fold_index, seed_index)))
+        np.random.default_rng(seeds.compute_version_draw_seed(fold_index, seed_index)), n_epochs=n_epochs)
     return {set_name: cross_fitted_ldagm.predict_pair_logits(model, fold_inputs.pairs_by_set[set_name],
                                                              normalized_test_features_by_set[set_name],
                                                              fold_inputs.test_embedding_graph_index)
@@ -416,8 +450,13 @@ def run_fold(variant_tag, split_name, fold_index, seed_index, split_context):
         validation_holdout = build_validation_holdout(fold_inputs, fold_index, seed_index)
         periodic_encoding_settings, validation_auc_by_settings = choose_periodic_encoding_settings(
             variant, fold_inputs, validation_holdout, fold_index, seed_index)
+    n_epochs, early_stopping_validation_aucs = config.TRAINING_EPOCHS, None
+    if variant.early_stopping_patience > 0:
+        n_epochs, early_stopping_validation_aucs = choose_early_stopping_epoch_count(
+            variant, fold_inputs, build_validation_holdout(fold_inputs, fold_index, seed_index),
+            periodic_encoding_settings, fold_index, seed_index)
     test_logits_by_set = predict_test_logits_by_set(variant, fold_inputs, periodic_encoding_settings, fold_index,
-                                                    seed_index)
+                                                    seed_index, n_epochs)
 
     fold_result = {"version_weights": np.array(cross_fitting_plan.version_weights),
                    "ancestor_closure_share": cross_fitting_plan.ancestor_closure_share,
@@ -425,7 +464,10 @@ def run_fold(variant_tag, split_name, fold_index, seed_index, split_context):
                    "n_graphs": len(cross_fitting_plan.graph_adjacencies),
                    "n_train_pairs": len(fold_inputs.pairs_by_set["train"]),
                    "n_used_train_pairs": len(fold_inputs.used_train_pairs),
+                   "n_training_epochs": n_epochs,
                    "embedding_device": config.EMBEDDING_DEVICE if variant.use_node_embeddings else "none"}
+    if early_stopping_validation_aucs is not None:
+        fold_result["early_stopping_validation_auc_by_epoch"] = early_stopping_validation_aucs
     if periodic_encoding_settings is not None:
         # settings as rows (frequency_init_std, n_frequencies, embedding_dim), in the order they were tried
         fold_result["tried_periodic_settings"] = np.array([dataclasses.astuple(settings)
@@ -441,7 +483,8 @@ def run_fold(variant_tag, split_name, fold_index, seed_index, split_context):
     auc_text = " ".join(f"{config.PAPER_LABEL_BY_TEST_SET[set_name]} "
                         f"{roc_auc_score(fold_result[f'{set_name}_labels'], fold_result[f'{set_name}_logits']):.4f}"
                         for set_name in fold_inputs.test_set_names)
-    print(f"  [{split_name}] {variant_tag} seed {seed_index} fold {fold_index + 1}: {auc_text} | "
+    epoch_text = f" | {n_epochs} epochs (early stopping)" if early_stopping_validation_aucs is not None else ""
+    print(f"  [{split_name}] {variant_tag} seed {seed_index} fold {fold_index + 1}: {auc_text}{epoch_text} | "
           f"{fold_result['runtime_seconds']}s", flush=True)
     return fold_result
 

@@ -625,3 +625,15 @@ embeddings (its output was replaced by zeros).
   waits for the final model's job on that split, so it reads the node embeddings the final model cached instead of
   training its own at the same time (on a GPU two trainings need not agree); such jobs are queued after every other
   job, so they seldom wait.
+- 2026-12-21, at the user's request: early stopping for LDAGM, patience 20. New `config.EARLY_STOPPING_PATIENCE`
+  (20), `EARLY_STOPPING_MAX_EPOCHS` (200), `Variant.early_stopping_patience` (default 0 = TRAINING_EPOCHS, no
+  validation), variants `..._without_mirna_scores_with_early_stopping` and
+  `..._without_degree_matched_training_negatives_with_early_stopping` (README count 76 -> 78);
+  `run_cross_validation.choose_early_stopping_epoch_count` (fit on the fit pairs of `build_validation_holdout`,
+  validation AUC after every epoch, stop after the patience, best epoch count), `predict_test_logits_by_set(...,
+  n_epochs)`, fold result keys `n_training_epochs`, `early_stopping_validation_auc_by_epoch`;
+  `cross_fitted_ldagm.train_cross_fitted_ldagm(..., stop_after_epoch=None)`. `method_registry.OUR_MODEL_VARIANT_TAG_BY_METHOD`
+  now maps both our methods to the early-stopping variants; `run_our_model.FINAL_VARIANT_TAG` likewise, and a fold
+  saved with another variant (its json's "variant") is run again. Checked on the Mac (lncrnadisease_benchmark_leaf
+  fold 1): the fixed-epoch final variant stays bit-identical; the early-stopping runs choose 44 (final) and 52
+  (uniform negatives only) epochs.

@@ -115,6 +115,8 @@ LEARNING_RATE = 1e-3
 WEIGHT_DECAY = 2e-4
 BATCH_SIZE = 64
 TRAINING_EPOCHS = 20            # fixed in advance (no validation set)
+EARLY_STOPPING_PATIENCE = 20    # variants with early stopping: epochs without a better validation AUC before stopping
+EARLY_STOPPING_MAX_EPOCHS = 200     # ... and the most epochs tried on the fit pairs
 
 # ------------------------------------------------------------------ tree-ensemble pair classifiers (in place of LDAGM)
 # ensemble_pair_classifiers.py; fixed in advance (no validation set to choose them), one thread, the pair classifier's
@@ -155,6 +157,11 @@ class Variant:
                                                 # disease's column of the same graph (3 inputs per score)
     use_cross_fitting: bool = True              # False: no chunk graphs, every training pair reads graph 0, where
                                                 # its own positive link is present (ablation)
+    early_stopping_patience: int = 0            # > 0: LDAGM's epoch count chosen on a validation hold-out of the used
+                                                # training pairs (fit on the others, stop after this many epochs
+                                                # without a better validation AUC, at most EARLY_STOPPING_MAX_EPOCHS),
+                                                # then the network fitted anew on every used training pair for the
+                                                # best epoch count; 0: TRAINING_EPOCHS, no validation
     use_degree_matched_training_negatives: bool = True   # False: the pair classifier learns from the training
                                                 # positives and the uniform training negatives only (1:1); the
                                                 # cross-fitting plan, chunk graphs, node embeddings and test reading
@@ -469,6 +476,17 @@ VARIANTS_BY_TAG = {
         "negatives only, 1:1 as the baselines (the degree-matched training negatives left out); same chunk graphs, "
         "node embeddings and test reading (ablation of the degree-matched training negatives)",
         test_node_embedding_source="chunk_graph_mean", use_degree_matched_training_negatives=False),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with LDAGM's epoch count chosen by early stopping (patience EARLY_STOPPING_PATIENCE) on a "
+        "validation hold-out of the training pairs, then refitted on every training pair",
+        test_node_embedding_source="chunk_graph_mean", early_stopping_patience=EARLY_STOPPING_PATIENCE),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_without_degree_matched_training_negatives_with_early_stopping": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the variant without degree-matched training negatives (1:1 uniform, as the baselines) with LDAGM's epoch "
+        "count chosen by early stopping as in the final model with early stopping",
+        test_node_embedding_source="chunk_graph_mean", use_degree_matched_training_negatives=False,
+        early_stopping_patience=EARLY_STOPPING_PATIENCE),
     "three_features_with_embeddings_without_cross_fitting": Variant(
         "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups) + node "
         "embeddings, no cross-fitting: every training pair reads graph 0, where its own positive link is present, as "
@@ -477,6 +495,8 @@ VARIANTS_BY_TAG = {
 assert all(variant.node_embedding_model in NODE_EMBEDDING_MODELS for variant in VARIANTS_BY_TAG.values())
 assert all(variant.test_node_embedding_source in TEST_NODE_EMBEDDING_SOURCES for variant in VARIANTS_BY_TAG.values())
 assert all(variant.use_node_embeddings or variant.test_node_embedding_source == "graph_without_test_links"
+           for variant in VARIANTS_BY_TAG.values())
+assert all(variant.early_stopping_patience == 0 or variant.pair_classifier == "ldagm"
            for variant in VARIANTS_BY_TAG.values())
 assert all(set(variant.excluded_chunking_scenarios) < set(CHUNKING_SCENARIOS) for variant in VARIANTS_BY_TAG.values())
 assert all(variant.feature_encoding in FEATURE_ENCODINGS for variant in VARIANTS_BY_TAG.values())
