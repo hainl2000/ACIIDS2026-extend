@@ -604,3 +604,6 @@ embeddings (its output was replaced by zeros).
   has no `__version__`). `import dgl` also loads yaml and pydantic (graphbolt): pyyaml 6.0.1 and pydantic 2.12.5, the
   Mac's versions, added to the dgl environment. The garb environment gets optuna 3.6.1 (LDA-GARB's
   `main.robustxgb_binary` tunes XGBoost with it; the Mac's conda_garb has it), and the check imports it.
+  `run_ablation.py`: stops at the start when an interpreter path still names an unset variable (CONDA_ENVS_DIR not
+  exported), and a command that cannot start counts as a failed job (exit `COMMAND_NOT_STARTED_EXIT_CODE` = 127)
+  instead of ending the run with a traceback.

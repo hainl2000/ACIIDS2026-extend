@@ -44,6 +44,7 @@ import scheme_layout  # noqa: E402
 
 DEFAULT_OLD_REPO_DIRS = (os.path.join(ABLATION_DIR, "external", "old_repo"),
                          os.path.join(scheme_layout.REPOSITORY_ROOT, "..", "ACIIDS2026"))
+COMMAND_NOT_STARTED_EXIT_CODE = 127   # exit code recorded for a command that could not be started
 ENVIRONMENT_VARIABLES_SHOWN_IN_LOGS = ("ACIIDS_DATASET_DIR", "ACIIDS_TEST_NEGATIVE_DIR", "ACIIDS_FOLD_INPUT_DIR",
                                        "ACIIDS_RESULT_CACHE_DIR", "ACIIDS_OLD_REPO_RUN_DIR", "ACIIDS_OLD_REPO_DIR",
                                        "ACIIDS_BASELINE_DEVICE", "BASELINE_N_THREADS", "OMP_NUM_THREADS")
@@ -138,8 +139,12 @@ def run_command(command, python_by_environment, environment_by_key, base_environ
         command_log.write(f"\n=== {datetime.datetime.now():%Y-%m-%d %H:%M:%S} {' '.join(arguments)}\n"
                           f"=== {shown_environment}\n")
         command_log.flush()
-        exit_code = subprocess.call(arguments, cwd=scheme_layout.REPOSITORY_ROOT, env=command_environment,
-                                    stdout=command_log, stderr=subprocess.STDOUT)
+        try:
+            exit_code = subprocess.call(arguments, cwd=scheme_layout.REPOSITORY_ROOT, env=command_environment,
+                                        stdout=command_log, stderr=subprocess.STDOUT)
+        except OSError as error:   # e.g. an interpreter that does not exist: this job fails, the run goes on
+            command_log.write(f"=== could not start: {error}\n")
+            exit_code = COMMAND_NOT_STARTED_EXIT_CODE
         command_log.write(f"=== exit {exit_code} after {time.time() - start_time:.0f} s\n")
     return exit_code
 
@@ -210,6 +215,12 @@ def run_ablation(arguments):
                   f"splits {split_names}; seeds {seed_indices}; folds {fold_numbers or 'all'}; device "
                   f"{arguments.device}; {arguments.n_jobs} jobs, {arguments.n_gpu_jobs} GPU jobs; old repo "
                   f"{old_repo_dir}")
+    unexpanded_interpreters = sorted(key for key, interpreter in python_by_environment.items() if "$" in interpreter)
+    if unexpanded_interpreters and not arguments.dry_run:
+        run_log.write(f"STOPPED: the interpreters of {unexpanded_interpreters} name an unset variable "
+                      f"({python_by_environment[unexpanded_interpreters[0]]}); for python_paths/server.json run "
+                      f"export CONDA_ENVS_DIR=\"$(conda info --base)/envs\" first")
+        return 2
     missing_interpreters = sorted({key for key in python_by_environment if key in method_registry.ENVIRONMENT_KEYS
                                    and not os.path.exists(python_by_environment[key])})
     if missing_interpreters and not arguments.dry_run:
