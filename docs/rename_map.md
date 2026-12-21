@@ -637,3 +637,8 @@ embeddings (its output was replaced by zeros).
   saved with another variant (its json's "variant") is run again. Checked on the Mac (lncrnadisease_benchmark_leaf
   fold 1): the fixed-epoch final variant stays bit-identical; the early-stopping runs choose 44 (final) and 52
   (uniform negatives only) epochs.
+- 2026-12-21: the original LDAGM's input build failed on the server for the four splits without archived inputs:
+  its data_preprocessing notebook (run in ldagm_prep = aciids_dgl) imports obonet, and its GCN-AE notebook (run in
+  aciids_project) imports matplotlib; neither environment had them (on the Mac they ran in anaconda base, which has
+  both). `create_server_environments.sh` adds obonet 1.1.1 to aciids_dgl and matplotlib 3.11.2 to aciids_project (the
+  Mac's versions); `check_server_environments.sh` imports them.

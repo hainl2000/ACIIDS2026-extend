@@ -41,11 +41,13 @@ for environment_key in "${requested_environments[@]}"; do
   case "$environment_key" in
     project)   # our model, GCHIRFLDA, the LDA-SCGB and LDAGM drivers (requirements.txt; torch with CUDA 12.x)
       create_environment aciids_project 3.11 numpy==2.4.6 pandas==3.1.1 scikit-learn==1.9.1 lightgbm==4.7.0 \
-        xgboost==3.2.0 networkx==3.6.1 obonet==1.3.0 scipy "torch>=2.8" ;;
+        xgboost==3.2.0 networkx==3.6.1 obonet==1.3.0 scipy "torch>=2.8" \
+        matplotlib==3.11.2 ;;   # matplotlib: the original LDAGM's GCN-AE notebook (obtain_nonlinear_features)
     dgl)       # HGC-GAN, MMHGAN, GLALDA, and the original LDAGM's input preparation (numpy < 2: np.mat)
       create_environment aciids_dgl 3.10 torch==2.2.0 numpy==1.26.4 scipy==1.13.1 pandas==2.2.2 scikit-learn==1.5.1 \
         networkx==3.3 h5py==3.11.0 openpyxl==3.1.5 matplotlib==3.9.2 psutil requests tqdm pyyaml==6.0.1 \
-        pydantic==2.12.5   # import dgl also loads yaml and pydantic (graphbolt), as the Mac's versions
+        pydantic==2.12.5 obonet==1.1.1   # import dgl also loads yaml and pydantic (graphbolt); obonet: the original
+                                         # LDAGM's data_preprocessing notebook (ldagm_prep); the Mac's versions
       # DGL's wheel index data.dgl.ai no longer resolves (NXDOMAIN, 2026-12-21): DGL 2.2.0 for torch 2.2, CPU build
       # (as on the Mac; HGC-GAN and MMHGAN have no CUDA path, GLALDA runs on the CPU), from the dglteam conda channel,
       # without its conda dependencies (numpy, scipy, ... come from pip above, and a conda numpy 2 would break torch
