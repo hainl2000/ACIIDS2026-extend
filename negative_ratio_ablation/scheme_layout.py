@@ -3,7 +3,8 @@
 A scheme is one setting of the test negatives: test_negative_ratio negatives of each type per test positive (1:x) and
 the heuristic top rate of the heuristic negatives. Everything of a scheme lives under one folder:
 
-    cache/negative_ratio_ablation/ratio_<x>_heuristic_top_<percent>[_without_training_negatives]/
+    cache/negative_ratio_ablation/ratio_<x>_heuristic_top_<percent>[_without_training_negatives]
+                                 [_without_repeated_negatives]/
         test_negatives/<split>_fold<k>.npz       the scheme's test negatives (test_negative_schemes.py)
         test_negatives/<split>_report.json       their counts, duplicates and heuristics
         fold_inputs/<split>_fold<k>.npz          fold inputs in the format of published_baselines/fold_arrays.py
@@ -23,23 +24,30 @@ DATASET_DIRS = (os.path.join(REPOSITORY_ROOT, "data", "our_dataset"),
                 os.path.join(REPOSITORY_ROOT, "data", "paper_datasets"))
 REFERENCE_TEST_NEGATIVE_RATIO = 1
 REFERENCE_HEURISTIC_TOP_RATE = 0.10     # leaf_splits.HEURISTIC_TOP_RATE, the rate of the splits' own negatives
+DEFAULT_MAX_SHORTFALL_RATE = 0.02   # a split is skipped when a fold's test set lacks more than this rate of its 1:x
+SKIPPED_SPLIT_EXIT_CODE = 3         # test_negative_schemes.py exit code of a skipped split
 LEAF_SPLIT_NAMES = ("dataset1_v2026_leaf", "dataset2_v2026_leaf", "lncrnadisease_benchmark_leaf", "mndr_benchmark_leaf",
                     "hgcmlda_dataset1_leaf", "hgcmlda_dataset2_leaf")
 
 
-def build_scheme_name(test_negative_ratio, heuristic_top_rate, is_excluding_training_negatives=False):
+def build_scheme_name(test_negative_ratio, heuristic_top_rate, is_excluding_training_negatives=False,
+                      is_dropping_repeated_negatives=False):
     """"ratio_<x>_heuristic_top_<percent>", e.g. ratio_5_heuristic_top_10 (the percent rounded to an integer, or to one
     decimal when it has one), with the suffix _without_training_negatives when no test negative may be a training
-    negative (test_negative_schemes.py)."""
+    negative, then _without_repeated_negatives when a test set keeps each negative pair once (test_negative_schemes.py).
+    """
     heuristic_top_percent = round(100 * heuristic_top_rate, 1)
     percent_text = str(int(heuristic_top_percent)) if heuristic_top_percent.is_integer() else \
         str(heuristic_top_percent).replace(".", "_")
-    suffix = "_without_training_negatives" if is_excluding_training_negatives else ""
+    suffix = (("_without_training_negatives" if is_excluding_training_negatives else "") +
+              ("_without_repeated_negatives" if is_dropping_repeated_negatives else ""))
     return f"ratio_{int(test_negative_ratio)}_heuristic_top_{percent_text}{suffix}"
 
 
-def is_reference_scheme(test_negative_ratio, heuristic_top_rate, is_excluding_training_negatives=False):
+def is_reference_scheme(test_negative_ratio, heuristic_top_rate, is_excluding_training_negatives=False,
+                        is_dropping_repeated_negatives=False):
     return (int(test_negative_ratio) == REFERENCE_TEST_NEGATIVE_RATIO and not is_excluding_training_negatives and
+            not is_dropping_repeated_negatives and
             abs(heuristic_top_rate - REFERENCE_HEURISTIC_TOP_RATE) < 1e-12)
 
 
@@ -65,6 +73,16 @@ def build_old_repo_run_dir(scheme_name):
 
 def build_log_dir(scheme_name):
     return os.path.join(build_scheme_dir(scheme_name), "logs")
+
+
+def load_test_negative_report(scheme_name, split_name):
+    """The split's test_negatives/<split>_report.json of the scheme (test_negative_schemes.py), or None."""
+    import json
+    report_path = os.path.join(build_test_negative_dir(scheme_name), f"{split_name}_report.json")
+    if not os.path.exists(report_path):
+        return None
+    with open(report_path) as report_file:
+        return json.load(report_file)
 
 
 def find_dataset_dir(split_name):

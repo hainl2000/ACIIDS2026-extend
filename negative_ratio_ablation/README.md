@@ -25,8 +25,44 @@ negatives (48%), 118 uniform and 113 degree-matched ones. A model trained on tho
 
 By default a scheme follows the split's rules, so it differs from the reference only by its ratio and heuristic rate.
 `--exclude-training-negatives` builds a scheme in which no test negative is a training negative: the split's own
-overlapping negatives are replaced by new draws of their type for the same test positive. Its name ends in
+overlapping negatives are replaced by new draws of their type for the same test positive (a heuristic negative with
+the same heuristic turn), the others stay. Its name ends in
 `_without_training_negatives`. Every scheme's `test_negatives/<split>_report.json` counts the overlaps per set.
+
+### Repeated test negatives
+
+When a lncRNA has fewer drawable diseases than it needs negatives, the split's rules repeat a pair.
+`--drop-repeated-negatives` keeps each pair once per test set (scheme suffix `_without_repeated_negatives`). U, D and H
+then may hold a few negatives fewer than 1:x. MIX is drawn without repeats and always holds exactly 1:x: first its D
+third, then its H third among the pairs not drawn yet, then its U third the same way. U fills any D or H shortfall, which
+has not happened on the six splits. A D or H negative always keeps the lncRNA of its test positive, so a lncRNA's degree
+alone cannot separate the positives from the D and H negatives.
+
+### Splits that cannot give 1:x
+
+A test set's shortfall is 1:x minus its number of distinct negatives. When a fold's test set lacks more than
+`--max-shortfall-rate` of its negatives (default 0.02), the split is skipped for the scheme. No test negatives or fold
+inputs are written for it, its report says why, and `run_ablation.py` logs it and goes on with the other splits.
+`summary.md` lists the skipped splits. The reference scheme is never skipped. With the default, the clean schemes
+(`--exclude-training-negatives --drop-repeated-negatives`, heuristic top rate 0.10) hold these splits:
+
+| ratio | splits kept | splits skipped (worst fold's D/H shortfall) |
+|---|---|---|
+| 1:1 | all six | none (`dataset1_v2026_leaf` lacks up to 1.3%) |
+| 1:2 | five | `dataset1_v2026_leaf` (2.4%) |
+| 1:3 | five | `dataset1_v2026_leaf` (4.3%) |
+| 1:4 | `dataset2_v2026_leaf`, `hgcmlda_dataset1_leaf`, `hgcmlda_dataset2_leaf` | `dataset1_v2026_leaf` (6.1%), `lncrnadisease_benchmark_leaf` (3.6%), `mndr_benchmark_leaf` (2.8%) |
+| 1:5 | `dataset2_v2026_leaf`, `hgcmlda_dataset1_leaf`, `hgcmlda_dataset2_leaf` | `dataset1_v2026_leaf` (7.9%), `lncrnadisease_benchmark_leaf` (5.9%), `mndr_benchmark_leaf` (3.6%) |
+| 1:10 | none | all six (2.3% to 15.2%) |
+
+A D or H negative must come from the diseases its lncRNA is not linked to, and most of them are already training
+negatives for a lncRNA with many links. On `dataset1_v2026_leaf`, one lncRNA is linked to 226 of the 412 diseases.
+
+```bash
+python3 negative_ratio_ablation/run_ablation.py --python-paths $P --exclude-training-negatives --drop-repeated-negatives
+python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negative-ratio 3 --exclude-training-negatives \
+    --drop-repeated-negatives
+```
 
 ## Methods
 

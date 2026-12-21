@@ -567,3 +567,25 @@ embeddings (its output was replaced by zeros).
   a training negative of the fold (uniform test negatives excepted for the training uniform ones): on
   dataset1_v2026_leaf fold 1, 663 of 1381 heuristic, 118 uniform, 113 degree-matched test negatives;
   `--exclude-training-negatives` builds schemes without these overlaps.
+- 2026-12-21, at the user's request: the clean 1:1 test sets (scheme
+  `ratio_1_heuristic_top_10_without_training_negatives`) built for the six leaf splits. New argument
+  `test_negative_schemes.draw_heuristic_negative_rounds(..., test_indices=None)`: with one round, the test index of
+  each test positive, whose heuristic turn (test index % 3 first) its draw takes. The redraw of an overlapping
+  heuristic negative passes the rows it replaces, so the new negative keeps the heuristic turn of the one it replaces;
+  before, it took the turn of its position among the redrawn rows. Default unchanged (reference scheme and 1:x rounds
+  identical).
+  Then, at the user's request, the repeated test negatives dropped: option `--drop-repeated-negatives` of
+  `test_negative_schemes.py` and `run_ablation.py` (scheme suffix `_without_repeated_negatives`), argument
+  `is_dropping_repeated_negatives` of `scheme_layout.build_scheme_name` / `is_reference_scheme` and of
+  `test_negative_schemes.build_split_test_negatives` / `write_split_test_negatives`, new
+  `test_negative_schemes.find_first_occurrence_rows`, report key `dropped_repeated_pairs_by_set`. The clean scheme is
+  `ratio_1_heuristic_top_10_without_training_negatives_without_repeated_negatives`.
+  Then, at the user's request, MIX without repeats and splits skipped when they cannot give 1:x: new
+  `test_negative_schemes.draw_distinct_mixed_negative_pairs` (with `--drop-repeated-negatives`: the D third, then the H
+  third among the pairs not drawn yet, then the U third likewise, U filling any shortfall; exactly 1:x),
+  `remove_split_scheme_files`, option `--max-shortfall-rate` of `test_negative_schemes.py` and `run_ablation.py`
+  (argument `max_shortfall_rate` of `build_split_test_negatives` / `write_split_test_negatives`, which now returns
+  (scheme name, is_skipped)), report keys `shortfall_by_set`, `mixed_negatives_filled_by_uniform`,
+  `max_shortfall_rate`, `max_fold_shortfall_rate`, `is_skipped`; `scheme_layout.DEFAULT_MAX_SHORTFALL_RATE` (0.02),
+  `SKIPPED_SPLIT_EXIT_CODE` (3), `load_test_negative_report`; `run_ablation.prepare_scheme_split` returns
+  "prepared" / "skipped" / "failed" (new `describe_skipped_split`); `summarize_ablation` lists the skipped splits.

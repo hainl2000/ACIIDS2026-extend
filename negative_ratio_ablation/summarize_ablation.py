@@ -110,13 +110,23 @@ def summarize_scheme(scheme_name):
                 split_report = json.load(report_file)
             first_fold = split_report["folds"][0]
             repeated = sum(sum(fold_report["repeated_pairs_by_set"].values()) for fold_report in split_report["folds"])
-            markdown_parts.append(f"## {split_name}\n\nfold 1: {first_fold['n_test_positives']} test positives, "
-                                  f"{first_fold['n_negatives_by_set']['test_uniform']} negatives per test set; repeated "
-                                  f"negative pairs over the 5 folds and 4 sets: {repeated}\n")
+            markdown_parts.append(f"## {split_name}\n\nfold 1: {first_fold['n_test_positives']} test positives; "
+                                  f"negatives " + ", ".join(f"{PAPER_LABEL_BY_TEST_SET[name]} {count}" for name, count
+                                                            in first_fold["n_negatives_by_set"].items()) +
+                                  f"; repeated negative pairs over the 5 folds and 4 sets: {repeated}; largest "
+                                  f"shortfall of a fold's test set: "
+                                  f"{split_report.get('max_fold_shortfall_rate', 0.0):.2%}\n")
         else:
             markdown_parts.append(f"## {split_name}\n")
         markdown_parts.append("AUC\n\n" + format_metric_table(summary_frame, split_name, "auc") + "\n")
         markdown_parts.append("AUPR\n\n" + format_metric_table(summary_frame, split_name, "aupr") + "\n")
+    for split_name in scheme_layout.LEAF_SPLIT_NAMES:
+        split_report = scheme_layout.load_test_negative_report(scheme_name, split_name)
+        if split_report is not None and split_report.get("is_skipped"):
+            markdown_parts.append(f"## {split_name}: skipped\n\nA fold's test set lacks "
+                                  f"{split_report['max_fold_shortfall_rate']:.2%} of its negatives, more than the "
+                                  f"{split_report['max_shortfall_rate']:.2%} allowed (test_negative_schemes.py "
+                                  f"--max-shortfall-rate): no method was run on it.\n")
     with open(os.path.join(scheme_dir, "summary.md"), "w") as markdown_file:
         markdown_file.write("\n".join(markdown_parts))
     print(f"{scheme_name}: summary of {len(split_names)} splits -> {scheme_dir}/summary.md", flush=True)

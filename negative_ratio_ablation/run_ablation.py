@@ -2,13 +2,16 @@
 top rate, every method scored on the same pairs, every test score saved (standard library only).
 
     python negative_ratio_ablation/run_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json
-        [--test-negative-ratio 5] [--heuristic-top-rate 0.10] [--exclude-training-negatives]
+        [--test-negative-ratio 5] [--heuristic-top-rate 0.10] [--exclude-training-negatives] [--drop-repeated-negatives]
+        [--max-shortfall-rate 0.02]
         [--methods all | <method> ...] [--splits all | <split> ...] [--seeds 0] [--folds 1,2]
         [--device cpu | cuda | cuda:<k>] [--cpu-methods <method> ...] [--n-jobs 1] [--n-gpu-jobs 1]
         [--old-repo-dir DIR] [--dry-run]
 
 For each split, the scheme's test negatives and fold inputs are built first (test_negative_schemes.py, skipped when
-they exist). Then one job per (method, split) runs that method's commands one after another (method_registry.py),
+they exist and were built with the same --max-shortfall-rate). A split that cannot give the scheme's 1:x test sets (a
+fold's test set lacks more than --max-shortfall-rate of its negatives) is skipped and reported: no method runs on it,
+and the run goes on with the other splits. Then one job per (method, split) runs that method's commands one after another (method_registry.py),
 --n-jobs jobs at a time; a job of a CUDA capable method on a CUDA --device holds one of --n-gpu-jobs GPU slots. A
 method skips the folds whose scores are saved, so a stopped run resumes where it stopped. At the end
 summarize_ablation.py writes the scheme's tables.
@@ -55,6 +58,10 @@ def parse_arguments():
     parser.add_argument("--heuristic-top-rate", type=float, default=scheme_layout.REFERENCE_HEURISTIC_TOP_RATE)
     parser.add_argument("--exclude-training-negatives", action="store_true",
                         help="no test negative is a training negative (test_negative_schemes.py)")
+    parser.add_argument("--drop-repeated-negatives", action="store_true",
+                        help="each test set keeps a negative pair once (test_negative_schemes.py)")
+    parser.add_argument("--max-shortfall-rate", type=float, default=scheme_layout.DEFAULT_MAX_SHORTFALL_RATE,
+                        help="skip a split when a fold's test set lacks more than this rate of its negatives")
     parser.add_argument("--methods", nargs="+", default=["all"])
     parser.add_argument("--splits", nargs="+", default=["all"])
     parser.add_argument("--seeds", default="0", help="comma-separated seed indices")
@@ -137,36 +144,57 @@ def run_command(command, python_by_environment, environment_by_key, base_environ
     return exit_code
 
 
+def describe_skipped_split(scheme_name, split_name):
+    split_report = scheme_layout.load_test_negative_report(scheme_name, split_name) or {}
+    return (f"SKIPPED {split_name}: a fold's test set lacks {split_report.get('max_fold_shortfall_rate', float('nan')):.2%}"
+            f" of its negatives, more than the {split_report.get('max_shortfall_rate', float('nan')):.2%} allowed "
+            f"(--max-shortfall-rate); see {scheme_layout.build_test_negative_dir(scheme_name)}/{split_name}_report.json")
+
+
 def prepare_scheme_split(split_name, arguments, python_by_environment, scheme_name, run_log):
-    """Build the scheme's test negatives and fold inputs of the split unless every fold input exists."""
+    """Build the scheme's test negatives and fold inputs of the split unless they exist and were built with the same
+    --max-shortfall-rate. Returns "prepared", "skipped" (the split cannot give the scheme's test sets) or "failed"."""
     fold_input_dir = scheme_layout.build_fold_input_dir(scheme_name)
-    if all(os.path.exists(os.path.join(fold_input_dir, f"{split_name}_fold{fold_number}.npz"))
-           for fold_number in range(1, 6)):
-        return True
+    split_report = scheme_layout.load_test_negative_report(scheme_name, split_name)
+    if split_report is not None and abs(split_report.get("max_shortfall_rate", -1.0) -
+                                        arguments.max_shortfall_rate) < 1e-12:
+        if split_report["is_skipped"]:
+            run_log.write(describe_skipped_split(scheme_name, split_name))
+            return "skipped"
+        if all(os.path.exists(os.path.join(fold_input_dir, f"{split_name}_fold{fold_number}.npz"))
+               for fold_number in range(1, 6)):
+            return "prepared"
     command_arguments = [python_by_environment["project"], os.path.join(ABLATION_DIR, "test_negative_schemes.py"),
                          split_name, "--test-negative-ratio", str(arguments.test_negative_ratio),
-                         "--heuristic-top-rate", str(arguments.heuristic_top_rate)]
+                         "--heuristic-top-rate", str(arguments.heuristic_top_rate),
+                         "--max-shortfall-rate", str(arguments.max_shortfall_rate)]
     if arguments.exclude_training_negatives:
         command_arguments.append("--exclude-training-negatives")
+    if arguments.drop_repeated_negatives:
+        command_arguments.append("--drop-repeated-negatives")
     if scheme_layout.is_reference_scheme(arguments.test_negative_ratio, arguments.heuristic_top_rate,
-                                         arguments.exclude_training_negatives):
+                                         arguments.exclude_training_negatives, arguments.drop_repeated_negatives):
         command_arguments.append("--check-reference")
     if arguments.dry_run:
         run_log.write(f"[dry run] {' '.join(command_arguments)}")
-        return True
+        return "prepared"
     log_path = os.path.join(scheme_layout.build_log_dir(scheme_name), f"test_negatives_{split_name}.log")
     with open(log_path, "a") as scheme_log:
         exit_code = subprocess.call(command_arguments, cwd=scheme_layout.REPOSITORY_ROOT,
                                     env={**os.environ, "PYTHONUNBUFFERED": "1"}, stdout=scheme_log,
                                     stderr=subprocess.STDOUT)
+    if exit_code == scheme_layout.SKIPPED_SPLIT_EXIT_CODE:
+        run_log.write(describe_skipped_split(scheme_name, split_name))
+        return "skipped"
     run_log.write(f"{split_name}: test negatives and fold inputs {'built' if exit_code == 0 else 'FAILED'} "
                   f"({log_path})")
-    return exit_code == 0
+    return "prepared" if exit_code == 0 else "failed"
 
 
 def run_ablation(arguments):
     scheme_name = scheme_layout.build_scheme_name(arguments.test_negative_ratio, arguments.heuristic_top_rate,
-                                                  arguments.exclude_training_negatives)
+                                                  arguments.exclude_training_negatives,
+                                                  arguments.drop_repeated_negatives)
     python_by_environment, environment_by_key = load_interpreters(arguments.python_paths)
     method_names = (list(method_registry.DEFAULT_METHOD_ORDER) if arguments.methods == ["all"] else arguments.methods)
     unknown_methods = set(method_names) - set(method_registry.METHODS)
@@ -186,8 +214,14 @@ def run_ablation(arguments):
                                    and not os.path.exists(python_by_environment[key])})
     if missing_interpreters and not arguments.dry_run:
         run_log.write(f"warning: missing interpreters for {missing_interpreters}; their methods will fail")
-    prepared_splits = [split_name for split_name in split_names
-                       if prepare_scheme_split(split_name, arguments, python_by_environment, scheme_name, run_log)]
+    preparation_by_split = {split_name: prepare_scheme_split(split_name, arguments, python_by_environment,
+                                                             scheme_name, run_log) for split_name in split_names}
+    prepared_splits = [split_name for split_name, status in preparation_by_split.items() if status == "prepared"]
+    skipped_splits = [split_name for split_name, status in preparation_by_split.items() if status == "skipped"]
+    unbuilt_splits = [split_name for split_name, status in preparation_by_split.items() if status == "failed"]
+    if skipped_splits or unbuilt_splits:
+        run_log.write(f"running on {prepared_splits}; skipped (cannot give 1:{arguments.test_negative_ratio}): "
+                      f"{skipped_splits or 'none'}; test negatives FAILED: {unbuilt_splits or 'none'}")
     gpu_slots = threading.Semaphore(max(1, arguments.n_gpu_jobs))
     failures = []
 
@@ -228,8 +262,11 @@ def run_ablation(arguments):
                          scheme_name], cwd=scheme_layout.REPOSITORY_ROOT)
     run_log.write(f"finished: {len(jobs) - len(failures)} of {len(jobs)} jobs done" +
                   ("; failed: " + ", ".join(f"{method} {split} seed{seed}" for method, split, seed, _ in failures)
-                   if failures else ""))
-    return 1 if failures else 0
+                   if failures else "") +
+                  (f"; skipped splits (cannot give 1:{arguments.test_negative_ratio}): {', '.join(skipped_splits)}"
+                   if skipped_splits else "") +
+                  (f"; splits whose test negatives FAILED: {', '.join(unbuilt_splits)}" if unbuilt_splits else ""))
+    return 1 if failures or unbuilt_splits else 0
 
 
 if __name__ == "__main__":
