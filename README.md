@@ -34,7 +34,7 @@ To read the data from somewhere else, pass `--dataset-dir` and `--disease-ontolo
 # list the jobs without running them
 python run_experiments.py --dry-run
 
-# everything (78 variants x 3 splits x 5 folds), one job per CPU
+# everything (87 variants x 3 splits x 5 folds), one job per CPU
 nohup python run_experiments.py > run.out 2>&1 &
 
 # a subset: tags or shell patterns of config.VARIANTS_BY_TAG, chosen splits, 6 parallel jobs

@@ -9,6 +9,9 @@ writes <scheme>/results/<score method name>/<score method name>_<split>_seed<k>_
     cross_fitted_ldagm  cross_fitted_ldagm  project                           node embeddings on --device (CUDA ok)
     cross_fitted_ldagm_without_degree_matched_training_negatives   (same name)    project   as cross_fitted_ldagm
         our model with its pair classifier trained 1:1 on the uniform training negatives only, as the baselines
+    cross_fitted_ldagm_hidden_dim_<size>, cross_fitted_ldagm_node_embedding_dim_<size>   (same names)   project
+        our model with its LDAGM width or its masked VGAE's output size changed (size ablation,
+        run_dimension_ablation.py); as cross_fitted_ldagm
     hgcmlda           hgcmlda            hgcmlda                               --device (CUDA path untested here)
     vghb              vghb               vghb_features, then vghb_classify     CPU (TensorFlow uses a GPU it finds)
     garb              garb               garb                                  CPU
@@ -39,6 +42,30 @@ OUR_MODEL_VARIANT_TAG_BY_METHOD = {
     "cross_fitted_ldagm_without_degree_matched_training_negatives":
         "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_without_degree_matched_training_negatives_with_early_stopping",
 }
+FINAL_VARIANT_TAG = OUR_MODEL_VARIANT_TAG_BY_METHOD["cross_fitted_ldagm"]
+# size ablation of our model (run_dimension_ablation.py): each size of one dimension (a Variant field), the other kept at
+# the final model's value. hidden_dim: LDAGM's width, the size both branches are projected to and summed into;
+# node_embedding_dim: the masked VGAE's output size. The final model (cross_fitted_ldagm) is the run of its own sizes
+# (config.LDAGM_HIDDEN_DIM, config.EMBEDDING_DIM); every other size is the method cross_fitted_ldagm_<dimension>_<size>,
+# of the variant <final variant tag>_<dimension>_<size> (config.VARIANTS_BY_TAG).
+DIMENSION_ABLATION_SIZES = (32, 64, 128, 256, 512)
+FINAL_MODEL_SIZE_BY_DIMENSION = {"hidden_dim": 50, "node_embedding_dim": 128}
+
+
+def build_dimension_ablation_method_name(dimension_name, size):
+    """Method of our model with one size changed: cross_fitted_ldagm_<dimension>_<size>, or cross_fitted_ldagm for
+    the final model's own size."""
+    if size == FINAL_MODEL_SIZE_BY_DIMENSION[dimension_name]:
+        return "cross_fitted_ldagm"
+    return f"cross_fitted_ldagm_{dimension_name}_{size}"
+
+
+DIMENSION_ABLATION_METHOD_NAMES = tuple(
+    build_dimension_ablation_method_name(dimension_name, size) for dimension_name in FINAL_MODEL_SIZE_BY_DIMENSION
+    for size in DIMENSION_ABLATION_SIZES if size != FINAL_MODEL_SIZE_BY_DIMENSION[dimension_name])
+OUR_MODEL_VARIANT_TAG_BY_METHOD.update({
+    method_name: FINAL_VARIANT_TAG + method_name[len("cross_fitted_ldagm"):]
+    for method_name in DIMENSION_ABLATION_METHOD_NAMES})
 ENVIRONMENT_KEYS = ("project", "hgcmlda", "garb", "vghb_features", "vghb_classify", "dgl", "ldascgb", "ldagm_prep")
 
 
@@ -92,6 +119,24 @@ METHODS = {method.name: method for method in (
            f"GLALDA (2026), paper protocol, early stopping with patience {GLALDA_EPOCH_PATIENCE}", relative_cost=5),
     Method("ldagm_original", "ldagm_original", False, "LDAGM (2024), the authors' main.py settings", relative_cost=5),
 )}
+
+
+def _build_dimension_ablation_method(method_name):
+    """The Method of a size-ablation run of our model. An LDAGM width reads the node embeddings the final model cached
+    (the same plan and VGAEs): it runs after the final model's job on the same fold. A VGAE output size trains its own
+    VGAEs (their cache files name the size)."""
+    dimension_size_text = method_name[len("cross_fitted_ldagm_"):]
+    if dimension_size_text.startswith("hidden_dim_"):
+        return Method(method_name, method_name, True,
+                      f"our model, LDAGM width {dimension_size_text[len('hidden_dim_'):]} (final model: 50)",
+                      runs_after="cross_fitted_ldagm", relative_cost=3)
+    return Method(method_name, method_name, True,
+                  f"our model, masked VGAE output size {dimension_size_text[len('node_embedding_dim_'):]} "
+                  f"(final model: 128)", relative_cost=4)
+
+
+METHODS.update({method_name: _build_dimension_ablation_method(method_name)
+                for method_name in DIMENSION_ABLATION_METHOD_NAMES})
 N_FOLDS = 5
 # the splits from the longest jobs to the shortest (the run of 2026-12-21 on the server), to start the long jobs first
 SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_leaf", "hgcmlda_dataset1_leaf", "dataset1_v2026_leaf",

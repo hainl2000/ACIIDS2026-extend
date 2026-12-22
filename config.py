@@ -487,6 +487,57 @@ VARIANTS_BY_TAG = {
         "count chosen by early stopping as in the final model with early stopping",
         test_node_embedding_source="chunk_graph_mean", use_degree_matched_training_negatives=False,
         early_stopping_patience=EARLY_STOPPING_PATIENCE),
+    # size ablation of the final model with early stopping (negative_ratio_ablation/run_dimension_ablation.py): one size
+    # changed at a time, the other kept at the final model's (LDAGM_HIDDEN_DIM 50, EMBEDDING_DIM 128)
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_32": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, both branches projected to 32 and summed, LDAGM width 32 instead of 50 "
+        "(size ablation)", test_node_embedding_source="chunk_graph_mean",
+        early_stopping_patience=EARLY_STOPPING_PATIENCE, ldagm_hidden_dim=32),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_64": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, both branches projected to 64 and summed, LDAGM width 64 instead of 50 "
+        "(size ablation)", test_node_embedding_source="chunk_graph_mean",
+        early_stopping_patience=EARLY_STOPPING_PATIENCE, ldagm_hidden_dim=64),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_128": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, both branches projected to 128 and summed, LDAGM width 128 instead of 50 "
+        "(size ablation)", test_node_embedding_source="chunk_graph_mean",
+        early_stopping_patience=EARLY_STOPPING_PATIENCE, ldagm_hidden_dim=128),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_256": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, both branches projected to 256 and summed, LDAGM width 256 instead of 50 "
+        "(size ablation)", test_node_embedding_source="chunk_graph_mean",
+        early_stopping_patience=EARLY_STOPPING_PATIENCE, ldagm_hidden_dim=256),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_512": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, both branches projected to 512 and summed, LDAGM width 512 instead of 50 "
+        "(size ablation)", test_node_embedding_source="chunk_graph_mean",
+        early_stopping_patience=EARLY_STOPPING_PATIENCE, ldagm_hidden_dim=512),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_node_embedding_dim_32": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, masked VGAE embeddings of size 32 instead of 128 (its hidden layer still "
+        "VGAE_HIDDEN_DIM wide), so a pair's lncRNA and disease embeddings give 64 inputs (size ablation)",
+        test_node_embedding_source="chunk_graph_mean", early_stopping_patience=EARLY_STOPPING_PATIENCE,
+        node_embedding_dim=32),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_node_embedding_dim_64": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, masked VGAE embeddings of size 64 instead of 128 (its hidden layer still "
+        "VGAE_HIDDEN_DIM wide), so a pair's lncRNA and disease embeddings give 128 inputs (size ablation)",
+        test_node_embedding_source="chunk_graph_mean", early_stopping_patience=EARLY_STOPPING_PATIENCE,
+        node_embedding_dim=64),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_node_embedding_dim_256": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, masked VGAE embeddings of size 256 instead of 128 (its hidden layer still "
+        "VGAE_HIDDEN_DIM wide), so a pair's lncRNA and disease embeddings give 512 inputs (size ablation)",
+        test_node_embedding_source="chunk_graph_mean", early_stopping_patience=EARLY_STOPPING_PATIENCE,
+        node_embedding_dim=256),
+    "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_node_embedding_dim_512": Variant(
+        "five_one_per_group_without_mirna_scores", True,
+        "the final model with early stopping, masked VGAE embeddings of size 512 instead of 128 (wider than its "
+        "VGAE_HIDDEN_DIM hidden layer), so a pair's lncRNA and disease embeddings give 1024 inputs (size ablation)",
+        test_node_embedding_source="chunk_graph_mean", early_stopping_patience=EARLY_STOPPING_PATIENCE,
+        node_embedding_dim=512),
     "three_features_with_embeddings_without_cross_fitting": Variant(
         "five_one_per_group_without_mirna_scores", True, "the 3 scores (structural and semantic groups) + node "
         "embeddings, no cross-fitting: every training pair reads graph 0, where its own positive link is present, as "

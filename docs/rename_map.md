@@ -650,3 +650,25 @@ embeddings (its output was replaced by zeros).
   wait per fold; split setup commands under a per-path lock (`run_command` -> `execute_command`,
   `_split_setup_locks_by_path`); the splits prepared in parallel. `run_old_repo_glalda.build_glalda_inputs_if_missing`
   builds under a file lock (`build_<split>_<protocol>.lock`), so parallel folds build the split's inputs once.
+- 2026-12-22, at the user's request: size ablation of our model on the six leaf splits, clean 1:1 test negatives. New
+  variants `<final variant with early stopping>_hidden_dim_<size>` (`Variant.ldagm_hidden_dim`: LDAGM's width, the
+  size both branches are projected to and summed into; final model 50) and `..._node_embedding_dim_<size>`
+  (`Variant.node_embedding_dim`: the masked VGAE's output size; final model 128), sizes 32, 64, 128, 256, 512, the final
+  model's own size left out (README count 78 -> 87). `method_registry`: `FINAL_VARIANT_TAG`,
+  `DIMENSION_ABLATION_SIZES`, `FINAL_MODEL_SIZE_BY_DIMENSION` ({"hidden_dim": 50, "node_embedding_dim": 128}),
+  `build_dimension_ablation_method_name` (`cross_fitted_ldagm_<dimension>_<size>`, or `cross_fitted_ldagm` for the
+  final model's size), `DIMENSION_ABLATION_METHOD_NAMES`, `_build_dimension_ablation_method` (a width variant runs
+  after `cross_fitted_ldagm` and reads its cached node embeddings), all in `OUR_MODEL_VARIANT_TAG_BY_METHOD` and
+  `METHODS` but not in `DEFAULT_METHOD_ORDER`. New `run_dimension_ablation.py` (run_ablation.py on
+  `ratio_1_heuristic_top_10_without_training_negatives_without_repeated_negatives` with the final model and the chosen
+  sizes; `choose_method_names`, `check_dimension_ablation_variants`: each variant differs from the final one by its
+  size alone) and `summarize_dimension_ablation.py` (`dimension_ablation_summary.{csv,md}` in the scheme's folder;
+  `build_dimension_sizes`, `load_embedding_devices`, `build_summary_rows`, `format_size_table`,
+  `format_dimension_section`).
+- 2026-12-23, at the user's request: pair-level predictions of every scheme without the fold inputs (a scheme folder
+  is about 1 GB of graph matrices). New `negative_ratio_ablation/export_pair_predictions.py` (project environment):
+  `cache/pair_predictions/<scheme>_pair_predictions.csv.gz` (columns `scheme`, `split`, `seed`, `fold`, `test_set`,
+  `paper_label`, `lncrna_index`, `disease_index`, `lncrna_name`, `disease_name`, `label`, `<method>_score`) and
+  `<scheme>_saved_folds.csv` (`split`, `method`, `seed`, `n_folds`, `folds`); constants `DEFAULT_OUTPUT_DIR`,
+  `FOLD_INPUT_FILE_PATTERN`; functions `list_scheme_names`, `list_method_names`, `list_fold_inputs`,
+  `load_entity_names`, `load_saved_fold_paths`, `build_scheme_pair_predictions`, `run_export_pair_predictions`.

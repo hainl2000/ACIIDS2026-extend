@@ -70,6 +70,7 @@ python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negativ
 |---|---|---|---|
 | `cross_fitted_ldagm` (ours, final variant with early stopping) | `cross_fitted_ldagm` | project | node embeddings on `--device` (CUDA worked on an RTX 3090 before) |
 | `cross_fitted_ldagm_without_degree_matched_training_negatives` (ours, ablation) | same name | project | as `cross_fitted_ldagm`: the same node embeddings (shared cache), its pair classifier trained 1:1 on the uniform training negatives only, as the baselines |
+| `cross_fitted_ldagm_hidden_dim_<size>`, `cross_fitted_ldagm_node_embedding_dim_<size>` (ours, size ablation) | same names | project | as `cross_fitted_ldagm`; run only when named (`run_dimension_ablation.py`) |
 
 Both runs of our model choose LDAGM's epoch count by early stopping: fitted on 80% of each label's training pairs, the
 validation AUC on the other 20% after every epoch (each validation pair read on the chunk graphs where its own link is
@@ -145,6 +146,41 @@ HGCMLDA datasets first). A split's shared setup (the original LDAGM's input buil
 the other folds wait for it. None of this changes a result. Most jobs use one core: on the L40S server (30 threads
 available) use `--n-jobs 24 --n-gpu-jobs 8` with `OMP_NUM_THREADS=2`.
 
+## Size ablation of our model
+
+`run_dimension_ablation.py` runs our model on the six leaf splits with the clean 1:1 test negatives
+(`ratio_1_heuristic_top_10_without_training_negatives_without_repeated_negatives`, the scheme of the 1:1 baseline
+table). It changes one size of the final model at a time, to 32, 64, 128, 256 and 512, and keeps the other at the
+final model's value:
+
+| dimension | what it sets | final model | methods |
+|---|---|---|---|
+| `hidden_dim` | LDAGM's width: the 3 scores and the pair's node embeddings are each projected to it, then summed | 50 | `cross_fitted_ldagm_hidden_dim_<size>` |
+| `node_embedding_dim` | the masked VGAE's output size (mu); its hidden layer stays 256 wide | 128 | `cross_fitted_ldagm_node_embedding_dim_<size>` (128 is `cross_fitted_ldagm`) |
+
+Everything else is the final model's, early stopping on a validation hold-out included. The final model is run too:
+it is the reference of both dimensions, and it keeps its saved folds. A width variant waits for the final model's job on
+the same fold, then reads the node embeddings it cached. Give the `--device` of the final model's run (on the server,
+`cuda`). A VGAE output size trains its own 21 VGAEs per fold.
+
+```bash
+export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+python3 negative_ratio_ablation/run_dimension_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json \
+    --device cuda --n-jobs 24 --n-gpu-jobs 8
+# one dimension, or some sizes: --dimensions hidden_dim --sizes 32,512; --dry-run prints the commands
+```
+
+That is 270 jobs (9 variants x 6 splits x 5 folds), plus the final model's 30, which end at once when its scores are
+saved. A job of our model holds its GPU slot for the whole job, also while its pair classifier trains on the CPU, so a
+larger `--n-gpu-jobs` keeps more cores busy. Check the GPU memory (`nvidia-smi`) before raising it. The tables are in
+`dimension_ablation_summary.md` and `.csv`, in the scheme's folder (`summarize_dimension_ablation.py`):
+
+- one section per dimension;
+- first the mean over the splits where every size is saved, then each split;
+- AUC and AUPR of U, D, H and MIX side by side, the best value of a column in bold.
+
+A split whose sizes read embeddings trained on different devices is flagged.
+
 ## Outputs
 
 Everything of a scheme is in `cache/negative_ratio_ablation/<scheme>/` (`scheme_layout.py`):
@@ -166,6 +202,33 @@ from sklearn.metrics import roc_curve, precision_recall_curve
 fold_scores = np.load("cache/negative_ratio_ablation/ratio_5_heuristic_top_10/results/glalda_paper/"
                       "glalda_paper_dataset1_v2026_leaf_seed0_fold1.npz")
 false_positive_rates, true_positive_rates, _ = roc_curve(fold_scores["test_mixed_labels"], fold_scores["test_mixed_scores"])
+```
+
+### Pair-level predictions of every scheme, without the fold inputs
+
+A scheme's folder is large because its `fold_inputs/` hold the graph matrices (about 1 GB per scheme). To take only the
+predictions, run on the server (project environment):
+
+```bash
+python negative_ratio_ablation/export_pair_predictions.py                 # every scheme with results
+python negative_ratio_ablation/export_pair_predictions.py <scheme> ...    # or some schemes
+```
+
+It writes, per scheme, into `cache/pair_predictions/`:
+
+| file | content |
+|---|---|
+| `<scheme>_pair_predictions.csv.gz` | one row per (split, seed, fold, test set, pair): `scheme`, `split`, `seed`, `fold`, `test_set`, `paper_label`, `lncrna_index`, `disease_index`, `lncrna_name`, `disease_name`, `label`, then one `<method>_score` column per method (empty where the method has no saved fold) |
+| `<scheme>_saved_folds.csv` | one row per (split, method, seed): the folds exported |
+
+The scores are those of `results/<method>/*.npz`, in the row order of the fold inputs' test pairs; the saved labels are
+checked against these pairs, and a fold whose labels differ is left out with a warning. Each method keeps its own scale
+(our model: logits). On the Mac, the AUC recomputed from the exported rows equals the saved AUC for all 128 folds and
+test sets of the local runs. At 1:1 (clean scheme, six splits) a file is about 7 MB with ten methods; the rows grow
+with the ratio (one positive and x negatives per test positive). Download the folder alone:
+
+```bash
+rsync -av hainl20@<server>:/home/hainl20/work/ACIIDS2026-extend/cache/pair_predictions/ cache/pair_predictions/
 ```
 
 ## Limits of the ratio
@@ -204,6 +267,8 @@ check above ran while the Mac slept between 22:08 and 23:30, which stretched thr
 | `run_our_model.py` | our model on a scheme (project environment) |
 | `scheme_layout.py` | scheme names and folders, the environment variables that point the code at a scheme |
 | `summarize_ablation.py` | the scheme's tables |
+| `run_dimension_ablation.py`, `summarize_dimension_ablation.py` | size ablation of our model on the 1:1 clean scheme, and its tables |
+| `export_pair_predictions.py` | every scheme's test predictions, one row per pair and one column per method, in one small file per scheme |
 | `check_reference_reproduction.py` | compares the reference scheme's scores with the reported ones |
 | `prepare_external_code.py`, `package_for_server.sh` | the archive for the server (old-repo runners, authors' code, data) |
 | `environments/`, `python_paths/` | server environments and the interpreter of each environment key |
