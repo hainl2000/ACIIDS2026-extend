@@ -10,6 +10,7 @@ _CROSS_FIT_SEED_STREAM = 2026       # second word of the cross-fitting generator
 _VERSION_DRAW_SEED_STREAM = 2027    # second word of the per-epoch version generator's seed
 _STRUCTURED_MASK_SEED_STREAM = 2028 # second word of the structured VGAE mask generator's seed
 _PERIODIC_VALIDATION_SEED_STREAM = 2029  # second word of the periodic-encoding validation hold-out generator's seed
+_CASE_STUDY_NEGATIVE_SEED_STREAM = 2030  # second word of the case study's uniform training negative generator's seed
 QUANTILE_TRANSFORM_SEED = 0
 
 
@@ -56,6 +57,11 @@ def compute_mixed_negative_seed(fold_index):
 
 def compute_degree_matched_negative_seed():
     return config.BASE_SEED
+
+
+def compute_case_study_negative_seed(seed_index):
+    """Seed of the uniform training negatives the case study draws on the full graph (run_case_study.py)."""
+    return [config.BASE_SEED + 1000 * seed_index, _CASE_STUDY_NEGATIVE_SEED_STREAM]
 
 
 def compute_structured_mask_seed(vgae_seed, epoch_index):

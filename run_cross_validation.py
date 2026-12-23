@@ -157,20 +157,22 @@ def build_variant_cross_fitting_plan(variant, lncrna_disease_adjacency, pairs_by
         lncrna_disease_adjacency, pairs_by_set["train"], labels_by_set["train"], split_context.disease_names,
         split_context.disease_ontology_graph, split_context.disease_ancestor_matrix,
         seeds.compute_cross_fit_seed(fold_index, seed_index), variant.excluded_chunking_scenarios,
-        variant.n_cross_fit_chunks)
+        variant.n_cross_fit_chunks, variant.use_input_derived_version_weights)
 
 
 def compute_fold_node_embeddings(variant, graph_without_test_links, cross_fitting_plan, fold_index, seed_index,
-                                 split_context):
+                                 split_context, cache_run_label=None):
     """(n_graphs, n_nodes, node_embedding_dim) tensor: the variant's cross-fitted node embeddings of every graph of the
-    plan (trained on config.EMBEDDING_DEVICE, or read from the cache)."""
+    plan (trained on config.EMBEDDING_DEVICE, or read from the cache; cache_run_label as in
+    cross_fitted_embeddings.load_or_compute_graph_node_embeddings)."""
     return cross_fitted_embeddings.compute_cross_fitted_node_embeddings(
         graph_without_test_links, cross_fitting_plan.graph_adjacencies, fold_index, seed_index,
         variant.node_embedding_model,
         scenario_probabilities_by_graph=chunk_cross_fitting.build_scenario_probabilities_by_graph(cross_fitting_plan),
         ontology_context=cross_fitted_embeddings.DiseaseOntologyContext(
             split_context.disease_names, split_context.disease_ontology_graph, split_context.disease_ancestor_matrix),
-        embedding_dim=variant.node_embedding_dim)
+        embedding_dim=variant.node_embedding_dim, mask_edge_rate=variant.mask_edge_rate,
+        mask_row_rate=variant.mask_row_rate, cache_run_label=cache_run_label)
 
 
 def run_embedding_fold(variant_tag, split_name, fold_index, seed_index, split_context):
@@ -199,12 +201,7 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
                                                                    split_context.degree_matched_negative_pairs)
     test_set_names = [set_name for set_name in config.TEST_SET_NAMES if set_name in pairs_by_set]
     graph_without_test_links = dataset_files.build_graph_without_test_links(split_name, fold_index)
-    lncrna_disease_adjacency = (graph_without_test_links.lncrna_disease_adjacency > 0).astype(float)
-    n_lncrnas = lncrna_disease_adjacency.shape[0]
-
-    cross_fitting_plan = build_variant_cross_fitting_plan(variant, lncrna_disease_adjacency, pairs_by_set,
-                                                          labels_by_set, split_context, fold_index, seed_index)
-    embedding_cross_fitting_plan = cross_fitting_plan   # the node embeddings and the test reading come from it
+    classifier_train_pair_mask = None
     if not variant.use_degree_matched_training_negatives:
         degree_matched_negative_mask = dataset_files.build_train_degree_matched_negative_mask(
             split_name, fold_index, split_context.degree_matched_negative_pairs)
@@ -214,18 +211,39 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
             dataset_files.load_fold_pairs(split_name, fold_index).positive_fold_indices[fold_index]["train"]]
         assert sorted(map(tuple, pairs_by_set["train"][degree_matched_negative_mask].tolist())) == \
             sorted(map(tuple, expected_degree_matched_pairs.tolist()))
+        classifier_train_pair_mask = ~degree_matched_negative_mask
+    return build_graph_inputs(variant, graph_without_test_links, pairs_by_set, labels_by_set, test_set_names,
+                              split_context, fold_index, seed_index, classifier_train_pair_mask)
+
+
+def build_graph_inputs(variant, training_graph, pairs_by_set, labels_by_set, test_set_names, split_context,
+                       fold_index, seed_index, classifier_train_pair_mask=None, cache_run_label=None):
+    """Steps 2-4 of the module docstring on a given training graph (a HeterogeneousGraph: the graph without a fold's
+    test links, or the case study's full graph) and pairs: pairs_by_set["train"] (n_train_pairs, 2) node ids with
+    labels_by_set["train"], and the pairs to score, pairs_by_set[name] for name in test_set_names (their labels are
+    only kept). classifier_train_pair_mask (n_train_pairs,) bool: the training pairs the pair classifier learns from
+    (None = all); the cross-fitting plan, node embeddings and test reading keep every training pair. The seeds come
+    from fold_index and seed_index; cache_run_label as in cross_fitted_embeddings.load_or_compute_graph_node_embeddings.
+    Returns FoldInputs (scores not yet normalised)."""
+    lncrna_disease_adjacency = (training_graph.lncrna_disease_adjacency > 0).astype(float)
+    n_lncrnas = lncrna_disease_adjacency.shape[0]
+
+    cross_fitting_plan = build_variant_cross_fitting_plan(variant, lncrna_disease_adjacency, pairs_by_set,
+                                                          labels_by_set, split_context, fold_index, seed_index)
+    embedding_cross_fitting_plan = cross_fitting_plan   # the node embeddings and the test reading come from it
+    if classifier_train_pair_mask is not None:
         cross_fitting_plan = chunk_cross_fitting.build_plan_restricted_to_train_pairs(
-            cross_fitting_plan, ~degree_matched_negative_mask)
+            cross_fitting_plan, classifier_train_pair_mask)
     used_train_pairs = pairs_by_set["train"][cross_fitting_plan.used_train_pair_mask]
     used_train_labels = labels_by_set["train"][cross_fitting_plan.used_train_pair_mask]
     n_graphs = len(cross_fitting_plan.graph_adjacencies)
 
     if variant.use_node_embeddings:
-        node_embeddings_by_graph = compute_fold_node_embeddings(variant, graph_without_test_links,
-                                                                embedding_cross_fitting_plan, fold_index, seed_index,
-                                                                split_context)
+        node_embeddings_by_graph = compute_fold_node_embeddings(variant, training_graph, embedding_cross_fitting_plan,
+                                                                fold_index, seed_index, split_context,
+                                                                cache_run_label)
     else:
-        n_nodes = n_lncrnas + lncrna_disease_adjacency.shape[1] + graph_without_test_links.mirna_disease_adjacency.shape[0]
+        n_nodes = n_lncrnas + lncrna_disease_adjacency.shape[1] + training_graph.mirna_disease_adjacency.shape[0]
         node_embeddings_by_graph = torch.zeros(n_graphs, n_nodes, config.EMBEDDING_DIM)
     test_embedding_graph_index = 0
     if variant.test_node_embedding_source != "graph_without_test_links":
@@ -239,7 +257,7 @@ def build_fold_inputs(variant, split_name, fold_index, seed_index, split_context
         test_embedding_graph_index = n_graphs
 
     feature_maps_by_graph = stack_features.compute_feature_maps_by_graph(
-        cross_fitting_plan.graph_adjacencies, graph_without_test_links, [config.KRONRLS_SIGMA] * 2)
+        cross_fitting_plan.graph_adjacencies, training_graph, [config.KRONRLS_SIGMA] * 2)
     feature_indices = config.FEATURE_INDICES_BY_SET_NAME[variant.feature_set_name]
     if variant.use_context_normalization:
         # the variant's scores, then their row and column z-scores on each graph; every column is kept

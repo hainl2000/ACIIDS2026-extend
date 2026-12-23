@@ -682,3 +682,49 @@ embeddings (its output was replaced by zeros).
   `choose_split_names`; summarize_ablation.py and summarize_dimension_ablation.py list `ALL_SPLIT_NAMES`;
   `method_registry.SPLITS_BY_DECREASING_COST` gains the five splits; `published_baselines/run_hgcmlda.CODE_FOLDER_BY_SPLIT`
   gains `hgcmlda_dataset2_completed_leaf` (the authors' Dataset2 code, as `hgcmlda_dataset2_leaf`).
+- 2026-12-23, at the user's request: component ablation of our model at sizes 64/64, and a case study. No reported
+  result changes: the defaults keep every code path (checked: `build_fold_inputs` of four variants bit-identical before
+  and after, on cached embeddings) and every node-embedding cache name.
+  - `config`: `Variant` gains `use_input_derived_version_weights` (False: equal scenario weights),
+    `mask_edge_rate` and `mask_row_rate` (default `MASK_EDGE_RATE`, `MASK_ROW_RATE`); feature sets
+    `three_path_and_semantic_scores` ([4, 10]) and `kronrls_gip_and_semantic_scores` ([1, 10]); `REFERENCE_VARIANT_TAG`
+    (`three_features_with_embeddings_test_reads_chunk_graph_mean_with_early_stopping_hidden_dim_64_node_embedding_dim_64`,
+    the final model with early stopping at LDAGM width 64 and masked VGAE output size 64);
+    `COMPONENT_ABLATION_CHANGES_BY_SUFFIX` and `_COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX`: 27 variants
+    `<REFERENCE_VARIANT_TAG>_<suffix>` (README count 87 -> 115).
+  - `masked_vgae.train_masked_vgae`: parameters `mask_edge_rate`, `mask_row_rate` (were the constants).
+    `cross_fitted_embeddings`: the same parameters through `compute_graph_node_embeddings`,
+    `load_or_compute_graph_node_embeddings` (other rates enter the hash and the cache name:
+    `<model>[_embedding_dim<d>][_mask_edge_rate<r>][_mask_row_rate<r>][_cuda]_seed<k>_<run label>_<hash>.npy`) and
+    `compute_cross_fitted_node_embeddings`; parameter `cache_run_label` (the run label in place of `fold<k>`).
+  - `chunk_cross_fitting`: `compute_equal_version_weights`; `build_cross_fitting_plan` parameter
+    `use_input_derived_version_weights`.
+  - `run_cross_validation`: `build_fold_inputs` split into `build_fold_inputs` (the fold's pairs and graph, the
+    degree-matched negative mask) and `build_graph_inputs` (plan, embeddings, scores of a given `training_graph`;
+    parameters `classifier_train_pair_mask`, `cache_run_label`); `compute_fold_node_embeddings` parameter
+    `cache_run_label`.
+  - `dataset_files`: `build_full_graph`, `_build_heterogeneous_graph` (shared with `build_graph_without_test_links`),
+    `load_lncrna_names`, `load_positive_pairs`. `seeds`: `compute_case_study_negative_seed`,
+    `_CASE_STUDY_NEGATIVE_SEED_STREAM` (2030).
+  - `negative_ratio_ablation/method_registry`: `REFERENCE_METHOD_NAME`
+    (`cross_fitted_ldagm_hidden_dim_64_node_embedding_dim_64`), `REFERENCE_VARIANT_TAG`,
+    `COMPONENT_ABLATION_SUFFIXES_BY_GROUP` (groups `cross_fitting`, `chunking_scenarios`, `pair_features`,
+    `number_of_chunks`, `mask_edge_rate`, `mask_row_rate`), `COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS`,
+    `build_component_ablation_method_name` (`<REFERENCE_METHOD_NAME>_<suffix>`), `COMPONENT_ABLATION_METHOD_NAMES`,
+    `_build_component_ablation_method` (runs after the reference model's job on the same fold).
+  - New `negative_ratio_ablation/run_component_ablation.py` (`SCHEME_NAME`, `MAX_FILE_NAME_LENGTH`,
+    `choose_method_names`, `check_component_ablation_variants`, `check_file_name_lengths`, `run_component_ablation`)
+    and `summarize_component_ablation.py` (`component_ablation_summary.{csv,md}`,
+    `component_ablation_paired_differences.csv` with columns `group`, `variant`, `metric`, `splits`, `n_folds`,
+    `mean_difference`, `n_better`, `wilcoxon_significance_probability`; `REFERENCE_LABEL`, `PAIRED_METRIC_KEYS`,
+    `DESCRIPTION_BY_GROUP`, `build_variant_method_name`, `load_fold_records`, `load_validation_aucs`,
+    `build_summary_rows`, `find_complete_splits`, `compute_paired_differences`, `summarize_paired_differences`,
+    `build_paired_difference_rows`, `format_number`, `format_group_section`, `summarize_component_ablation`).
+  - New `run_case_study.py` (`CASE_STUDY_FOLD_INDEX`, `CASE_STUDY_CACHE_RUN_LABEL` ("full_graph"),
+    `DEFAULT_SPLIT_NAME`, `DEFAULT_DISEASE_DOIDS`, `DEFAULT_SEEDS`, `DEFAULT_TOP_COUNT`, `build_candidate_set_name`
+    (`candidates_doid_<number>`), `build_case_study_dir`, `build_training_pairs`, `_save_npz_atomically`,
+    `run_case_study_seed`, `load_seed_results`, `build_candidate_ranking`, `summarize_case_study`, `run_case_study`).
+    Outputs in `cache/case_study/<variant>/`: `<split>_seed<k>.npz`, `<split>_<doid>_candidate_ranking.csv` (columns
+    `rank`, `novel_rank`, `lncrna_name`, `lncrna_index`, `mean_probability`, `probability_sd`, `mean_seed_rank`,
+    `is_implied_by_ontology`, `is_below_known_disease`, `n_known_diseases`, `probability_seed<k>`),
+    `<split>_summary.md`.

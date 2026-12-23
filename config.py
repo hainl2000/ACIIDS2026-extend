@@ -2,6 +2,7 @@
 pair classifier and the experiment variants. Every value equals the one of the reported runs (old repo
 `experiments/nodein.py run_streams`, see docs/rename_map.md). Only the periodic-encoding variants use a validation
 hold-out, to choose their encoding settings."""
+import dataclasses
 import os
 from dataclasses import dataclass
 
@@ -104,6 +105,10 @@ FEATURE_INDICES_BY_SET_NAME = {
     "structural_scores_only": [1, 4],
     "mirna_scores_only": [6, 8],
     "semantic_score_only": [10],
+    # the final model's 3 scores ([1, 4, 10]) without one of them (component ablation; without
+    # mean_semantic_similarity it is structural_scores_only)
+    "three_path_and_semantic_scores": [4, 10],
+    "kronrls_gip_and_semantic_scores": [1, 10],
 }
 QUANTILE_TRANSFORM_N_QUANTILES = 1000
 
@@ -166,6 +171,12 @@ class Variant:
                                                 # positives and the uniform training negatives only (1:1); the
                                                 # cross-fitting plan, chunk graphs, node embeddings and test reading
                                                 # stay those of the variant with them (ablation)
+    use_input_derived_version_weights: bool = True   # False: every kept chunking scenario weighs the same, instead
+                                                # of the weights from rho and s (chunk_cross_fitting.py); same chunk
+                                                # graphs (ablation)
+    mask_edge_rate: float = MASK_EDGE_RATE      # masked VGAE: share of the association edges hidden every epoch
+    mask_row_rate: float = MASK_ROW_RATE        # masked VGAE: share of the lncRNAs whose lncRNA-disease row is hidden
+                                                # every epoch
 
 
 FEATURE_ENCODINGS = {
@@ -543,6 +554,69 @@ VARIANTS_BY_TAG = {
         "embeddings, no cross-fitting: every training pair reads graph 0, where its own positive link is present, as "
         "do the test pairs (ablation of the cross-fitting)", use_cross_fitting=False),
 }
+# the reference model of the component ablation (negative_ratio_ablation/run_component_ablation.py) and of the case
+# study (run_case_study.py): the final model with early stopping at the sizes chosen after the size ablation
+REFERENCE_VARIANT_TAG = ("three_features_with_embeddings_test_reads_chunk_graph_mean_with_early_stopping_hidden_dim_64_"
+                         "node_embedding_dim_64")
+VARIANTS_BY_TAG[REFERENCE_VARIANT_TAG] = Variant(
+    "five_one_per_group_without_mirna_scores", True,
+    "the 3 scores + cross-fitted masked-VGAE node embeddings of size 64, the test pairs reading the chunk-graph mean, "
+    "LDAGM width 64 with its epoch count chosen by early stopping on a validation hold-out of the training pairs (the "
+    "final model with early stopping at LDAGM width 64 and masked VGAE output size 64)",
+    test_node_embedding_source="chunk_graph_mean", early_stopping_patience=EARLY_STOPPING_PATIENCE,
+    ldagm_hidden_dim=64, node_embedding_dim=64)
+# component ablation of the reference model: the variant <REFERENCE_VARIANT_TAG>_<suffix> is the reference model with
+# the settings of COMPONENT_ABLATION_CHANGES_BY_SUFFIX[suffix] changed, every other setting kept
+COMPONENT_ABLATION_CHANGES_BY_SUFFIX = {
+    "without_cross_fitting": {"use_cross_fitting": False, "test_node_embedding_source": "graph_without_test_links"},
+    "test_reads_graph_without_test_links": {"test_node_embedding_source": "graph_without_test_links"},
+    **{f"without_{scenario_name}_chunking": {"excluded_chunking_scenarios": (scenario_name,)}
+       for scenario_name in CHUNKING_SCENARIOS},
+    "equal_version_weights": {"use_input_derived_version_weights": False},
+    **{f"{scenario_name}_chunking_only": {"excluded_chunking_scenarios": tuple(
+        other_name for other_name in CHUNKING_SCENARIOS if other_name != scenario_name)}
+       for scenario_name in CHUNKING_SCENARIOS},
+    "without_embeddings": {"use_node_embeddings": False, "test_node_embedding_source": "graph_without_test_links"},
+    "without_scores": {"feature_set_name": "no_scores"},
+    "without_kronrls_gip_score": {"feature_set_name": "three_path_and_semantic_scores"},
+    "without_log_three_path_count": {"feature_set_name": "kronrls_gip_and_semantic_scores"},
+    "without_mean_semantic_similarity": {"feature_set_name": "structural_scores_only"},
+    "with_mirna_scores": {"feature_set_name": "five_one_per_group"},
+    "two_chunks": {"n_cross_fit_chunks": 2},
+    "four_chunks": {"n_cross_fit_chunks": 4},
+    **{f"mask_edge_rate_{percent}_percent": {"mask_edge_rate": percent / 100} for percent in (10, 20, 30, 40)},
+    **{f"mask_row_rate_{percent}_percent": {"mask_row_rate": percent / 100} for percent in (20, 30, 40, 50)},
+}
+_COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
+    "without_cross_fitting": "no cross-fitting: every training pair reads graph 0, where its own positive link is "
+                             "present, as do the test pairs",
+    "test_reads_graph_without_test_links": "the test pairs read the node embeddings of graph 0 instead of the "
+                                           "chunk-graph mean",
+    **{f"without_{scenario_name}_chunking": f"no {scenario_name} chunking scenario, the other three's weights "
+                                            f"renormalised" for scenario_name in CHUNKING_SCENARIOS},
+    "equal_version_weights": "the four chunking scenarios weighed 1/4 each instead of the weights from rho and s",
+    **{f"{scenario_name}_chunking_only": f"the {scenario_name} chunking scenario alone"
+       for scenario_name in CHUNKING_SCENARIOS},
+    "without_embeddings": "no node embeddings (zero vectors): the 3 scores alone",
+    "without_scores": "no scores: the node embeddings alone",
+    "without_kronrls_gip_score": "the scores without kronrls_gip_score",
+    "without_log_three_path_count": "the scores without log_three_path_count",
+    "without_mean_semantic_similarity": "the scores without mean_semantic_similarity",
+    "with_mirna_scores": "the 3 scores and the two miRNA scores (log_mirna_path_count, shared_mirna_lncrna_profile)",
+    "two_chunks": "2 chunks per chunking scenario instead of 5",
+    "four_chunks": "4 chunks per chunking scenario instead of 5",
+    **{f"mask_edge_rate_{percent}_percent": f"masked VGAE hiding {percent}% of the association edges every epoch "
+                                            f"instead of 50%" for percent in (10, 20, 30, 40)},
+    **{f"mask_row_rate_{percent}_percent": f"masked VGAE hiding the lncRNA-disease rows of {percent}% of the lncRNAs "
+                                           f"every epoch instead of 10%" for percent in (20, 30, 40, 50)},
+}
+assert set(_COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX) == set(COMPONENT_ABLATION_CHANGES_BY_SUFFIX)
+VARIANTS_BY_TAG.update({
+    f"{REFERENCE_VARIANT_TAG}_{suffix}": dataclasses.replace(
+        VARIANTS_BY_TAG[REFERENCE_VARIANT_TAG],
+        description=f"the reference model ({REFERENCE_VARIANT_TAG}) with "
+                    f"{_COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX[suffix]} (component ablation)", **changes)
+    for suffix, changes in COMPONENT_ABLATION_CHANGES_BY_SUFFIX.items()})
 assert all(variant.node_embedding_model in NODE_EMBEDDING_MODELS for variant in VARIANTS_BY_TAG.values())
 assert all(variant.test_node_embedding_source in TEST_NODE_EMBEDDING_SOURCES for variant in VARIANTS_BY_TAG.values())
 assert all(variant.use_node_embeddings or variant.test_node_embedding_source == "graph_without_test_links"
@@ -569,6 +643,14 @@ assert all(variant.node_embedding_model in ("masked_vgae", "graphmae") or varian
 # the structured-mask VGAE draws its masks with N_CROSS_FIT_CHUNKS, so it is not combined with another number of chunks
 assert all(variant.n_cross_fit_chunks >= 2 and (variant.n_cross_fit_chunks == N_CROSS_FIT_CHUNKS or
                                                 variant.node_embedding_model != "structured_masked_vgae")
+           for variant in VARIANTS_BY_TAG.values())
+# the version weights exist only with cross-fitting; the mask rates are the masked VGAE's (the other node-embedding
+# models never read them)
+assert all(variant.use_input_derived_version_weights or variant.use_cross_fitting
+           for variant in VARIANTS_BY_TAG.values())
+assert all(0 < variant.mask_edge_rate <= 1 and 0 < variant.mask_row_rate <= 1 and (
+    (variant.mask_edge_rate, variant.mask_row_rate) == (MASK_EDGE_RATE, MASK_ROW_RATE) or
+    (variant.use_node_embeddings and variant.node_embedding_model == "masked_vgae"))
            for variant in VARIANTS_BY_TAG.values())
 
 # ------------------------------------------------------------------ periodic sensitivity analysis

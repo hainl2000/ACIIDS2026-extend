@@ -71,6 +71,7 @@ python3 negative_ratio_ablation/run_ablation.py --python-paths $P --test-negativ
 | `cross_fitted_ldagm` (ours, final variant with early stopping) | `cross_fitted_ldagm` | project | node embeddings on `--device` (CUDA worked on an RTX 3090 before) |
 | `cross_fitted_ldagm_without_degree_matched_training_negatives` (ours, ablation) | same name | project | as `cross_fitted_ldagm`: the same node embeddings (shared cache), its pair classifier trained 1:1 on the uniform training negatives only, as the baselines |
 | `cross_fitted_ldagm_hidden_dim_<size>`, `cross_fitted_ldagm_node_embedding_dim_<size>` (ours, size ablation) | same names | project | as `cross_fitted_ldagm`; run only when named (`run_dimension_ablation.py`) |
+| `cross_fitted_ldagm_hidden_dim_64_node_embedding_dim_64[_<suffix>]` (ours at sizes 64/64, and its component ablation) | same names | project | as `cross_fitted_ldagm`; run only when named (`run_component_ablation.py`) |
 
 Both runs of our model choose LDAGM's epoch count by early stopping: fitted on 80% of each label's training pairs, the
 validation AUC on the other 20% after every epoch (each validation pair read on the chunk graphs where its own link is
@@ -180,6 +181,46 @@ larger `--n-gpu-jobs` keeps more cores busy. Check the GPU memory (`nvidia-smi`)
 - AUC and AUPR of U, D, H and MIX side by side, the best value of a column in bold.
 
 A split whose sizes read embeddings trained on different devices is flagged.
+
+## Component ablation of our model
+
+`run_component_ablation.py` runs, on the same six leaf splits and clean 1:1 scheme, the reference model and variants
+that each change one of its settings. The reference model is the final model with early stopping at LDAGM width 64 and
+masked VGAE output size 64 (`cross_fitted_ldagm_hidden_dim_64_node_embedding_dim_64`, variant
+`config.REFERENCE_VARIANT_TAG`). Variant `<reference tag>_<suffix>` runs as method
+`cross_fitted_ldagm_hidden_dim_64_node_embedding_dim_64_<suffix>`; `config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX` lists
+what each suffix changes.
+
+| group | suffixes | node embeddings |
+|---|---|---|
+| `cross_fitting` | `without_cross_fitting` (every training pair reads graph 0, where its own link is present), `test_reads_graph_without_test_links` (test pairs read graph 0's embeddings, not the chunk-graph mean) | the reference model's |
+| `chunking_scenarios` | `without_<scenario>_chunking` (x4), `equal_version_weights` (1/4 each instead of the weights from rho and s), `<scenario>_chunking_only` (x4) | the reference model's (the chunk graphs do not depend on the weights) |
+| `pair_features` | `without_embeddings`, `without_scores`, `without_kronrls_gip_score`, `without_log_three_path_count`, `without_mean_semantic_similarity`, `with_mirna_scores` | the reference model's (none without embeddings) |
+| `number_of_chunks` | `two_chunks`, `four_chunks` (reference: 5) | own: 9 and 17 VGAEs per fold |
+| `mask_edge_rate` | `mask_edge_rate_{10,20,30,40}_percent` (reference: 50%) | own: 21 VGAEs per fold |
+| `mask_row_rate` | `mask_row_rate_{20,30,40,50}_percent` (reference: 10%) | own: 21 VGAEs per fold |
+
+The reference model reads the size-64 VGAEs that the size ablation cached (`cross_fitted_ldagm_node_embedding_dim_64`),
+so give the same `--device` (`cuda` on the server). Every ablation job waits for the reference model's job on its fold.
+The mask rates are in the VGAE cache names and hashes when they differ from 0.5 and 0.1, so a mask variant never reads
+the reference model's embeddings.
+
+```bash
+export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+python3 negative_ratio_ablation/run_component_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json \
+    --device cuda --n-jobs 24 --n-gpu-jobs 8
+# some groups: --groups cross_fitting chunking_scenarios pair_features; --dry-run prints the commands
+```
+
+That is 840 jobs (28 methods x 6 splits x 5 folds). The 510 jobs of the first three groups only train LDAGM; the 300
+of the sensitivity groups also train VGAEs. The tables are in `component_ablation_summary.md` and `.csv`, and the paired
+differences in `component_ablation_paired_differences.csv`, in the scheme's folder (`summarize_component_ablation.py`):
+
+- one section per group: the mean over the splits where every variant of the group is saved, then each split;
+- per variant, the difference from the reference model on the same folds (AUC MIX and AUC D), the folds where it is
+  better and the Wilcoxon signed-rank p;
+- the validation AUC (best epoch of early stopping on the validation hold-out of the training pairs, no test pair read),
+  on which a setting of the sensitivity groups can be chosen.
 
 ## Leaf splits with completed labels (sensitivity)
 
@@ -302,6 +343,7 @@ check above ran while the Mac slept between 22:08 and 23:30, which stretched thr
 | `scheme_layout.py` | scheme names and folders, the environment variables that point the code at a scheme |
 | `summarize_ablation.py` | the scheme's tables |
 | `run_dimension_ablation.py`, `summarize_dimension_ablation.py` | size ablation of our model on the 1:1 clean scheme, and its tables |
+| `run_component_ablation.py`, `summarize_component_ablation.py` | component ablation of our model at sizes 64/64 on the 1:1 clean scheme, and its tables |
 | `build_completed_leaf_splits.py` | the five direct-annotation leaf splits with true-path completed labels (sensitivity) |
 | `export_pair_predictions.py` | every scheme's test predictions, one row per pair and one column per method, in one small file per scheme |
 | `check_reference_reproduction.py` | compares the reference scheme's scores with the reported ones |

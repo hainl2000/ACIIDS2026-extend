@@ -74,6 +74,11 @@ def load_disease_names(split_name):
     return list(_read_interaction_csv(split_name, "lnc_di").columns)
 
 
+def load_lncrna_names(split_name):
+    """lncRNA names in the row order of the lncRNA-disease matrix."""
+    return [str(lncrna_name) for lncrna_name in _read_interaction_csv(split_name, "lnc_di").index]
+
+
 def has_disease_doid_table(split_name):
     """True for a split of a published dataset (data/paper_datasets): its basic/disease.csv has the columns name, doid,
     doid_mapping_rule, and its lnc_di.csv columns are the published (MeSH) names, not DOIDs."""
@@ -90,6 +95,11 @@ def load_disease_doids(split_name):
 
 def load_n_folds(split_name):
     return len(np.load(f"{_split_dir(split_name)}/index/positive5foldsidx.npy", allow_pickle=True))
+
+
+def load_positive_pairs(split_name):
+    """(n_positives, 2) node ids of index/positive_ij.npy: every known lncRNA-disease link of the split."""
+    return np.load(f"{_split_dir(split_name)}/index/positive_ij.npy")
 
 
 def load_fold_pairs(split_name, fold_index):
@@ -250,6 +260,19 @@ def build_graph_without_test_links(split_name, fold_index):
     n_lncrnas = lncrna_disease_adjacency.shape[0]
     lncrna_disease_adjacency = lncrna_disease_adjacency.copy()
     lncrna_disease_adjacency[test_positive_pairs[:, 0], test_positive_pairs[:, 1] - n_lncrnas] = 0
+    return _build_heterogeneous_graph(split_name, lncrna_disease_adjacency, lncrna_mirna_adjacency,
+                                      mirna_disease_adjacency)
+
+
+def build_full_graph(split_name):
+    """HeterogeneousGraph of every known link of the split (the case study trains on it), with the lncRNA PBPA / GIP
+    and disease GIP similarities computed from it."""
+    return _build_heterogeneous_graph(split_name, *load_association_matrices(split_name))
+
+
+def _build_heterogeneous_graph(split_name, lncrna_disease_adjacency, lncrna_mirna_adjacency, mirna_disease_adjacency):
+    """HeterogeneousGraph of the given association matrices and the split's fixed similarities; the lncRNA PBPA / GIP
+    and disease GIP similarities are computed from lncrna_disease_adjacency."""
     similarity_dir = f"{_split_dir(split_name)}/multi_similarities"
     disease_semantic_similarity = np.load(f"{similarity_dir}/di_semantic_similarity.npy")
     lncrna_gip_similarity, disease_gip_similarity = similarities.compute_lncrna_disease_gip_similarities(

@@ -12,6 +12,9 @@ writes <scheme>/results/<score method name>/<score method name>_<split>_seed<k>_
     cross_fitted_ldagm_hidden_dim_<size>, cross_fitted_ldagm_node_embedding_dim_<size>   (same names)   project
         our model with its LDAGM width or its masked VGAE's output size changed (size ablation,
         run_dimension_ablation.py); as cross_fitted_ldagm
+    cross_fitted_ldagm_hidden_dim_64_node_embedding_dim_64[_<suffix>]   (same names)   project   as cross_fitted_ldagm
+        our model at sizes 64/64 (the reference model), and with one setting changed (component ablation,
+        run_component_ablation.py)
     hgcmlda           hgcmlda            hgcmlda                               --device (CUDA path untested here)
     vghb              vghb               vghb_features, then vghb_classify     CPU (TensorFlow uses a GPU it finds)
     garb              garb               garb                                  CPU
@@ -66,6 +69,42 @@ DIMENSION_ABLATION_METHOD_NAMES = tuple(
 OUR_MODEL_VARIANT_TAG_BY_METHOD.update({
     method_name: FINAL_VARIANT_TAG + method_name[len("cross_fitted_ldagm"):]
     for method_name in DIMENSION_ABLATION_METHOD_NAMES})
+# component ablation of our model (run_component_ablation.py): the reference model is the final model with early
+# stopping at LDAGM width 64 and masked VGAE output size 64 (config.REFERENCE_VARIANT_TAG); each ablation method changes
+# one setting of it: method <REFERENCE_METHOD_NAME>_<suffix>, variant <REFERENCE_VARIANT_TAG>_<suffix>
+# (config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX). The groups order the runs and the summary's tables.
+REFERENCE_METHOD_NAME = "cross_fitted_ldagm_hidden_dim_64_node_embedding_dim_64"
+REFERENCE_VARIANT_TAG = ("three_features_with_embeddings_test_reads_chunk_graph_mean_with_early_stopping_hidden_dim_64_"
+                         "node_embedding_dim_64")
+COMPONENT_ABLATION_SUFFIXES_BY_GROUP = {
+    "cross_fitting": ("without_cross_fitting", "test_reads_graph_without_test_links"),
+    "chunking_scenarios": ("without_pair_chunking", "without_row_chunking", "without_family_chunking",
+                           "without_leaf_chunking", "equal_version_weights", "pair_chunking_only", "row_chunking_only",
+                           "family_chunking_only", "leaf_chunking_only"),
+    "pair_features": ("without_embeddings", "without_scores", "without_kronrls_gip_score",
+                      "without_log_three_path_count", "without_mean_semantic_similarity", "with_mirna_scores"),
+    "number_of_chunks": ("two_chunks", "four_chunks"),
+    "mask_edge_rate": ("mask_edge_rate_10_percent", "mask_edge_rate_20_percent", "mask_edge_rate_30_percent",
+                       "mask_edge_rate_40_percent"),
+    "mask_row_rate": ("mask_row_rate_20_percent", "mask_row_rate_30_percent", "mask_row_rate_40_percent",
+                      "mask_row_rate_50_percent"),
+}
+# the groups whose variants train their own masked VGAEs (other chunk graphs or other masks); the other groups read the
+# reference model's cached node embeddings
+COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS = ("number_of_chunks", "mask_edge_rate", "mask_row_rate")
+
+
+def build_component_ablation_method_name(suffix):
+    return f"{REFERENCE_METHOD_NAME}_{suffix}"
+
+
+COMPONENT_ABLATION_METHOD_NAMES = tuple(build_component_ablation_method_name(suffix)
+                                        for suffixes in COMPONENT_ABLATION_SUFFIXES_BY_GROUP.values()
+                                        for suffix in suffixes)
+OUR_MODEL_VARIANT_TAG_BY_METHOD[REFERENCE_METHOD_NAME] = REFERENCE_VARIANT_TAG
+OUR_MODEL_VARIANT_TAG_BY_METHOD.update({
+    build_component_ablation_method_name(suffix): f"{REFERENCE_VARIANT_TAG}_{suffix}"
+    for suffixes in COMPONENT_ABLATION_SUFFIXES_BY_GROUP.values() for suffix in suffixes})
 ENVIRONMENT_KEYS = ("project", "hgcmlda", "garb", "vghb_features", "vghb_classify", "dgl", "ldascgb", "ldagm_prep")
 
 
@@ -137,6 +176,25 @@ def _build_dimension_ablation_method(method_name):
 
 METHODS.update({method_name: _build_dimension_ablation_method(method_name)
                 for method_name in DIMENSION_ABLATION_METHOD_NAMES})
+METHODS[REFERENCE_METHOD_NAME] = Method(
+    REFERENCE_METHOD_NAME, REFERENCE_METHOD_NAME, True,
+    "our model at LDAGM width 64 and masked VGAE output size 64 (the reference model of the component ablation)",
+    relative_cost=3)
+
+
+def _build_component_ablation_method(group_name, suffix):
+    """The Method of a component-ablation run of our model. It runs after the reference model's job on the same fold:
+    most variants read its cached node embeddings, the others share its graph 0's VGAE or nothing (waiting costs
+    little: the reference model's VGAEs are those of the size ablation's node_embedding_dim_64)."""
+    method_name = build_component_ablation_method_name(suffix)
+    return Method(method_name, method_name, True,
+                  f"our model at sizes 64/64, {suffix.replace('_', ' ')} (component ablation, {group_name})",
+                  runs_after=REFERENCE_METHOD_NAME,
+                  relative_cost=4 if group_name in COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS else 2)
+
+
+METHODS.update({build_component_ablation_method_name(suffix): _build_component_ablation_method(group_name, suffix)
+                for group_name, suffixes in COMPONENT_ABLATION_SUFFIXES_BY_GROUP.items() for suffix in suffixes})
 N_FOLDS = 5
 # the splits from the longest jobs to the shortest (the run of 2026-12-21 on the server), to start the long jobs first
 SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_completed_leaf", "hgcmlda_dataset2_leaf",

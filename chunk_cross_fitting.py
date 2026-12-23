@@ -9,7 +9,8 @@ own chunk, so a training pair sees its graph the way a test pair sees the graph 
   leaf    Disease-Ontology leaves are removed with the ancestors no remaining leaf supports (leaf test split)
 The version weights come from the graph without test links only (no test pairs, no test labels):
   rho = ancestor closure share of the graph, s = share of the graph's lncRNAs without a known link,
-  w_pair = (1 - s)(1 - rho)/4, w_row = (1 - s)/4 + s, w_family = (1 - s)/4, w_leaf = (1 - s)(1 + rho)/4.
+  w_pair = (1 - s)(1 - rho)/4, w_row = (1 - s)/4 + s, w_family = (1 - s)/4, w_leaf = (1 - s)(1 + rho)/4
+  (the ablation with equal weights gives every kept scenario the same weight; the chunk graphs stay the same).
 Every epoch each training pair is shown in one version, drawn with probability w_v / (sum over its versions).
 Cells are (lncrna_index, disease_index) rows; pairs are node ids.
 """
@@ -201,16 +202,30 @@ def compute_input_derived_version_weights(ancestor_closure_share, unlinked_lncrn
     return tuple(float(weight) for weight in version_weights / version_weights.sum())
 
 
+def compute_equal_version_weights(excluded_chunking_scenarios=()):
+    """Version weights in CHUNKING_SCENARIOS order, summing to 1: every scenario not in excluded_chunking_scenarios
+    weighs the same, whatever rho and s (ablation of the input-derived weights)."""
+    assert len(set(excluded_chunking_scenarios)) < len(config.CHUNKING_SCENARIOS), \
+        "at least one chunking scenario must be kept"
+    kept_scenario_mask = np.array([scenario_name not in excluded_chunking_scenarios
+                                   for scenario_name in config.CHUNKING_SCENARIOS], dtype=float)
+    return tuple(float(weight) for weight in kept_scenario_mask / kept_scenario_mask.sum())
+
+
 def build_cross_fitting_plan(lncrna_disease_adjacency, train_pairs, train_labels, disease_names,
                              disease_ontology_graph, disease_ancestor_matrix, cross_fit_seed,
-                             excluded_chunking_scenarios=(), n_chunks=config.N_CROSS_FIT_CHUNKS):
+                             excluded_chunking_scenarios=(), n_chunks=config.N_CROSS_FIT_CHUNKS,
+                             use_input_derived_version_weights=True):
     """CrossFittingPlan of a binary lncRNA-disease graph (the graph without test links) and its training pairs
     (node ids, (n_train_pairs, 2)) with labels (n_train_pairs,); excluded_chunking_scenarios get no chunk graphs, and
-    every other scenario is cut into n_chunks chunks."""
+    every other scenario is cut into n_chunks chunks. The version weights come from rho and s, or with
+    use_input_derived_version_weights False are equal (the chunk graphs do not depend on the weights)."""
     ancestor_closure_share = compute_ancestor_closure_share(lncrna_disease_adjacency, disease_ancestor_matrix)
     unlinked_lncrna_share = compute_unlinked_lncrna_share(lncrna_disease_adjacency)
-    version_weights = compute_input_derived_version_weights(ancestor_closure_share, unlinked_lncrna_share,
-                                                            excluded_chunking_scenarios)
+    version_weights = (compute_input_derived_version_weights(ancestor_closure_share, unlinked_lncrna_share,
+                                                             excluded_chunking_scenarios)
+                       if use_input_derived_version_weights
+                       else compute_equal_version_weights(excluded_chunking_scenarios))
     removal_units = build_removal_units(lncrna_disease_adjacency, disease_names, disease_ontology_graph,
                                        disease_ancestor_matrix)
     chunk_uniforms = draw_chunk_uniforms(removal_units, lncrna_disease_adjacency.shape[0], len(train_pairs),

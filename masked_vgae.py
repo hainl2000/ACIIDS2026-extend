@@ -2,8 +2,9 @@
 
 Encoder: an MLP on the rows of the heterogeneous adjacency (-> VGAE_HIDDEN_DIM -> mu and log_var of EMBEDDING_DIM);
 decoder: inner product. Every epoch a random MASK_EDGE_RATE of the association edges, plus the lncRNA-disease rows of
-MASK_ROW_RATE of the lncRNAs, are hidden from the input; the loss reconstructs them, with the non-edges, on the
-association blocks only (lncRNA-disease, lncRNA-miRNA, miRNA-disease).
+MASK_ROW_RATE of the lncRNAs, are hidden from the input (a variant may set other rates: Variant.mask_edge_rate,
+Variant.mask_row_rate); the loss reconstructs them, with the non-edges, on the association blocks only
+(lncRNA-disease, lncRNA-miRNA, miRNA-disease).
 
 With use_input_masking False (node-embedding model "unmasked_vgae", an ablation of the masking) it is a plain VGAE
 (Kipf and Welling, 2016) with the same encoder, decoder, loss and settings: nothing is hidden, the input is the whole
@@ -44,11 +45,13 @@ def build_association_block_mask(n_lncrnas, n_diseases, n_mirnas):
 
 
 def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, vgae_seed,
-                      embedding_dim=config.EMBEDDING_DIM, device="cpu", use_input_masking=True):
+                      embedding_dim=config.EMBEDDING_DIM, device="cpu", use_input_masking=True,
+                      mask_edge_rate=config.MASK_EDGE_RATE, mask_row_rate=config.MASK_ROW_RATE):
     """MaskedVGAE (latent size embedding_dim) trained on the heterogeneous adjacency (n_nodes, n_nodes), nodes ordered
-    lncRNAs, diseases, miRNAs, on device (the initial weights are drawn on the CPU, the masks on device). With
-    use_input_masking False no edge is hidden: the input is the whole adjacency and every association-block entry is
-    scored (plain VGAE)."""
+    lncRNAs, diseases, miRNAs, on device (the initial weights are drawn on the CPU, the masks on device). Every epoch
+    each association edge is hidden with probability mask_edge_rate, and every lncRNA-disease edge of a random
+    mask_row_rate of the lncRNAs (at least one). With use_input_masking False no edge is hidden: the input is the whole
+    adjacency and every association-block entry is scored (plain VGAE)."""
     torch.manual_seed(vgae_seed)
     rng = np.random.default_rng(vgae_seed)
     adjacency = torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32, device=device)
@@ -64,9 +67,9 @@ def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, 
         model.train()
         optimizer.zero_grad()
         if use_input_masking:
-            hidden_edge_mask = torch.rand(len(edge_node_ids), device=device) < config.MASK_EDGE_RATE
+            hidden_edge_mask = torch.rand(len(edge_node_ids), device=device) < mask_edge_rate
             hidden_row_lncrna_ids = torch.as_tensor(rng.choice(
-                n_lncrnas, size=max(1, int(config.MASK_ROW_RATE * n_lncrnas)), replace=False), device=device)
+                n_lncrnas, size=max(1, int(mask_row_rate * n_lncrnas)), replace=False), device=device)
             hidden_edge_mask |= lncrna_disease_edge_mask & torch.isin(edge_node_ids[:, 0], hidden_row_lncrna_ids)
             hidden_edge_node_ids = edge_node_ids[hidden_edge_mask]
             input_adjacency = adjacency.clone()
