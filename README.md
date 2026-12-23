@@ -34,7 +34,7 @@ To read the data from somewhere else, pass `--dataset-dir` and `--disease-ontolo
 # list the jobs without running them
 python run_experiments.py --dry-run
 
-# everything (115 variants x 3 splits x 5 folds), one job per CPU
+# everything (114 variants x 3 splits x 5 folds), one job per CPU
 nohup python run_experiments.py > run.out 2>&1 &
 
 # a subset: tags or shell patterns of config.VARIANTS_BY_TAG, chosen splits, 6 parallel jobs
@@ -113,7 +113,7 @@ Embeddings trained on a GPU differ from CPU ones in the last digits:
 | `ensemble_pair_classifiers.py` | Random forest, LightGBM and XGBoost in place of the LDAGM pair classifier |
 | `run_cross_validation.py` | One variant on one split, fold by fold, plus the validation AUC |
 | `run_periodic_sensitivity.py` | Sensitivity of the periodic encoding to sigma, k and d |
-| `run_case_study.py` | Case study: the reference model (sizes 64/64) trained on every known link of a split, the lncRNAs not yet linked to each chosen disease ranked, the links implied by the Disease Ontology flagged |
+| `run_case_study.py` | Case study: the reference model (LDAGM width 64, masked VGAE output 128) trained on every known link of a split, the lncRNAs not yet linked to each chosen disease ranked, the links implied by the Disease Ontology flagged |
 | `run_experiments.py` | Everything above in parallel, with logs and the results archive |
 | `docs/rename_map.md` | Names of the original code, and every later change |
 | `run_*.sh` | The shell scripts of the authors' own runs (macOS paths) |

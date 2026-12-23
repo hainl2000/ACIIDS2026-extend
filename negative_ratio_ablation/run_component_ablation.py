@@ -1,8 +1,9 @@
 """Component ablation of our model on the six leaf splits, 1:1 clean test negatives (standard library only).
 
-The reference model is the final model with early stopping at LDAGM width 64 and masked VGAE output size 64
-(method_registry.REFERENCE_METHOD_NAME, config.REFERENCE_VARIANT_TAG). Each ablation method changes one setting of it
-(config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX), in six groups (method_registry.COMPONENT_ABLATION_SUFFIXES_BY_GROUP):
+The reference model is the final model with early stopping at LDAGM width 64, its masked VGAE output size kept at 128
+(method_registry.REFERENCE_METHOD_NAME = cross_fitted_ldagm_hidden_dim_64 of the size ablation,
+config.REFERENCE_VARIANT_TAG). Each ablation method changes one setting of it (config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX),
+in six groups (method_registry.COMPONENT_ABLATION_SUFFIXES_BY_GROUP):
     cross_fitting        without cross-fitting (every training pair reads graph 0, where its own link is present); the
                          test pairs reading graph 0's node embeddings instead of the chunk-graph mean
     chunking_scenarios   without each of the four chunking scenarios; the four with equal weights instead of the
@@ -22,10 +23,10 @@ It runs run_ablation.py on the scheme ratio_1_heuristic_top_10_without_training_
 model and the methods of the requested groups, then summarize_component_ablation.py. A method skips its saved folds, so
 a stopped run resumes when started again. Every ablation job waits for the reference model's job on the same fold.
 
-Node embeddings: the reference model reads the masked VGAEs of size 64 the size ablation cached
-(cross_fitted_ldagm_node_embedding_dim_64), so give the --device of that run (cuda on the server): embeddings trained on
-another device are other files and other numbers. The groups cross_fitting, chunking_scenarios and pair_features read
-the same embeddings (the chunk graphs do not depend on the scenario weights). The groups number_of_chunks (other chunk
+Node embeddings: the reference model's scores are those the size ablation saved (its folds are kept), and it reads the
+final model's cached masked VGAEs (size 128), so give the --device of those runs (cuda on the server): embeddings
+trained on another device are other files and other numbers. The groups cross_fitting, chunking_scenarios and
+pair_features read the same embeddings (the chunk graphs do not depend on the scenario weights). The groups number_of_chunks (other chunk
 graphs), mask_edge_rate and mask_row_rate (other masks, in the cache file names) train their own: 21 VGAEs per fold
 for a mask rate, 9 for 2 chunks, 17 for 4.
 

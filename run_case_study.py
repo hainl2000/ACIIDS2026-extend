@@ -14,7 +14,8 @@ Training, one model per seed for every disease of --diseases at once:
              drawn at random among the unknown pairs (seeds.compute_case_study_negative_seed, one draw per seed), and the
              degree-matched negatives of the split (index/negD_ij.npy). A negative whose disease is one of --diseases is
              left out, so no candidate pair was a training negative.
-  model      --variant (default config.REFERENCE_VARIANT_TAG, our model at sizes 64/64): chunk cross-fitting of the full
+  model      --variant (default config.REFERENCE_VARIANT_TAG, our model at LDAGM width 64, masked VGAE output size
+             128): chunk cross-fitting of the full
              graph, one masked VGAE per graph (cached as cache/node_embeddings/<model>_seed<k>_full_graph_<hash>.npy),
              early stopping on a validation hold-out of the training pairs, then LDAGM refitted on every training pair.
              The seeds are those of fold index CASE_STUDY_FOLD_INDEX with the seed index.

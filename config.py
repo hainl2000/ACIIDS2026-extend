@@ -555,16 +555,10 @@ VARIANTS_BY_TAG = {
         "do the test pairs (ablation of the cross-fitting)", use_cross_fitting=False),
 }
 # the reference model of the component ablation (negative_ratio_ablation/run_component_ablation.py) and of the case
-# study (run_case_study.py): the final model with early stopping at the sizes chosen after the size ablation
-REFERENCE_VARIANT_TAG = ("three_features_with_embeddings_test_reads_chunk_graph_mean_with_early_stopping_hidden_dim_64_"
-                         "node_embedding_dim_64")
-VARIANTS_BY_TAG[REFERENCE_VARIANT_TAG] = Variant(
-    "five_one_per_group_without_mirna_scores", True,
-    "the 3 scores + cross-fitted masked-VGAE node embeddings of size 64, the test pairs reading the chunk-graph mean, "
-    "LDAGM width 64 with its epoch count chosen by early stopping on a validation hold-out of the training pairs (the "
-    "final model with early stopping at LDAGM width 64 and masked VGAE output size 64)",
-    test_node_embedding_source="chunk_graph_mean", early_stopping_patience=EARLY_STOPPING_PATIENCE,
-    ldagm_hidden_dim=64, node_embedding_dim=64)
+# study (run_case_study.py): the final model with early stopping at LDAGM width 64, the masked VGAE output size kept at
+# 128 (the sizes chosen after the size ablation; the size ablation's hidden_dim 64 variant)
+REFERENCE_VARIANT_TAG = "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_64"
+assert REFERENCE_VARIANT_TAG in VARIANTS_BY_TAG
 # component ablation of the reference model: the variant <REFERENCE_VARIANT_TAG>_<suffix> is the reference model with
 # the settings of COMPONENT_ABLATION_CHANGES_BY_SUFFIX[suffix] changed, every other setting kept
 COMPONENT_ABLATION_CHANGES_BY_SUFFIX = {

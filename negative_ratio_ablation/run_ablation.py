@@ -13,8 +13,9 @@ they exist and were built with the same --max-shortfall-rate). A split that cann
 fold's test set lacks more than --max-shortfall-rate of its negatives) is skipped and reported: no method runs on it,
 and the run goes on with the other splits; the splits are prepared in parallel. Then one job per (method, split,
 fold) runs that method's commands for that fold (method_registry.py; one job per (method, split) for a method whose
-driver runs the five folds in one call), --n-jobs jobs at a time, the longest jobs first (method_registry
-relative_cost, SPLITS_BY_DECREASING_COST); a job of a CUDA capable method on a CUDA --device holds one of
+driver runs the five folds in one call), --n-jobs jobs at a time: the jobs that wait for another method of the run
+(Method.runs_after) after the jobs they wait for, and the longest jobs first (method_registry relative_cost,
+SPLITS_BY_DECREASING_COST); a job of a CUDA capable method on a CUDA --device holds one of
 --n-gpu-jobs GPU slots. A split setup command (the original LDAGM's input build) runs once per split: the other jobs
 of the split wait for it. A method skips the folds whose scores are saved, so a stopped run resumes where it stopped.
 At the end summarize_ablation.py writes the scheme's tables.
@@ -32,6 +33,7 @@ CPU threads (most jobs use one core), --device cuda for the methods that can use
 """
 import argparse
 import datetime
+import functools
 import json
 import os
 import subprocess
@@ -170,15 +172,31 @@ def execute_command(command, python_by_environment, environment_by_key, base_env
     return exit_code
 
 
-def compute_job_order_key(job):
-    """Sort key of a (method, split, fold number or None) job: the jobs that wait for another method last, then the
-    costliest methods and splits first."""
+def compute_dependency_depths(method_names):
+    """{method name: its depth in the runs_after chain within method_names}: 0 for a method that waits for no method
+    of the run (its runs_after is empty or not run), else 1 + the depth of the method it waits for. Jobs start in order
+    of depth, so a job never holds a worker before the jobs it waits for have one: no deadlock, whatever --n-jobs."""
+    requested_method_names = set(method_names)
+    dependency_depth_by_method = {}
+    for method_name in method_names:
+        dependency_chain = [method_name]
+        while (method_registry.METHODS[dependency_chain[-1]].runs_after in requested_method_names and
+               method_registry.METHODS[dependency_chain[-1]].runs_after not in dependency_chain):
+            dependency_chain.append(method_registry.METHODS[dependency_chain[-1]].runs_after)
+        dependency_depth_by_method[method_name] = len(dependency_chain) - 1
+    return dependency_depth_by_method
+
+
+def compute_job_order_key(job, dependency_depth_by_method):
+    """Sort key of a (method, split, fold number or None) job: the jobs that wait for no method of the run first, then
+    those that wait for them, and so on (compute_dependency_depths); within one depth, the costliest methods and splits
+    first."""
     method_name, split_name, fold_number = job
     method = method_registry.METHODS[method_name]
     split_cost_rank = (method_registry.SPLITS_BY_DECREASING_COST.index(split_name)
                        if split_name in method_registry.SPLITS_BY_DECREASING_COST
                        else len(method_registry.SPLITS_BY_DECREASING_COST))
-    return bool(method.runs_after), -method.relative_cost, split_cost_rank, fold_number or 0
+    return dependency_depth_by_method[method_name], -method.relative_cost, split_cost_rank, fold_number or 0
 
 
 def build_jobs(method_names, split_names, fold_numbers):
@@ -192,7 +210,8 @@ def build_jobs(method_names, split_names, fold_numbers):
                          for fold_number in (fold_numbers or range(1, method_registry.N_FOLDS + 1))]
             else:
                 jobs.append((method_name, split_name, None))
-    return sorted(jobs, key=compute_job_order_key)
+    return sorted(jobs, key=functools.partial(compute_job_order_key,
+                                              dependency_depth_by_method=compute_dependency_depths(method_names)))
 
 
 def describe_skipped_split(scheme_name, split_name):

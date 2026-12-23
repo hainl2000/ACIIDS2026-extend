@@ -728,3 +728,16 @@ embeddings (its output was replaced by zeros).
     `rank`, `novel_rank`, `lncrna_name`, `lncrna_index`, `mean_probability`, `probability_sd`, `mean_seed_rank`,
     `is_implied_by_ontology`, `is_below_known_disease`, `n_known_diseases`, `probability_seed<k>`),
     `<split>_summary.md`.
+- 2026-12-23, correction at the user's request: the reference model of the component ablation and the case study is
+  LDAGM width 64 with the masked VGAE output size kept at 128 (not 64/64). `config.REFERENCE_VARIANT_TAG` is now the
+  size ablation's variant
+  `five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_64`.
+  The 64/64 variant `three_features_with_embeddings_test_reads_chunk_graph_mean_with_early_stopping_hidden_dim_64_node_embedding_dim_64`
+  is removed (README count 115 -> 114). `method_registry.REFERENCE_METHOD_NAME` is
+  `build_dimension_ablation_method_name("hidden_dim", 64)` (`cross_fitted_ldagm_hidden_dim_64`, its saved scores
+  reused). The component methods are renamed
+  `cross_fitted_ldagm_hidden_dim_64_node_embedding_dim_64_<suffix>` -> `cross_fitted_ldagm_hidden_dim_64_<suffix>`, and
+  the variants `<64/64 tag>_<suffix>` -> `<REFERENCE_VARIANT_TAG>_<suffix>`. `run_ablation.compute_job_order_key` now
+  orders by `compute_dependency_depths` (new: the depth of a method in the `runs_after` chain within the run), not by
+  `bool(runs_after)`. Otherwise a run whose depth-0 method itself has a `runs_after` outside the run could fill every
+  worker with jobs waiting for it (the order of the existing runs is unchanged).
