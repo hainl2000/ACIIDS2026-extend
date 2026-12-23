@@ -139,8 +139,11 @@ METHODS.update({method_name: _build_dimension_ablation_method(method_name)
                 for method_name in DIMENSION_ABLATION_METHOD_NAMES})
 N_FOLDS = 5
 # the splits from the longest jobs to the shortest (the run of 2026-12-21 on the server), to start the long jobs first
-SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_leaf", "hgcmlda_dataset1_leaf", "dataset1_v2026_leaf",
-                             "dataset2_v2026_leaf", "mndr_benchmark_leaf", "lncrnadisease_benchmark_leaf")
+SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_completed_leaf", "hgcmlda_dataset2_leaf",
+                             "hgcmlda_dataset1_completed_leaf", "hgcmlda_dataset1_leaf", "dataset1_v2026_leaf",
+                             "dataset2_v2026_completed_leaf", "dataset2_v2026_leaf", "mndr_benchmark_completed_leaf",
+                             "mndr_benchmark_leaf", "lncrnadisease_benchmark_completed_leaf",
+                             "lncrnadisease_benchmark_leaf")
 DEFAULT_METHOD_ORDER = ("cross_fitted_ldagm", "cross_fitted_ldagm_without_degree_matched_training_negatives", "hgcgan", "mmhgan", "ldascgb", "gchirflda", "garb", "vghb", "hgcmlda",
                         "ldagm_original", "glalda")
 

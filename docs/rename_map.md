@@ -672,3 +672,13 @@ embeddings (its output was replaced by zeros).
   `<scheme>_saved_folds.csv` (`split`, `method`, `seed`, `n_folds`, `folds`); constants `DEFAULT_OUTPUT_DIR`,
   `FOLD_INPUT_FILE_PATTERN`; functions `list_scheme_names`, `list_method_names`, `list_fold_inputs`,
   `load_entity_names`, `load_saved_fold_paths`, `build_scheme_pair_predictions`, `run_export_pair_predictions`.
+- 2026-12-23, at the user's request: leaf splits of the five direct-annotation datasets with true-path completed
+  labels, a sensitivity variant. New `negative_ratio_ablation/build_completed_leaf_splits.py` (`load_disease_doids`,
+  `link_split_into_old_repo`, `build_completed_leaf_split`, `run_build_completed_leaf_splits`; constants
+  `OLD_REPO_SPLIT_LINK_DIR`, `COMPLETED_SPLIT_LABEL`, `DIRECT_ANNOTATION_SPLIT_LABEL`) writes
+  `<dataset>_completed_leaf` next to `<dataset>_leaf`; its split_report.json gains `completed_from`, `labels`,
+  `recorded_labels`. `scheme_layout`: `DIRECT_ANNOTATION_LEAF_SPLIT_NAMES`, `build_completed_leaf_split_name`,
+  `COMPLETED_LEAF_SPLIT_NAMES`, `ALL_SPLIT_NAMES`, `choose_split_names` (`--splits completed`); run_ablation.py uses
+  `choose_split_names`; summarize_ablation.py and summarize_dimension_ablation.py list `ALL_SPLIT_NAMES`;
+  `method_registry.SPLITS_BY_DECREASING_COST` gains the five splits; `published_baselines/run_hgcmlda.CODE_FOLDER_BY_SPLIT`
+  gains `hgcmlda_dataset2_completed_leaf` (the authors' Dataset2 code, as `hgcmlda_dataset2_leaf`).

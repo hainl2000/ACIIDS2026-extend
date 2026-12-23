@@ -93,7 +93,7 @@ def format_metric_table(summary_frame, split_name, metric_name):
 def summarize_scheme(scheme_name):
     import pandas as pd
     summary_rows = []
-    split_names = [split_name for split_name in scheme_layout.LEAF_SPLIT_NAMES if os.path.exists(os.path.join(
+    split_names = [split_name for split_name in scheme_layout.ALL_SPLIT_NAMES if os.path.exists(os.path.join(
         scheme_layout.build_fold_input_dir(scheme_name), f"{split_name}_fold1.npz"))]
     for split_name in split_names:
         summary_rows += compute_degree_rule_rows(scheme_name, split_name)
@@ -120,7 +120,7 @@ def summarize_scheme(scheme_name):
             markdown_parts.append(f"## {split_name}\n")
         markdown_parts.append("AUC\n\n" + format_metric_table(summary_frame, split_name, "auc") + "\n")
         markdown_parts.append("AUPR\n\n" + format_metric_table(summary_frame, split_name, "aupr") + "\n")
-    for split_name in scheme_layout.LEAF_SPLIT_NAMES:
+    for split_name in scheme_layout.ALL_SPLIT_NAMES:
         split_report = scheme_layout.load_test_negative_report(scheme_name, split_name)
         if split_report is not None and split_report.get("is_skipped"):
             markdown_parts.append(f"## {split_name}: skipped\n\nA fold's test set lacks "

@@ -52,7 +52,8 @@ HIDDEN_DIMS = [128, 128]
 PROJECTION_HIDDEN_DIM = 64
 GMM_CLUSTER_COUNTS = [9]
 DEFAULT_CODE_FOLDER = "data_and_code_for_Dataset1"
-CODE_FOLDER_BY_SPLIT = {"hgcmlda_dataset2_leaf": "data_and_code_for_Dataset2"}   # the authors' own Dataset2
+CODE_FOLDER_BY_SPLIT = {"hgcmlda_dataset2_leaf": "data_and_code_for_Dataset2",   # the authors' own Dataset2,
+                        "hgcmlda_dataset2_completed_leaf": "data_and_code_for_Dataset2"}   # and its completed labels
 HGCMLDA_PARAMS_BY_CODE_FOLDER = {   # param.py (epoch, beta) and main_experiments.py (K_neigs) of each folder
     "data_and_code_for_Dataset1": {"training_epochs": 1550, "beta": 0.05, "knn_neighbour_counts": [11]},
     "data_and_code_for_Dataset2": {"training_epochs": 1600, "beta": 0.04, "knn_neighbour_counts": [14]}}

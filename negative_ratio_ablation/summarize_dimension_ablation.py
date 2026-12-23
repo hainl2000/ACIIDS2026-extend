@@ -136,7 +136,7 @@ def format_dimension_section(summary_frame, dimension_name, split_names):
 
 def summarize_dimension_ablation(scheme_name):
     import pandas as pd
-    split_names = [split_name for split_name in scheme_layout.LEAF_SPLIT_NAMES if os.path.exists(os.path.join(
+    split_names = [split_name for split_name in scheme_layout.ALL_SPLIT_NAMES if os.path.exists(os.path.join(
         scheme_layout.build_fold_input_dir(scheme_name), f"{split_name}_fold1.npz"))]
     summary_frame = pd.DataFrame(build_summary_rows(scheme_name, split_names),
                                  columns=["dimension", "size", "is_final_model_size", "split", "method", "test_set",

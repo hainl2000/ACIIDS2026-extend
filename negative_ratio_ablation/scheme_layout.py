@@ -14,6 +14,11 @@ the heuristic top rate of the heuristic negatives. Everything of a scheme lives 
 
 The scheme ratio_1_heuristic_top_10 is the reference: its test negatives are the splits' own, so its results reproduce
 the reported ones.
+
+Splits: LEAF_SPLIT_NAMES are the six leaf splits of the paper (--splits all). COMPLETED_LEAF_SPLIT_NAMES are the
+sensitivity variants of the five direct-annotation splits (--splits completed): <dataset>_completed_leaf is the leaf
+split of <dataset>_leaf after the true-path completion of its labels (every Disease-Ontology ancestor of a labelled
+disease labelled too, as in the Fu split), built by build_completed_leaf_splits.py next to <dataset>_leaf.
 """
 import os
 
@@ -28,6 +33,29 @@ DEFAULT_MAX_SHORTFALL_RATE = 0.02   # a split is skipped when a fold's test set 
 SKIPPED_SPLIT_EXIT_CODE = 3         # test_negative_schemes.py exit code of a skipped split
 LEAF_SPLIT_NAMES = ("dataset1_v2026_leaf", "dataset2_v2026_leaf", "lncrnadisease_benchmark_leaf", "mndr_benchmark_leaf",
                     "hgcmlda_dataset1_leaf", "hgcmlda_dataset2_leaf")
+DIRECT_ANNOTATION_LEAF_SPLIT_NAMES = LEAF_SPLIT_NAMES[1:]   # labels as recorded, no true-path completion (all but Fu)
+
+
+def build_completed_leaf_split_name(leaf_split_name):
+    """<dataset>_completed_leaf of <dataset>_leaf."""
+    assert leaf_split_name.endswith("_leaf"), leaf_split_name
+    return leaf_split_name[:-len("_leaf")] + "_completed_leaf"
+
+
+COMPLETED_LEAF_SPLIT_NAMES = tuple(build_completed_leaf_split_name(leaf_split_name)
+                                   for leaf_split_name in DIRECT_ANNOTATION_LEAF_SPLIT_NAMES)
+ALL_SPLIT_NAMES = LEAF_SPLIT_NAMES + COMPLETED_LEAF_SPLIT_NAMES
+
+
+def choose_split_names(requested_split_names):
+    """Split names of a --splits argument: "all" stands for LEAF_SPLIT_NAMES and "completed" for
+    COMPLETED_LEAF_SPLIT_NAMES; other names are kept as given, in order, without repeats."""
+    split_names = []
+    for requested_name in requested_split_names:
+        expanded_names = {"all": LEAF_SPLIT_NAMES, "completed": COMPLETED_LEAF_SPLIT_NAMES}.get(requested_name,
+                                                                                               (requested_name,))
+        split_names.extend(split_name for split_name in expanded_names if split_name not in split_names)
+    return split_names
 
 
 def build_scheme_name(test_negative_ratio, heuristic_top_rate, is_excluding_training_negatives=False,

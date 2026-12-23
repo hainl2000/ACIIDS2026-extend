@@ -64,7 +64,8 @@ def parse_arguments():
     parser.add_argument("--sizes", default=",".join(str(size) for size in method_registry.DIMENSION_ABLATION_SIZES),
                         help="comma-separated sizes, among " +
                              ",".join(str(size) for size in method_registry.DIMENSION_ABLATION_SIZES))
-    parser.add_argument("--splits", nargs="+", default=["all"])
+    parser.add_argument("--splits", nargs="+", default=["all"],
+                        help="as run_ablation.py: names, \"all\" or \"completed\"")
     parser.add_argument("--seeds", default="0", help="comma-separated seed indices")
     parser.add_argument("--folds", default="", help="comma-separated fold numbers (1-based); default every fold")
     parser.add_argument("--device", default="cpu", help="cpu, cuda or cuda:<k>: the device of the final model's run")

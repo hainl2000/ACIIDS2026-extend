@@ -181,6 +181,40 @@ larger `--n-gpu-jobs` keeps more cores busy. Check the GPU memory (`nvidia-smi`)
 
 A split whose sizes read embeddings trained on different devices is flagged.
 
+## Leaf splits with completed labels (sensitivity)
+
+The Fu split completes its labels by the true-path rule before the split (each labelled pair also labels every
+Disease-Ontology ancestor of its disease), as its labels were built that way. The five other datasets record each
+association at the disease studied, and their leaf splits keep these labels as recorded. `build_completed_leaf_splits.py`
+builds the other choice for them: `<dataset>_completed_leaf`, the leaf split of `<dataset>_leaf` after the completion,
+next to it in `data/our_dataset` or `data/paper_datasets`, with the same inputs and seed. The completion adds ancestors,
+never descendants, so the leaves and their folds are those of `<dataset>_leaf` (checked by the script): every fold has
+the same test leaves, and only the labelled ancestors that a test leaf takes along into the test set change.
+
+| split | recorded labels | completed | test positives per fold (as recorded -> completed) |
+|---|---|---|---|
+| `dataset2_v2026_completed_leaf` | 4666 | +6506 | 905 -> 1943 |
+| `lncrnadisease_benchmark_completed_leaf` | 605 | +266 | 116 -> 153 |
+| `mndr_benchmark_completed_leaf` | 1529 | +529 | 292 -> 369 |
+| `hgcmlda_dataset1_completed_leaf` | 4517 | +5149 | 888 -> 1620 |
+| `hgcmlda_dataset2_completed_leaf` | 7862 | +10354 | 1554 -> 3225 |
+
+On the server (project environment for the build; about 30 s):
+
+```bash
+export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+"$CONDA_ENVS_DIR/aciids_project/bin/python" negative_ratio_ablation/build_completed_leaf_splits.py
+python3 negative_ratio_ablation/run_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json \
+    --test-negative-ratio 1 --heuristic-top-rate 0.1 --exclude-training-negatives --drop-repeated-negatives \
+    --methods all --splits completed --device cuda --n-jobs 24 --n-gpu-jobs 8
+```
+
+The build also links each new split into `external/old_repo/our_dataset/`, where the old repo's baselines read
+their splits. `--splits completed` stands for the five new splits (`--splits all` stays the six leaf splits), and
+run_ablation.py builds their test negatives and fold inputs in the scheme first. Their results go into the same scheme
+folder, and `summary.md` shows them after the six leaf splits. A split already built is kept; `--rebuild` builds it
+again (deterministic: the same files).
+
 ## Outputs
 
 Everything of a scheme is in `cache/negative_ratio_ablation/<scheme>/` (`scheme_layout.py`):
@@ -268,6 +302,7 @@ check above ran while the Mac slept between 22:08 and 23:30, which stretched thr
 | `scheme_layout.py` | scheme names and folders, the environment variables that point the code at a scheme |
 | `summarize_ablation.py` | the scheme's tables |
 | `run_dimension_ablation.py`, `summarize_dimension_ablation.py` | size ablation of our model on the 1:1 clean scheme, and its tables |
+| `build_completed_leaf_splits.py` | the five direct-annotation leaf splits with true-path completed labels (sensitivity) |
 | `export_pair_predictions.py` | every scheme's test predictions, one row per pair and one column per method, in one small file per scheme |
 | `check_reference_reproduction.py` | compares the reference scheme's scores with the reported ones |
 | `prepare_external_code.py`, `package_for_server.sh` | the archive for the server (old-repo runners, authors' code, data) |

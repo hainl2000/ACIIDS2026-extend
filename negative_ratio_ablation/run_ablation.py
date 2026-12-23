@@ -69,7 +69,9 @@ def parse_arguments():
     parser.add_argument("--max-shortfall-rate", type=float, default=scheme_layout.DEFAULT_MAX_SHORTFALL_RATE,
                         help="skip a split when a fold's test set lacks more than this rate of its negatives")
     parser.add_argument("--methods", nargs="+", default=["all"])
-    parser.add_argument("--splits", nargs="+", default=["all"])
+    parser.add_argument("--splits", nargs="+", default=["all"],
+                        help="split names; \"all\": the six leaf splits, \"completed\": their true-path "
+                             "completed variants (scheme_layout.choose_split_names)")
     parser.add_argument("--seeds", default="0", help="comma-separated seed indices")
     parser.add_argument("--folds", default="", help="comma-separated fold numbers (1-based); default every fold")
     parser.add_argument("--device", default="cpu", help="cpu, cuda or cuda:<k> (for the CUDA capable methods)")
@@ -248,7 +250,7 @@ def run_ablation(arguments):
     method_names = (list(method_registry.DEFAULT_METHOD_ORDER) if arguments.methods == ["all"] else arguments.methods)
     unknown_methods = set(method_names) - set(method_registry.METHODS)
     assert not unknown_methods, f"unknown methods {unknown_methods}; known: {', '.join(method_registry.METHODS)}"
-    split_names = list(scheme_layout.LEAF_SPLIT_NAMES) if arguments.splits == ["all"] else arguments.splits
+    split_names = scheme_layout.choose_split_names(arguments.splits)
     seed_indices = [int(seed) for seed in arguments.seeds.split(",")]
     fold_numbers = [int(fold) for fold in arguments.folds.split(",") if fold]
     old_repo_dir = choose_old_repo_dir(arguments.old_repo_dir)
