@@ -149,16 +149,17 @@ def _enforce_deterministic_cuda_algorithms(device):
 def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_seed, scenario_probabilities=None,
                                   ontology_context=None, embedding_dim=config.EMBEDDING_DIM,
                                   device=config.EMBEDDING_DEVICE, mask_edge_rate=config.MASK_EDGE_RATE,
-                                  mask_row_rate=config.MASK_ROW_RATE):
+                                  mask_row_rate=config.MASK_ROW_RATE, vgae_encoder=config.VGAE_ENCODER):
     """(n_nodes, embedding_dim) float32 tensor: column-standardised embeddings of the graph by node_embedding_model
     ("masked_vgae", "unmasked_vgae", "structured_masked_vgae" or "graphmae"), trained on the heterogeneous adjacency
     whose similarity blocks are the fused views (PBPA + GIP, semantic + GIP, functional + GIP). The structured-mask VGAE
     also needs the graph's scenario_probabilities and the split's ontology_context (DiseaseOntologyContext). Only the
     masked VGAE and GraphMAE take another embedding_dim than EMBEDDING_DIM, and only the masked VGAE other mask rates
-    than MASK_EDGE_RATE and MASK_ROW_RATE. The model is trained on device; the embeddings are returned on the CPU."""
+    than MASK_EDGE_RATE and MASK_ROW_RATE and another vgae_encoder than VGAE_ENCODER (config.VGAE_ENCODERS). The model
+    is trained on device; the embeddings are returned on the CPU."""
     assert node_embedding_model in ("masked_vgae", "graphmae") or embedding_dim == config.EMBEDDING_DIM
-    assert node_embedding_model == "masked_vgae" or (mask_edge_rate, mask_row_rate) == (config.MASK_EDGE_RATE,
-                                                                                         config.MASK_ROW_RATE)
+    assert node_embedding_model == "masked_vgae" or (mask_edge_rate, mask_row_rate, vgae_encoder) == (
+        config.MASK_EDGE_RATE, config.MASK_ROW_RATE, config.VGAE_ENCODER)
     n_lncrnas, n_diseases = graph.lncrna_disease_adjacency.shape
     n_mirnas = graph.mirna_disease_adjacency.shape[0]
     heterogeneous_adjacency = build_fused_heterogeneous_adjacency(graph)
@@ -171,7 +172,8 @@ def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_s
             model = masked_vgae.train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
                                                   embedding_model_seed, embedding_dim, device,
                                                   use_input_masking=node_embedding_model == "masked_vgae",
-                                                  mask_edge_rate=mask_edge_rate, mask_row_rate=mask_row_rate)
+                                                  mask_edge_rate=mask_edge_rate, mask_row_rate=mask_row_rate,
+                                                  vgae_encoder=vgae_encoder)
             node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
         elif node_embedding_model == "graphmae":
             model = graphmae_without_dgl.train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
@@ -193,19 +195,20 @@ def load_or_compute_graph_node_embeddings(graph, fold_index, seed_index, node_em
                                           scenario_probabilities=None, ontology_context=None,
                                           embedding_dim=config.EMBEDDING_DIM, device=config.EMBEDDING_DEVICE,
                                           mask_edge_rate=config.MASK_EDGE_RATE, mask_row_rate=config.MASK_ROW_RATE,
-                                          cache_run_label=None):
+                                          cache_run_label=None, vgae_encoder=config.VGAE_ENCODER):
     """compute_graph_node_embeddings, cached on disk under CACHE_DIR/node_embeddings/. The file name holds a hash of
     every input of the model (the adjacencies and the fixed similarities; PBPA and GIP follow from the lncRNA-disease
     block), of its seed, for GraphMAE of its settings and for the structured-mask VGAE of the graph's scenario
     probabilities, so runs that train the same model on the same graph share it. Another embedding_dim than
-    EMBEDDING_DIM, other masked-VGAE mask rates than MASK_EDGE_RATE and MASK_ROW_RATE, and another device type than the
-    CPU enter the hash and the file name (<model>_embedding_dim<d>_mask_edge_rate<r>_mask_row_rate<r>_cuda_...), so
-    embeddings trained on a GPU never mix with CPU ones; the defaults keep the names of the existing caches.
-    cache_run_label names the run in the file name in place of fold<k> (the case study's full graph has no fold); the
-    seeds still come from fold_index."""
-    assert node_embedding_model == "masked_vgae" or (mask_edge_rate, mask_row_rate) == (config.MASK_EDGE_RATE,
-                                                                                         config.MASK_ROW_RATE), \
-        f"{node_embedding_model} has no mask rates"
+    EMBEDDING_DIM, other masked-VGAE mask rates than MASK_EDGE_RATE and MASK_ROW_RATE, another masked-VGAE encoder than
+    VGAE_ENCODER, and another device type than the CPU enter the hash and the file name
+    (<model>_embedding_dim<d>_mask_edge_rate<r>_mask_row_rate<r>_<encoder>_encoder_cuda_...), so embeddings trained on a
+    GPU never mix with CPU ones; the defaults keep the names of the existing caches. cache_run_label names the run in
+    the file name in place of fold<k> (the case study's full graph has no fold); the seeds still come from
+    fold_index."""
+    assert node_embedding_model == "masked_vgae" or (mask_edge_rate, mask_row_rate, vgae_encoder) == (
+        config.MASK_EDGE_RATE, config.MASK_ROW_RATE, config.VGAE_ENCODER), \
+        f"{node_embedding_model} has no mask rates and no other encoder"
     embedding_model_seed = _compute_embedding_model_seed(node_embedding_model, fold_index, seed_index)
     graph_hash = hashlib.sha1()
     for matrix in (graph.lncrna_disease_adjacency, graph.lncrna_mirna_adjacency, graph.mirna_disease_adjacency,
@@ -223,6 +226,9 @@ def load_or_compute_graph_node_embeddings(graph, fold_index, seed_index, node_em
         if mask_row_rate != config.MASK_ROW_RATE:
             graph_hash.update(f"mask_row_rate{mask_row_rate!r}".encode())
             model_name = f"{model_name}_mask_row_rate{mask_row_rate:g}"
+        if vgae_encoder != config.VGAE_ENCODER:
+            graph_hash.update(f"vgae_encoder{vgae_encoder}".encode())
+            model_name = f"{model_name}_{vgae_encoder}_encoder"
     elif node_embedding_model == "unmasked_vgae":
         graph_hash.update(f"unmasked_vgae_seed{embedding_model_seed}".encode())
     elif node_embedding_model == "structured_masked_vgae":
@@ -243,7 +249,7 @@ def load_or_compute_graph_node_embeddings(graph, fold_index, seed_index, node_em
         return torch.tensor(np.load(cache_path))
     node_embeddings = compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_seed,
                                                     scenario_probabilities, ontology_context, embedding_dim, device,
-                                                    mask_edge_rate, mask_row_rate)
+                                                    mask_edge_rate, mask_row_rate, vgae_encoder)
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
     partial_path = f"{cache_path[:-4]}.{os.getpid()}.partial.npy"
     np.save(partial_path, node_embeddings.numpy())
@@ -273,12 +279,12 @@ def compute_cross_fitted_node_embeddings(graph_without_test_links, graph_adjacen
                                          node_embedding_model="masked_vgae", scenario_probabilities_by_graph=None,
                                          ontology_context=None, embedding_dim=config.EMBEDDING_DIM,
                                          mask_edge_rate=config.MASK_EDGE_RATE, mask_row_rate=config.MASK_ROW_RATE,
-                                         cache_run_label=None):
+                                         cache_run_label=None, vgae_encoder=config.VGAE_ENCODER):
     """(n_graphs, n_nodes, embedding_dim) float32 tensor: the node_embedding_model embeddings of every graph of the
     cross-fitting plan (graph_adjacencies[0] = the binary lncRNA-disease block of graph_without_test_links), each chunk
     graph's rotated onto graph 0's. Identical graphs (with the same scenario probabilities) share one model. The
     structured-mask VGAE needs scenario_probabilities_by_graph (chunk_cross_fitting.build_scenario_probabilities_by_graph)
-    and ontology_context; mask_edge_rate and mask_row_rate are the masked VGAE's; cache_run_label as in
+    and ontology_context; mask_edge_rate, mask_row_rate and vgae_encoder are the masked VGAE's; cache_run_label as in
     load_or_compute_graph_node_embeddings."""
     embeddings_by_graph_key = {}
     aligned_embeddings_by_graph = []
@@ -292,7 +298,7 @@ def compute_cross_fitted_node_embeddings(graph_without_test_links, graph_adjacen
             embeddings_by_graph_key[graph_key] = load_or_compute_graph_node_embeddings(
                 graph, fold_index, seed_index, node_embedding_model, scenario_probabilities, ontology_context,
                 embedding_dim, mask_edge_rate=mask_edge_rate, mask_row_rate=mask_row_rate,
-                cache_run_label=cache_run_label)
+                cache_run_label=cache_run_label, vgae_encoder=vgae_encoder)
         node_embeddings = embeddings_by_graph_key[graph_key]
         if graph_index > 0:
             rotation = _compute_procrustes_rotation(node_embeddings, aligned_embeddings_by_graph[0])

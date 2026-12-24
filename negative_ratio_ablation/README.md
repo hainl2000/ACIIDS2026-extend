@@ -199,12 +199,30 @@ changes.
 | `number_of_chunks` | `two_chunks`, `four_chunks` (reference: 5) | own: 9 and 17 VGAEs per fold |
 | `mask_edge_rate` | `mask_edge_rate_{10,20,30,40}_percent` (reference: 50%) | own: 21 VGAEs per fold |
 | `mask_row_rate` | `mask_row_rate_{20,30,40,50}_percent` (reference: 10%) | own: 21 VGAEs per fold |
+| `vgae_encoder` | `with_gcn_encoder` (two-layer GCN of Kipf and Welling), `with_relational_gcn_encoder` (two-layer relational GCN: own weights and mean normalisation per relation, plus a self term); reference: the MLP | own: 21 VGAEs per fold |
 
 The reference model and the first three groups read the final model's cached VGAEs (size 128), so give the `--device`
 of the earlier runs (`cuda` on the server). Every ablation job waits for the reference model's job on its fold, which
 ends at once when the size ablation's scores are saved.
-The mask rates are in the VGAE cache names and hashes when they differ from 0.5 and 0.1, so a mask variant never reads
-the reference model's embeddings.
+The mask rates are in the VGAE cache names and hashes when they differ from 0.5 and 0.1, and so is the encoder when it
+is not the MLP (`masked_vgae_gcn_encoder_cuda_...`, `masked_vgae_relational_gcn_encoder_cuda_...`), so these variants
+never read the reference model's embeddings.
+
+The two encoders keep the MLP's sizes (hidden layer 256, embedding 128), masks, decoder, loss and settings; only the
+encoder changes (`config.VGAE_ENCODERS`, `masked_vgae.MaskedGCNVGAE`, `masked_vgae.MaskedRelationalGCNVGAE`). Both have
+one hidden layer: nodes are featureless (X = I), so one GCN layer is a linear map of the normalised adjacency rows,
+much like the MLP, and two propagation steps already reach 99.5-99.8% of the nodes of the fused graph. The relational
+GCN is the fair version of the GCN: with D^-1/2 (A + I) D^-1/2, the dense similarity blocks carry 83-94% of a lncRNA's
+message (Fu, Zhou leaf, fold 1), its own lncRNA-disease links 3-13%. Run only this group:
+
+```bash
+export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+python3 negative_ratio_ablation/run_component_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json \
+    --groups vgae_encoder --device cuda --n-jobs 24 --n-gpu-jobs 8
+```
+
+That is 90 jobs (the reference model and the 2 variants x 6 splits x 5 folds), of which the reference model's 30 end
+at once; the summary then gains a `vgae_encoder` section.
 
 ```bash
 export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
@@ -213,8 +231,9 @@ python3 negative_ratio_ablation/run_component_ablation.py --python-paths negativ
 # some groups: --groups cross_fitting chunking_scenarios pair_features; --dry-run prints the commands
 ```
 
-That is 840 jobs (28 methods x 6 splits x 5 folds), of which the reference model's 30 end at once. The 510 jobs of the
-first three groups only train LDAGM; the 300 of the sensitivity groups also train VGAEs. The tables are in
+That is 900 jobs (30 methods x 6 splits x 5 folds), of which the reference model's 30 end at once. The 510 jobs of the
+first three groups only train LDAGM; the 360 of the other groups (numbers of chunks, mask rates, encoders) also train
+VGAEs. The tables are in
 `component_ablation_summary.md` and `.csv`, and the paired differences in `component_ablation_paired_differences.csv`,
 in the scheme's folder (`summarize_component_ablation.py`):
 

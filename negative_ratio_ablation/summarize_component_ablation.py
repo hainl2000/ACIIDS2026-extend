@@ -40,6 +40,7 @@ DESCRIPTION_BY_GROUP = {
     "number_of_chunks": "chunks per chunking scenario (reference: 5)",
     "mask_edge_rate": "share of the association edges the masked VGAE hides every epoch (reference: 50%)",
     "mask_row_rate": "share of the lncRNAs whose lncRNA-disease row the masked VGAE hides every epoch (reference: 10%)",
+    "vgae_encoder": "encoder of the masked VGAE (reference: an MLP on the rows of the heterogeneous adjacency)",
 }
 
 

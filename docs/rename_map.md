@@ -741,3 +741,26 @@ embeddings (its output was replaced by zeros).
   orders by `compute_dependency_depths` (new: the depth of a method in the `runs_after` chain within the run), not by
   `bool(runs_after)`. Otherwise a run whose depth-0 method itself has a `runs_after` outside the run could fill every
   worker with jobs waiting for it (the order of the existing runs is unchanged).
+- 2026-12-24, at the user's request: a component-ablation group of the masked VGAE's encoder. No reported result
+  changes: the default encoder (`"mlp"`) keeps the model, its initial weights and every node-embedding cache name
+  (checked: the reference VGAE's embeddings and cache name on the `dataset1_v2026_leaf` fold-1 graph, CPU, identical
+  before and after).
+  - `config`: `VGAE_ENCODER` (`"mlp"`), `VGAE_ENCODERS` (`"mlp"`, `"gcn"`, `"relational_gcn"`, each with a
+    description); `Variant.vgae_encoder`; `COMPONENT_ABLATION_CHANGES_BY_SUFFIX` gains `with_gcn_encoder` and
+    `with_relational_gcn_encoder` (README count 114 -> 116).
+  - `masked_vgae`: `ASSOCIATION_RELATION_ENTITY_PAIRS`, `VGAE_RELATION_NAMES` (`similarity`, `lncrna_disease`,
+    `lncrna_mirna`, `mirna_disease`), `_draw_latent_sample` (the reparameterisation, was inline in
+    `MaskedVGAE.forward`), `compute_gcn_normalized_adjacency`, `MaskedGCNVGAE` (layers `hidden_layer`, `mu_layer`,
+    `log_var_layer`, as `MaskedVGAE`), `build_relation_block_masks`, `compute_mean_normalized_relation_adjacencies`,
+    `MaskedRelationalGCNVGAE` (layers `hidden_self_layer`, `hidden_relation_layers`, `mu_self_layer`,
+    `mu_relation_layers`, `log_var_self_layer`, `log_var_relation_layers`; non-persistent buffer
+    `relation_block_masks`), `build_masked_vgae`; `train_masked_vgae` parameter `vgae_encoder`.
+  - `cross_fitted_embeddings`: parameter `vgae_encoder` of `compute_graph_node_embeddings`,
+    `load_or_compute_graph_node_embeddings` (another encoder enters the hash and the cache name:
+    `<model>[_embedding_dim<d>][_mask_edge_rate<r>][_mask_row_rate<r>][_<encoder>_encoder][_cuda]_seed<k>_<run label>_<hash>.npy`)
+    and `compute_cross_fitted_node_embeddings`; `run_cross_validation.compute_fold_node_embeddings` passes
+    `variant.vgae_encoder`.
+  - `negative_ratio_ablation/method_registry`: group `vgae_encoder` in `COMPONENT_ABLATION_SUFFIXES_BY_GROUP` and
+    `COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS` (methods `cross_fitted_ldagm_hidden_dim_64_with_gcn_encoder`,
+    `cross_fitted_ldagm_hidden_dim_64_with_relational_gcn_encoder`); `summarize_component_ablation.DESCRIPTION_BY_GROUP`
+    gains `vgae_encoder`.

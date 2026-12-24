@@ -42,6 +42,16 @@ VGAE_EPOCHS = 200
 VGAE_KL_WEIGHT = 0.3 / 0.9
 MASK_EDGE_RATE = 0.5            # share of the association edges hidden from the input (and scored) every epoch
 MASK_ROW_RATE = 0.1             # share of the lncRNAs whose lncRNA-disease row is hidden every epoch
+VGAE_ENCODER = "mlp"            # encoder of the masked VGAE, one of VGAE_ENCODERS
+VGAE_ENCODERS = {
+    "mlp": "an MLP on the rows of the heterogeneous adjacency (-> VGAE_HIDDEN_DIM -> mu, log_var): one step of "
+           "neighbours (masked_vgae.MaskedVGAE)",
+    "gcn": "the two-layer GCN of Kipf and Welling on featureless nodes, D^-1/2 (A + I) D^-1/2 propagated before the "
+           "hidden layer and before mu, log_var: two steps of neighbours (masked_vgae.MaskedGCNVGAE)",
+    "relational_gcn": "a two-layer relational GCN on featureless nodes: own weights and mean normalisation for the "
+                      "similarity blocks and each association block, plus a self term (masked_vgae."
+                      "MaskedRelationalGCNVGAE)",
+}
 
 # ------------------------------------------------------------------ GraphMAE (node embeddings, alternative to the VGAE)
 # The authors' Cora settings (third_party/GraphMAE/configs.yml), except the hidden size (EMBEDDING_DIM, the masked VGAE's
@@ -177,6 +187,7 @@ class Variant:
     mask_edge_rate: float = MASK_EDGE_RATE      # masked VGAE: share of the association edges hidden every epoch
     mask_row_rate: float = MASK_ROW_RATE        # masked VGAE: share of the lncRNAs whose lncRNA-disease row is hidden
                                                 # every epoch
+    vgae_encoder: str = VGAE_ENCODER            # masked VGAE: its encoder, one of VGAE_ENCODERS
 
 
 FEATURE_ENCODINGS = {
@@ -580,6 +591,8 @@ COMPONENT_ABLATION_CHANGES_BY_SUFFIX = {
     "four_chunks": {"n_cross_fit_chunks": 4},
     **{f"mask_edge_rate_{percent}_percent": {"mask_edge_rate": percent / 100} for percent in (10, 20, 30, 40)},
     **{f"mask_row_rate_{percent}_percent": {"mask_row_rate": percent / 100} for percent in (20, 30, 40, 50)},
+    "with_gcn_encoder": {"vgae_encoder": "gcn"},
+    "with_relational_gcn_encoder": {"vgae_encoder": "relational_gcn"},
 }
 _COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
     "without_cross_fitting": "no cross-fitting: every training pair reads graph 0, where its own positive link is "
@@ -603,6 +616,11 @@ _COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
                                             f"instead of 50%" for percent in (10, 20, 30, 40)},
     **{f"mask_row_rate_{percent}_percent": f"masked VGAE hiding the lncRNA-disease rows of {percent}% of the lncRNAs "
                                            f"every epoch instead of 10%" for percent in (20, 30, 40, 50)},
+    "with_gcn_encoder": "the masked VGAE's MLP encoder replaced by the two-layer GCN of Kipf and Welling (hidden layer "
+                        "VGAE_HIDDEN_DIM, same masks, decoder and loss)",
+    "with_relational_gcn_encoder": "the masked VGAE's MLP encoder replaced by a two-layer relational GCN (similarity "
+                                   "and association blocks with their own weights and normalisation, plus a self "
+                                   "term; hidden layer VGAE_HIDDEN_DIM, same masks, decoder and loss)",
 }
 assert set(_COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX) == set(COMPONENT_ABLATION_CHANGES_BY_SUFFIX)
 VARIANTS_BY_TAG.update({
@@ -644,6 +662,11 @@ assert all(variant.use_input_derived_version_weights or variant.use_cross_fittin
            for variant in VARIANTS_BY_TAG.values())
 assert all(0 < variant.mask_edge_rate <= 1 and 0 < variant.mask_row_rate <= 1 and (
     (variant.mask_edge_rate, variant.mask_row_rate) == (MASK_EDGE_RATE, MASK_ROW_RATE) or
+    (variant.use_node_embeddings and variant.node_embedding_model == "masked_vgae"))
+           for variant in VARIANTS_BY_TAG.values())
+# another encoder is the masked VGAE's (the structured-mask and unmasked VGAEs and GraphMAE keep theirs)
+assert all(variant.vgae_encoder in VGAE_ENCODERS and (
+    variant.vgae_encoder == VGAE_ENCODER or
     (variant.use_node_embeddings and variant.node_embedding_model == "masked_vgae"))
            for variant in VARIANTS_BY_TAG.values())
 

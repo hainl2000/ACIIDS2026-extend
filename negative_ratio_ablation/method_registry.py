@@ -88,10 +88,11 @@ COMPONENT_ABLATION_SUFFIXES_BY_GROUP = {
                        "mask_edge_rate_40_percent"),
     "mask_row_rate": ("mask_row_rate_20_percent", "mask_row_rate_30_percent", "mask_row_rate_40_percent",
                       "mask_row_rate_50_percent"),
+    "vgae_encoder": ("with_gcn_encoder", "with_relational_gcn_encoder"),
 }
-# the groups whose variants train their own masked VGAEs (other chunk graphs or other masks); the other groups read the
-# reference model's cached node embeddings
-COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS = ("number_of_chunks", "mask_edge_rate", "mask_row_rate")
+# the groups whose variants train their own masked VGAEs (other chunk graphs, other masks or another encoder); the other
+# groups read the reference model's cached node embeddings
+COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS = ("number_of_chunks", "mask_edge_rate", "mask_row_rate", "vgae_encoder")
 
 
 def build_component_ablation_method_name(suffix):

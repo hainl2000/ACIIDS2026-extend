@@ -172,7 +172,7 @@ def compute_fold_node_embeddings(variant, graph_without_test_links, cross_fittin
         ontology_context=cross_fitted_embeddings.DiseaseOntologyContext(
             split_context.disease_names, split_context.disease_ontology_graph, split_context.disease_ancestor_matrix),
         embedding_dim=variant.node_embedding_dim, mask_edge_rate=variant.mask_edge_rate,
-        mask_row_rate=variant.mask_row_rate, cache_run_label=cache_run_label)
+        mask_row_rate=variant.mask_row_rate, cache_run_label=cache_run_label, vgae_encoder=variant.vgae_encoder)
 
 
 def run_embedding_fold(variant_tag, split_name, fold_index, seed_index, split_context):

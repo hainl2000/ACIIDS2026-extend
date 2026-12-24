@@ -3,7 +3,7 @@
 The reference model is the final model with early stopping at LDAGM width 64, its masked VGAE output size kept at 128
 (method_registry.REFERENCE_METHOD_NAME = cross_fitted_ldagm_hidden_dim_64 of the size ablation,
 config.REFERENCE_VARIANT_TAG). Each ablation method changes one setting of it (config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX),
-in six groups (method_registry.COMPONENT_ABLATION_SUFFIXES_BY_GROUP):
+in seven groups (method_registry.COMPONENT_ABLATION_SUFFIXES_BY_GROUP):
     cross_fitting        without cross-fitting (every training pair reads graph 0, where its own link is present); the
                          test pairs reading graph 0's node embeddings instead of the chunk-graph mean
     chunking_scenarios   without each of the four chunking scenarios; the four with equal weights instead of the
@@ -13,6 +13,8 @@ in six groups (method_registry.COMPONENT_ABLATION_SUFFIXES_BY_GROUP):
     number_of_chunks     2 and 4 chunks per scenario (reference: 5)
     mask_edge_rate       masked VGAE hiding 10, 20, 30, 40% of the association edges every epoch (reference: 50%)
     mask_row_rate        masked VGAE hiding the lncRNA-disease rows of 20, 30, 40, 50% of the lncRNAs (reference: 10%)
+    vgae_encoder         masked VGAE with the two-layer GCN of Kipf and Welling, and with a two-layer relational GCN,
+                         in place of its MLP encoder (one hidden layer each, config.VGAE_ENCODERS)
 
     python3 negative_ratio_ablation/run_component_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json
         [--groups cross_fitting chunking_scenarios ...] [--splits all | <split> ...] [--seeds 0] [--folds 1,2]
@@ -27,8 +29,8 @@ Node embeddings: the reference model's scores are those the size ablation saved 
 final model's cached masked VGAEs (size 128), so give the --device of those runs (cuda on the server): embeddings
 trained on another device are other files and other numbers. The groups cross_fitting, chunking_scenarios and
 pair_features read the same embeddings (the chunk graphs do not depend on the scenario weights). The groups number_of_chunks (other chunk
-graphs), mask_edge_rate and mask_row_rate (other masks, in the cache file names) train their own: 21 VGAEs per fold
-for a mask rate, 9 for 2 chunks, 17 for 4.
+graphs), mask_edge_rate, mask_row_rate (other masks, in the cache file names) and vgae_encoder (another encoder, in the
+cache file names) train their own: 21 VGAEs per fold for a mask rate or an encoder, 9 for 2 chunks, 17 for 4.
 
 Outputs in cache/negative_ratio_ablation/<scheme>/: results/<method>/ (scores, as every method of run_ablation.py),
 logs/, and component_ablation_summary.{csv,md} (summarize_component_ablation.py).
