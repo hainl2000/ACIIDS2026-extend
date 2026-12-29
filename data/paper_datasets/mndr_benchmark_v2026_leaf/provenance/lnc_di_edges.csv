@@ -1,0 +1,2342 @@
+lncrna_name,disease_name,in_old,in_new,sources,matching_rules,n_pubmed_ids,is_bulk_only
+7SK,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+ADAMTS9-AS2,Glioma,1,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,2,0
+ADAMTS9-AS2,Urinary Bladder Neoplasms,1,0,,,0,0
+ADAMTS9-AS2,Lymphoma,1,0,,,0,0
+ADAMTS9-AS2,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+ADAMTS9-AS2,Thyroid Neoplasms,1,0,,,0,0
+ADAMTS9-AS2,Uterine Cervical Neoplasms,1,0,,,0,0
+ADAMTS9-AS2,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,Prostatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,Lung Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,Breast Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+ADAMTS9-AS2,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+ADAMTS9-AS2,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+ADAMTS9-AS2,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,3,0
+ADAMTS9-AS2,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,1,0
+ADAMTS9-AS2,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+ATP6V1G2-DDX39B,"Cardiomyopathy, Dilated",1,1,RNADisease v4.0,mesh,1,0
+ATXN8OS,Glioma,1,0,,,0,0
+ATXN8OS,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+ATXN8OS,Urinary Bladder Neoplasms,1,0,,,0,0
+ATXN8OS,Lymphoma,1,0,,,0,0
+ATXN8OS,Stomach Neoplasms,1,0,,,0,0
+ATXN8OS,Thyroid Neoplasms,1,0,,,0,0
+ATXN8OS,Uterine Cervical Neoplasms,1,0,,,0,0
+ATXN8OS,Breast Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+ATXN8OS,Spinocerebellar Ataxias,0,1,RNADisease v4.0,mesh,10,0
+BACE1-AS,Glioma,1,0,,,0,0
+BACE1-AS,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+BACE1-AS,Urinary Bladder Neoplasms,1,0,,,0,0
+BACE1-AS,Lymphoma,1,0,,,0,0
+BACE1-AS,Stomach Neoplasms,1,0,,,0,0
+BACE1-AS,Thyroid Neoplasms,1,0,,,0,0
+BACE1-AS,Uterine Cervical Neoplasms,1,0,,,0,0
+BACE1-AS,Alzheimer Disease,1,1,RNADisease v4.0,mesh,21,0
+BACE1-AS,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,"Myositis, Inclusion Body",1,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,Prostatic Neoplasms,1,0,,,0,0
+BACE1-AS,Huntington Disease,1,0,,,0,0
+BACE1-AS,Lung Neoplasms,1,0,,,0,0
+BACE1-AS,Breast Neoplasms,1,0,,,0,0
+BACE1-AS,Neoplasms,1,0,,,0,0
+BACE1-AS,Melanoma,1,0,,,0,0
+BACE1-AS,Schizophrenia,1,0,,,0,0
+BACE1-AS,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,Neuroblastoma,1,0,,,0,0
+BACE1-AS,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,Autism Spectrum Disorder,0,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BACE1-AS,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+BANCR,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+BANCR,Glioma,1,0,,,0,0
+BANCR,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,4,0
+BANCR,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BANCR,Lymphoma,1,0,,,0,0
+BANCR,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+BANCR,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+BANCR,Uterine Cervical Neoplasms,1,0,,,0,0
+BANCR,Alzheimer Disease,1,0,,,0,0
+BANCR,Ovarian Neoplasms,1,0,,,0,0
+BANCR,Prostatic Neoplasms,1,0,,,0,0
+BANCR,Huntington Disease,1,0,,,0,0
+BANCR,Lung Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+BANCR,Breast Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+BANCR,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BANCR,Melanoma,1,1,RNADisease v4.0,mesh,6,0
+BANCR,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,5,0
+BANCR,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+BANCR,Eosinophilic Esophagitis,1,1,RNADisease v4.0,mesh,1,0
+BANCR,Osteosarcoma,1,1,RNADisease v4.0,mesh,3,0
+BANCR,"Thyroid Cancer, Papillary",1,1,RNADisease v4.0,mesh,8,0
+BANCR,Retinoblastoma,1,1,RNADisease v4.0,mesh,4,0
+BANCR,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BANCR,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+BANCR,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BANCR,Atherosclerosis,0,1,RNADisease v4.0,mesh,1,0
+BANCR,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+BANCR,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BANCR,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+BANCR,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+BANCR,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,2,0
+BCAR4,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+BCAR4,Glioma,1,1,RNADisease v4.0,mesh,2,0
+BCAR4,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,3,0
+BCAR4,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+BCAR4,Lymphoma,1,0,,,0,0
+BCAR4,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+BCAR4,Thyroid Neoplasms,1,0,,,0,0
+BCAR4,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+BCAR4,Alzheimer Disease,1,0,,,0,0
+BCAR4,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BCAR4,Ovarian Neoplasms,1,0,,,0,0
+BCAR4,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BCAR4,Huntington Disease,1,0,,,0,0
+BCAR4,Lung Neoplasms,1,0,,,0,0
+BCAR4,Breast Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+BCAR4,Neoplasms,1,0,,,0,0
+BCAR4,Melanoma,1,0,,,0,0
+BCAR4,Schizophrenia,1,0,,,0,0
+BCAR4,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+BCAR4,Neuroblastoma,1,0,,,0,0
+BCAR4,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+BCAR4,Osteosarcoma,1,1,RNADisease v4.0,mesh,3,0
+BCAR4,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Glioma,1,1,RNADisease v4.0,mesh,5,0
+BCYRN1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,5,0
+BCYRN1,Urinary Bladder Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Stomach Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+BCYRN1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+BCYRN1,Alzheimer Disease,1,1,RNADisease v4.0,mesh,8,0
+BCYRN1,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+BCYRN1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+BCYRN1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+BCYRN1,Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BCYRN1,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,4,0
+BCYRN1,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+BCYRN1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Glioblastoma,1,1,RNADisease v4.0,mesh,2,0
+BCYRN1,Astrocytoma,1,0,,,0,0
+BCYRN1,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+BCYRN1,Tongue Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Aging,1,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Bipolar Disorder,0,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BCYRN1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Glioma,1,0,,,0,0
+BDNF-AS,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+BDNF-AS,Urinary Bladder Neoplasms,1,0,,,0,0
+BDNF-AS,Lymphoma,1,0,,,0,0
+BDNF-AS,Stomach Neoplasms,1,0,,,0,0
+BDNF-AS,Thyroid Neoplasms,1,0,,,0,0
+BDNF-AS,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Alzheimer Disease,1,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Ovarian Neoplasms,1,0,,,0,0
+BDNF-AS,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Huntington Disease,1,1,RNADisease v4.0,mesh,3,0
+BDNF-AS,Lung Neoplasms,1,0,,,0,0
+BDNF-AS,Breast Neoplasms,1,1,RNADisease v4.0,doid,1,0
+BDNF-AS,Neoplasms,1,0,,,0,0
+BDNF-AS,Schizophrenia,1,1,RNADisease v4.0,mesh,2,0
+BDNF-AS,"Carcinoma, Hepatocellular",1,0,,,0,0
+BDNF-AS,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Retinoblastoma,0,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Glioblastoma,0,1,RNADisease v4.0,mesh,2,0
+BDNF-AS,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Seizures,1,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Mental Disorders,1,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Depression,1,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Periodontitis,0,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Bipolar Disorder,0,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Autism Spectrum Disorder,0,1,RNADisease v4.0,mesh,1,0
+BDNF-AS,Obesity,0,1,RNADisease v4.0,mesh,2,0
+BDNF-AS,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+BOK-AS1,Glioma,1,0,,,0,0
+BOK-AS1,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+BOK-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+BOK-AS1,Lymphoma,1,0,,,0,0
+BOK-AS1,Stomach Neoplasms,1,0,,,0,0
+BOK-AS1,Thyroid Neoplasms,1,0,,,0,0
+BOK-AS1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BOK-AS1,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+BOK-AS1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,1,0
+BOK-AS1,Testicular Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CASC2,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+CASC2,Glioma,1,1,RNADisease v4.0,mesh,6,0
+CASC2,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,3,0
+CASC2,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CASC2,Lymphoma,1,0,,,0,0
+CASC2,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+CASC2,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CASC2,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CASC2,Alzheimer Disease,1,0,,,0,0
+CASC2,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CASC2,Ovarian Neoplasms,1,0,,,0,0
+CASC2,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CASC2,Huntington Disease,1,0,,,0,0
+CASC2,Lung Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CASC2,Breast Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+CASC2,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CASC2,Melanoma,1,1,RNADisease v4.0,mesh,2,0
+CASC2,Schizophrenia,1,0,,,0,0
+CASC2,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,9,0
+CASC2,Neuroblastoma,1,0,,,0,0
+CASC2,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+CASC2,Osteosarcoma,1,1,RNADisease v4.0,mesh,2,0
+CASC2,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+CASC2,Glioblastoma,0,1,RNADisease v4.0,mesh,3,0
+CASC2,Astrocytoma,1,1,RNADisease v4.0,mesh,1,0
+CASC2,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CASC2,Endometrial Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CASC2,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,1,0
+CASC2,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,2,0
+CASC2,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,3,0
+CASC2,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,4,0
+CASC2,Atherosclerosis,0,1,RNADisease v4.0,mesh,1,0
+CASC2,Osteoarthritis,0,1,RNADisease v4.0,mesh,2,0
+CASC2,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,2,0
+CASC2,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,1,0
+CASC2,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,5,0
+CASC2,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+CASC2,Hemangioma,0,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,Glioma,1,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,2,0
+CBR3-AS1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,Lymphoma,1,0,,,0,0
+CBR3-AS1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CBR3-AS1,Thyroid Neoplasms,1,0,,,0,0
+CBR3-AS1,Uterine Cervical Neoplasms,1,0,,,0,0
+CBR3-AS1,Alzheimer Disease,1,0,,,0,0
+CBR3-AS1,Ovarian Neoplasms,1,0,,,0,0
+CBR3-AS1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+CBR3-AS1,Huntington Disease,1,0,,,0,0
+CBR3-AS1,Lung Neoplasms,1,0,,,0,0
+CBR3-AS1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CBR3-AS1,Neoplasms,1,0,,,0,0
+CBR3-AS1,Melanoma,1,0,,,0,0
+CBR3-AS1,Schizophrenia,1,0,,,0,0
+CBR3-AS1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,Neuroblastoma,1,0,,,0,0
+CBR3-AS1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CBR3-AS1,Osteosarcoma,1,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,Retinoblastoma,0,1,RNADisease v4.0,mesh,2,0
+CBR3-AS1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,Carcinoma,1,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,Wilms Tumor,1,0,,,0,0
+CBR3-AS1,"Diabetes Mellitus, Type 2",1,0,,,0,0
+CBR3-AS1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CBR3-AS1,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,1,0
+CCAT1,Glioma,1,1,RNADisease v4.0,mesh,2,0
+CCAT1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,9,0
+CCAT1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CCAT1,Lymphoma,1,0,,,0,0
+CCAT1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,14,0
+CCAT1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CCAT1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+CCAT1,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+CCAT1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+CCAT1,Prostatic Neoplasms,0,1,RNADisease v4.0,mesh,6,0
+CCAT1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+CCAT1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+CCAT1,Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CCAT1,Melanoma,0,1,RNADisease v4.0,mesh,1,0
+CCAT1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,11,0
+CCAT1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,25,0
+CCAT1,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+CCAT1,Retinoblastoma,0,1,RNADisease v4.0,mesh,1,0
+CCAT1,"Carcinoma, Squamous Cell",0,1,RNADisease v4.0,mesh,2,0
+CCAT1,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CCAT1,Endometrial Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+CCAT1,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+CCAT1,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CCAT1,"Leukemia, Myeloid, Acute",1,1,RNADisease v4.0,mesh,3,0
+CCAT1,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,4,0
+CCAT1,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CCAT1,Medulloblastoma,0,1,RNADisease v4.0,mesh,1,0
+CCAT1,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+CCAT1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,2,0
+CCAT1,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+CCAT1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,5,0
+CCAT1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,6,0
+CCAT1,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,4,0
+CCAT2,Glioma,1,1,RNADisease v4.0,mesh,7,0
+CCAT2,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,3,0
+CCAT2,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CCAT2,Lymphoma,1,0,,,0,0
+CCAT2,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+CCAT2,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CCAT2,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CCAT2,Alzheimer Disease,1,0,,,0,0
+CCAT2,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+CCAT2,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+CCAT2,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+CCAT2,Huntington Disease,1,0,,,0,0
+CCAT2,Lung Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+CCAT2,Breast Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+CCAT2,Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+CCAT2,Melanoma,1,0,,,0,0
+CCAT2,Schizophrenia,1,0,,,0,0
+CCAT2,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,8,0
+CCAT2,Neuroblastoma,1,1,RNADisease v4.0,mesh,1,0
+CCAT2,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,14,0
+CCAT2,Osteosarcoma,0,1,RNADisease v4.0,mesh,3,0
+CCAT2,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+CCAT2,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,3,0
+CCAT2,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+CCAT2,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CCAT2,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+CCAT2,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+CCAT2,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,1,0
+CCAT2,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+CCAT2,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,2,0
+CCAT2,Liver Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CCAT2,Pituitary Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CCAT2,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+CCDC26,Glioma,1,1,RNADisease v4.0,mesh,2,0
+CCDC26,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+CCDC26,Urinary Bladder Neoplasms,1,0,,,0,0
+CCDC26,Lymphoma,1,0,,,0,0
+CCDC26,Stomach Neoplasms,1,0,,,0,0
+CCDC26,Thyroid Neoplasms,1,0,,,0,0
+CCDC26,Uterine Cervical Neoplasms,1,0,,,0,0
+CCDC26,Alzheimer Disease,1,0,,,0,0
+CCDC26,Ovarian Neoplasms,1,0,,,0,0
+CCDC26,Prostatic Neoplasms,1,0,,,0,0
+CCDC26,Huntington Disease,1,0,,,0,0
+CCDC26,Lung Neoplasms,1,0,,,0,0
+CCDC26,Breast Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CCDC26,Neoplasms,1,0,,,0,0
+CCDC26,Melanoma,1,0,,,0,0
+CCDC26,Schizophrenia,1,0,,,0,0
+CCDC26,"Carcinoma, Hepatocellular",1,0,,,0,0
+CCDC26,Neuroblastoma,1,0,,,0,0
+CCDC26,Colorectal Neoplasms,1,0,,,0,0
+CCDC26,"Leukemia, Myeloid, Acute",1,1,RNADisease v4.0,mesh,3,0
+CCDC26,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CCDC26,Leukemia,0,1,RNADisease v4.0,mesh,1,0
+CCDC26,Gastrointestinal Stromal Tumors,0,1,RNADisease v4.0,mesh,2,0
+CCDC26,"Leukemia, Myeloid",0,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Glioma,1,1,RNADisease v4.0,mesh,10,0
+CDKN2B-AS1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,7,0
+CDKN2B-AS1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+CDKN2B-AS1,Lymphoma,1,0,,,0,0
+CDKN2B-AS1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+CDKN2B-AS1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+CDKN2B-AS1,Alzheimer Disease,1,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+CDKN2B-AS1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,15,0
+CDKN2B-AS1,Huntington Disease,1,0,,,0,0
+CDKN2B-AS1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+CDKN2B-AS1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,13,0
+CDKN2B-AS1,Neoplasms,1,1,RNADisease v4.0,mesh,13,0
+CDKN2B-AS1,Melanoma,1,1,RNADisease v4.0,mesh,8,0
+CDKN2B-AS1,Schizophrenia,1,0,,,0,0
+CDKN2B-AS1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,16,0
+CDKN2B-AS1,Neuroblastoma,1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+CDKN2B-AS1,Osteosarcoma,1,1,RNADisease v4.0,mesh,9,0
+CDKN2B-AS1,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Retinoblastoma,0,1,RNADisease v4.0,mesh,4,0
+CDKN2B-AS1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Glioblastoma,0,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,Astrocytoma,1,0,,,0,0
+CDKN2B-AS1,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,4,0
+CDKN2B-AS1,"Diabetes Mellitus, Type 2",1,1,RNADisease v4.0,mesh,9,0
+CDKN2B-AS1,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,"Leukemia, Myeloid, Acute",1,1,RNADisease v4.0,mesh,5,0
+CDKN2B-AS1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,"Intracranial Hemorrhage, Hypertensive",1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Stroke,1,1,RNADisease v4.0,mesh,8,0
+CDKN2B-AS1,"Stroke, Lacunar",1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Peripheral Arterial Disease,1,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,"Glaucoma, Open-Angle",1,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Intracranial Aneurysm,1,1,RNADisease v4.0,mesh,9,0
+CDKN2B-AS1,Leukemia,1,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Cardiovascular Diseases,1,1,RNADisease v4.0,mesh,7,0
+CDKN2B-AS1,Carotid Stenosis,1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Glaucoma,1,1,RNADisease v4.0,mesh,7,0
+CDKN2B-AS1,Atherosclerosis,1,1,RNADisease v4.0,mesh,17,0
+CDKN2B-AS1,"Carcinoma, Basal Cell",1,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,Endometriosis,1,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,Coronary Artery Disease,1,1,RNADisease v4.0,doid;mesh,30,0
+CDKN2B-AS1,Aortic Aneurysm,1,0,,,0,0
+CDKN2B-AS1,"Neurofibroma, Plexiform",1,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,Myocardial Infarction,1,1,RNADisease v4.0,mesh,8,0
+CDKN2B-AS1,"Aortic Aneurysm, Abdominal",1,0,,,0,0
+CDKN2B-AS1,Periodontitis,1,1,RNADisease v4.0,mesh,5,0
+CDKN2B-AS1,Neurofibromatosis 1,1,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Diabetes Mellitus,1,1,RNADisease v4.0,mesh,7,0
+CDKN2B-AS1,Precursor Cell Lymphoblastic Leukemia-Lymphoma,1,1,RNADisease v4.0,mesh,4,0
+CDKN2B-AS1,Frailty,1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Neurofibromatoses,1,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,Primary Myelofibrosis,1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Hypertension,1,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Heart Failure,1,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Medulloblastoma,0,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Bipolar Disorder,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Autism Spectrum Disorder,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,"Depressive Disorder, Major",0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,"Leukemia, T-Cell",0,1,RNADisease v4.0,doid;mesh,3,0
+CDKN2B-AS1,Multiple Myeloma,0,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,Osteoarthritis,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Liver Cirrhosis,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,5,0
+CDKN2B-AS1,Pituitary Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,"Colitis, Ulcerative",0,1,RNADisease v4.0,mesh,3,0
+CDKN2B-AS1,"Aortic Aneurysm, Thoracic",0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,6,0
+CDKN2B-AS1,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,2,0
+CDKN2B-AS1,Psoriasis,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Burkitt Lymphoma,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Asthma,0,1,RNADisease v4.0,mesh,1,0
+CDKN2B-AS1,Prostatic Hyperplasia,0,1,RNADisease v4.0,mesh,1,0
+CRNDE,Glioma,1,1,RNADisease v4.0,mesh,13,0
+CRNDE,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,3,0
+CRNDE,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CRNDE,Lymphoma,1,0,,,0,0
+CRNDE,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+CRNDE,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CRNDE,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+CRNDE,Alzheimer Disease,1,0,,,0,0
+CRNDE,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CRNDE,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CRNDE,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+CRNDE,Huntington Disease,1,0,,,0,0
+CRNDE,Lung Neoplasms,1,0,,,0,0
+CRNDE,Breast Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CRNDE,Neoplasms,1,0,,,0,0
+CRNDE,Melanoma,0,1,RNADisease v4.0,mesh,1,0
+CRNDE,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,15,0
+CRNDE,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,16,0
+CRNDE,Osteosarcoma,0,1,RNADisease v4.0,mesh,4,0
+CRNDE,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+CRNDE,Glioblastoma,0,1,RNADisease v4.0,mesh,2,0
+CRNDE,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+CRNDE,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,4,0
+CRNDE,Wilms Tumor,0,1,RNADisease v4.0,mesh,1,0
+CRNDE,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+CRNDE,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,4,0
+CRNDE,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,3,0
+CRNDE,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CRNDE,"Aortic Aneurysm, Abdominal",0,1,RNADisease v4.0,mesh,1,0
+CRNDE,Medulloblastoma,1,1,RNADisease v4.0,mesh,2,0
+CRNDE,"Leukemia, Lymphocytic, Chronic, B-Cell",1,1,RNADisease v4.0,mesh,2,0
+CRNDE,"Osteoporosis, Postmenopausal",0,1,RNADisease v4.0,mesh,1,0
+CRNDE,Multiple Myeloma,0,1,RNADisease v4.0,mesh,2,0
+CRNDE,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+CRNDE,Liver Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+CRNDE,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,1,0
+CRNDE,Diabetic Cardiomyopathies,0,1,RNADisease v4.0,mesh,1,0
+CRNDE,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+CRNDE,Asthma,0,1,RNADisease v4.0,mesh,2,0
+CRNDE,Hepatoblastoma,0,1,RNADisease v4.0,mesh,2,0
+DANCR,Glioma,1,1,RNADisease v4.0,mesh,6,0
+DANCR,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,7,0
+DANCR,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+DANCR,Lymphoma,1,0,,,0,0
+DANCR,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+DANCR,Thyroid Neoplasms,1,0,,,0,0
+DANCR,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+DANCR,Alzheimer Disease,1,0,,,0,0
+DANCR,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DANCR,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+DANCR,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+DANCR,Huntington Disease,1,0,,,0,0
+DANCR,Lung Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DANCR,Breast Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+DANCR,Neoplasms,1,0,,,0,0
+DANCR,Schizophrenia,1,0,,,0,0
+DANCR,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,10,0
+DANCR,Neuroblastoma,1,0,,,0,0
+DANCR,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+DANCR,Osteosarcoma,1,1,RNADisease v4.0,mesh,7,0
+DANCR,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+DANCR,Retinoblastoma,0,1,RNADisease v4.0,mesh,2,0
+DANCR,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+DANCR,Astrocytoma,1,0,,,0,0
+DANCR,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DANCR,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DANCR,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+DANCR,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+DANCR,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,2,0
+DANCR,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,4,0
+DANCR,"Osteoporosis, Postmenopausal",1,1,RNADisease v4.0,mesh,1,0
+DANCR,Bone Diseases,1,1,RNADisease v4.0,mesh,1,0
+DANCR,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+DANCR,Osteoarthritis,0,1,RNADisease v4.0,mesh,6,0
+DANCR,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DANCR,Hepatitis C,0,1,RNADisease v4.0,mesh,1,0
+DANCR,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+DANCR,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+DANCR,Liver Diseases,0,1,RNADisease v4.0,mesh,1,0
+DAOA-AS1,Glioma,1,0,,,0,0
+DAOA-AS1,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+DAOA-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+DAOA-AS1,Lymphoma,1,0,,,0,0
+DAOA-AS1,Stomach Neoplasms,1,0,,,0,0
+DAOA-AS1,Thyroid Neoplasms,1,0,,,0,0
+DAOA-AS1,Uterine Cervical Neoplasms,1,0,,,0,0
+DAOA-AS1,Alzheimer Disease,1,0,,,0,0
+DAOA-AS1,Ovarian Neoplasms,1,0,,,0,0
+DAOA-AS1,Prostatic Neoplasms,1,0,,,0,0
+DAOA-AS1,Huntington Disease,1,0,,,0,0
+DAOA-AS1,Breast Neoplasms,1,0,,,0,0
+DAOA-AS1,Neoplasms,1,0,,,0,0
+DAOA-AS1,Melanoma,1,0,,,0,0
+DAOA-AS1,Schizophrenia,1,1,RNADisease v4.0,mesh,9,0
+DAOA-AS1,"Carcinoma, Hepatocellular",1,0,,,0,0
+DAOA-AS1,Neuroblastoma,1,0,,,0,0
+DAOA-AS1,Colorectal Neoplasms,1,0,,,0,0
+DAOA-AS1,"Diabetes Mellitus, Type 2",1,0,,,0,0
+DAOA-AS1,Myocardial Infarction,1,0,,,0,0
+DAOA-AS1,Bipolar Disorder,1,1,RNADisease v4.0,mesh,1,0
+DAOA-AS1,Panic Disorder,1,1,RNADisease v4.0,mesh,1,0
+DGCR5,Glioma,1,1,RNADisease v4.0,mesh,1,0
+DGCR5,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,4,0
+DGCR5,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DGCR5,Lymphoma,1,0,,,0,0
+DGCR5,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+DGCR5,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DGCR5,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+DGCR5,Prostatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DGCR5,Huntington Disease,1,1,RNADisease v4.0,mesh,2,0
+DGCR5,Lung Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DGCR5,Breast Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DGCR5,Schizophrenia,0,1,RNADisease v4.0,mesh,1,0
+DGCR5,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,5,0
+DGCR5,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DGCR5,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+DGCR5,Glioblastoma,1,1,RNADisease v4.0,mesh,2,0
+DGCR5,Astrocytoma,1,0,,,0,0
+DGCR5,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+DGCR5,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,2,0
+DGCR5,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DGCR5,DiGeorge Syndrome,1,1,RNADisease v4.0,mesh,3,0
+DGCR5,Pheochromocytoma,0,1,RNADisease v4.0,mesh,1,0
+DGCR5,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+DISC2,Schizophrenia,1,1,RNADisease v4.0,mesh,7,0
+DISC2,Depression,1,1,RNADisease v4.0,mesh,1,0
+DISC2,Bipolar Disorder,1,1,RNADisease v4.0,mesh,5,0
+DISC2,Autism Spectrum Disorder,1,1,RNADisease v4.0,mesh,5,0
+DISC2,"Depressive Disorder, Major",1,1,RNADisease v4.0,mesh,3,0
+DISC2,Psychotic Disorders,1,1,RNADisease v4.0,mesh,1,0
+DISC2,Mood Disorders,1,1,RNADisease v4.0,mesh,1,0
+DLEU1,Glioma,0,1,RNADisease v4.0,mesh,1,0
+DLEU1,"Carcinoma, Non-Small-Cell Lung",0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Urinary Bladder Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Lymphoma,0,1,RNADisease v4.0,mesh,2,0
+DLEU1,Stomach Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DLEU1,Uterine Cervical Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DLEU1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+DLEU1,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+DLEU1,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Glioblastoma,0,1,RNADisease v4.0,mesh,2,0
+DLEU1,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DLEU1,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+DLEU1,"Leukemia, Lymphocytic, Chronic, B-Cell",1,1,RNADisease v4.0,mesh,7,0
+DLEU1,"Leukemia, Lymphoid",0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Multiple Myeloma,0,1,RNADisease v4.0,mesh,2,0
+DLEU1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+DLEU1,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,1,0
+DLEU1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+DLEU1,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+DLEU2,Glioma,1,1,RNADisease v4.0,mesh,1,0
+DLEU2,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,3,0
+DLEU2,Urinary Bladder Neoplasms,1,0,,,0,0
+DLEU2,Lymphoma,1,1,RNADisease v4.0,mesh,2,0
+DLEU2,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+DLEU2,Thyroid Neoplasms,1,0,,,0,0
+DLEU2,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+DLEU2,Alzheimer Disease,1,0,,,0,0
+DLEU2,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DLEU2,Prostatic Neoplasms,1,0,,,0,0
+DLEU2,Huntington Disease,1,0,,,0,0
+DLEU2,Lung Neoplasms,1,0,,,0,0
+DLEU2,Breast Neoplasms,1,0,,,0,0
+DLEU2,Neoplasms,1,0,,,0,0
+DLEU2,Melanoma,1,0,,,0,0
+DLEU2,Schizophrenia,1,0,,,0,0
+DLEU2,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,3,0
+DLEU2,Neuroblastoma,1,0,,,0,0
+DLEU2,Colorectal Neoplasms,1,0,,,0,0
+DLEU2,Osteosarcoma,0,1,RNADisease v4.0,mesh,2,0
+DLEU2,Astrocytoma,1,0,,,0,0
+DLEU2,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DLEU2,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DLEU2,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+DLEU2,Wilms Tumor,0,1,RNADisease v4.0,mesh,4,0
+DLEU2,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+DLEU2,"Leukemia, Lymphocytic, Chronic, B-Cell",1,1,RNADisease v4.0,mesh,10,0
+DLEU2,"Leukemia, Lymphoid",1,1,RNADisease v4.0,mesh,2,0
+DLEU2,"Lymphoma, B-Cell",0,1,RNADisease v4.0,mesh,1,0
+DLEU2,Multiple Myeloma,0,1,RNADisease v4.0,mesh,2,0
+DLEU2,"Lymphoma, Mantle-Cell",0,1,RNADisease v4.0,mesh,1,0
+DLEU2,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,1,0
+DLEU2,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Glioma,1,0,,,0,0
+DNM3OS,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+DNM3OS,Urinary Bladder Neoplasms,1,0,,,0,0
+DNM3OS,Lymphoma,1,0,,,0,0
+DNM3OS,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Thyroid Neoplasms,1,0,,,0,0
+DNM3OS,Uterine Cervical Neoplasms,1,0,,,0,0
+DNM3OS,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Retinoblastoma,0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Osteoarthritis,0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Gastrointestinal Stromal Tumors,0,1,RNADisease v4.0,mesh,1,0
+DNM3OS,Prostatic Hyperplasia,0,1,RNADisease v4.0,mesh,1,0
+DSCAM-AS1,Glioma,1,0,,,0,0
+DSCAM-AS1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,3,0
+DSCAM-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+DSCAM-AS1,Lymphoma,1,0,,,0,0
+DSCAM-AS1,Stomach Neoplasms,1,0,,,0,0
+DSCAM-AS1,Thyroid Neoplasms,1,0,,,0,0
+DSCAM-AS1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DSCAM-AS1,Alzheimer Disease,1,0,,,0,0
+DSCAM-AS1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DSCAM-AS1,Prostatic Neoplasms,1,0,,,0,0
+DSCAM-AS1,Huntington Disease,1,0,,,0,0
+DSCAM-AS1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+DSCAM-AS1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,16,0
+DSCAM-AS1,Neoplasms,1,0,,,0,0
+DSCAM-AS1,Melanoma,1,1,RNADisease v4.0,mesh,1,0
+DSCAM-AS1,Schizophrenia,1,0,,,0,0
+DSCAM-AS1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+DSCAM-AS1,Neuroblastoma,1,0,,,0,0
+DSCAM-AS1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+DSCAM-AS1,Osteosarcoma,0,1,RNADisease v4.0,mesh,2,0
+DSCAM-AS1,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+DSCAM-AS1,"Leukemia, Lymphocytic, Chronic, B-Cell",1,0,,,0,0
+DSCAM-AS1,Cardiomegaly,0,1,RNADisease v4.0,mesh,1,0
+EPB41L4A-AS1,Glioma,1,0,,,0,0
+EPB41L4A-AS1,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+EPB41L4A-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+EPB41L4A-AS1,Lymphoma,1,0,,,0,0
+EPB41L4A-AS1,Stomach Neoplasms,1,0,,,0,0
+EPB41L4A-AS1,Thyroid Neoplasms,1,0,,,0,0
+EPB41L4A-AS1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+EPB41L4A-AS1,Lung Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+EPB41L4A-AS1,Breast Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+EPB41L4A-AS1,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+EPB41L4A-AS1,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+EPB41L4A-AS1,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+EPB41L4A-AS1,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,1,0
+ESRG,Glioma,1,0,,,0,0
+ESRG,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+ESRG,Urinary Bladder Neoplasms,1,0,,,0,0
+ESRG,Lymphoma,1,0,,,0,0
+ESRG,Stomach Neoplasms,1,0,,,0,0
+ESRG,Thyroid Neoplasms,1,0,,,0,0
+ESRG,Uterine Cervical Neoplasms,1,0,,,0,0
+ESRG,Intracranial Aneurysm,0,1,RNADisease v4.0,mesh,1,0
+ESRG,"Neoplasms, Germ Cell and Embryonal",0,1,RNADisease v4.0,mesh,1,0
+ESRG,"Carcinoma, Embryonal",0,1,RNADisease v4.0,mesh,1,0
+GAS5,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+GAS5,Glioma,1,1,RNADisease v4.0,mesh,10,0
+GAS5,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,13,0
+GAS5,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+GAS5,Lymphoma,1,1,RNADisease v4.0,mesh,3,0
+GAS5,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,18,0
+GAS5,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+GAS5,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,11,0
+GAS5,Alzheimer Disease,1,0,,,0,0
+GAS5,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+GAS5,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,18,0
+GAS5,Huntington Disease,1,0,,,0,0
+GAS5,Lung Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+GAS5,Breast Neoplasms,1,1,RNADisease v4.0,mesh,32,0
+GAS5,Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+GAS5,Melanoma,1,1,RNADisease v4.0,mesh,7,0
+GAS5,Schizophrenia,1,0,,,0,0
+GAS5,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,19,0
+GAS5,Neuroblastoma,1,1,RNADisease v4.0,mesh,1,0
+GAS5,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,20,0
+GAS5,Osteosarcoma,1,1,RNADisease v4.0,mesh,7,0
+GAS5,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+GAS5,"Carcinoma, Squamous Cell",0,1,RNADisease v4.0,mesh,1,0
+GAS5,Glioblastoma,1,1,RNADisease v4.0,mesh,3,0
+GAS5,Astrocytoma,1,0,,,0,0
+GAS5,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+GAS5,Aging,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Endometrial Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+GAS5,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,3,0
+GAS5,"Diabetes Mellitus, Type 2",1,1,RNADisease v4.0,mesh,8,0
+GAS5,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,2,0
+GAS5,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,3,0
+GAS5,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+GAS5,Leukemia,1,1,RNADisease v4.0,mesh,3,0
+GAS5,Glaucoma,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Atherosclerosis,0,1,RNADisease v4.0,mesh,7,0
+GAS5,Coronary Artery Disease,0,1,RNADisease v4.0,doid;mesh,6,0
+GAS5,Myocardial Infarction,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Diabetes Mellitus,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Precursor Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Hypertension,1,1,RNADisease v4.0,mesh,2,0
+GAS5,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+GAS5,"Lymphoma, B-Cell",1,1,RNADisease v4.0,mesh,1,0
+GAS5,"Leukemia, T-Cell",1,1,RNADisease v4.0,mesh,1,0
+GAS5,Multiple Myeloma,1,1,RNADisease v4.0,mesh,1,0
+GAS5,"Lupus Erythematosus, Systemic",1,1,RNADisease v4.0,mesh,4,0
+GAS5,"Lymphoma, Mantle-Cell",1,1,RNADisease v4.0,mesh,1,0
+GAS5,Osteoarthritis,1,1,RNADisease v4.0,mesh,6,0
+GAS5,Liver Cirrhosis,1,1,RNADisease v4.0,mesh,2,0
+GAS5,Head and Neck Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+GAS5,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,3,0
+GAS5,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Liver Neoplasms,0,1,RNADisease v4.0,mesh,7,0
+GAS5,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,1,0
+GAS5,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,8,0
+GAS5,Diabetic Cardiomyopathies,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Hepatitis C,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,4,0
+GAS5,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,2,0
+GAS5,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,3,0
+GAS5,HIV,0,1,RNADisease v4.0,mesh,1,0
+GAS5,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,1,0
+GAS5,"Leukemia, Myeloid",0,1,RNADisease v4.0,mesh,1,0
+GAS5,Diabetic Nephropathies,0,1,RNADisease v4.0,mesh,1,0
+GAS5,"Renal Insufficiency, Chronic",0,1,RNADisease v4.0,doid,1,0
+GAS5,Klinefelter Syndrome,0,1,RNADisease v4.0,mesh,1,0
+GHET1,Glioma,1,1,RNADisease v4.0,mesh,1,0
+GHET1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,2,0
+GHET1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+GHET1,Lymphoma,1,0,,,0,0
+GHET1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+GHET1,Thyroid Neoplasms,1,0,,,0,0
+GHET1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+GHET1,Alzheimer Disease,1,0,,,0,0
+GHET1,Ovarian Neoplasms,1,0,,,0,0
+GHET1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+GHET1,Huntington Disease,1,0,,,0,0
+GHET1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+GHET1,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+GHET1,Melanoma,1,0,,,0,0
+GHET1,Schizophrenia,1,0,,,0,0
+GHET1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,2,0
+GHET1,Neuroblastoma,1,0,,,0,0
+GHET1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+GHET1,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+GHET1,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+GHET1,Head and Neck Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+GHET1,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+H19,Glioma,1,1,RNADisease v4.0,mesh,27,0
+H19,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,15,0
+H19,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,25,0
+H19,Lymphoma,1,0,,,0,0
+H19,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,40,0
+H19,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+H19,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+H19,"Cardiomyopathy, Dilated",0,1,RNADisease v4.0,mesh,1,0
+H19,Alzheimer Disease,1,0,,,0,0
+H19,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,11,0
+H19,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,15,0
+H19,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+H19,Huntington Disease,1,0,,,0,0
+H19,Lung Neoplasms,1,1,RNADisease v4.0,mesh,19,0
+H19,Breast Neoplasms,1,1,RNADisease v4.0,mesh,61,0
+H19,Neoplasms,1,1,RNADisease v4.0,mesh,16,0
+H19,Melanoma,1,1,RNADisease v4.0,mesh,9,0
+H19,Schizophrenia,1,1,RNADisease v4.0,mesh,1,0
+H19,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,33,0
+H19,Neuroblastoma,1,1,RNADisease v4.0,mesh,4,0
+H19,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,35,0
+H19,Osteosarcoma,1,1,RNADisease v4.0,mesh,6,0
+H19,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,3,0
+H19,Retinoblastoma,0,1,RNADisease v4.0,mesh,3,0
+H19,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,3,0
+H19,Glioblastoma,1,1,RNADisease v4.0,mesh,13,0
+H19,Astrocytoma,1,0,,,0,0
+H19,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+H19,Aging,0,1,RNADisease v4.0,mesh,1,0
+H19,Testicular Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+H19,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,9,0
+H19,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,4,0
+H19,Wilms Tumor,1,1,RNADisease v4.0,mesh,6,0
+H19,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,6,0
+H19,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+H19,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,5,0
+H19,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,7,0
+H19,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+H19,Leukemia,0,1,RNADisease v4.0,mesh,1,0
+H19,Cardiovascular Diseases,0,1,RNADisease v4.0,mesh,3,0
+H19,Glaucoma,0,1,RNADisease v4.0,mesh,1,0
+H19,Atherosclerosis,1,1,RNADisease v4.0,mesh,7,0
+H19,Endometriosis,1,1,RNADisease v4.0,mesh,4,0
+H19,Coronary Artery Disease,1,1,RNADisease v4.0,mesh,8,0
+H19,Myocardial Infarction,0,1,RNADisease v4.0,mesh,4,0
+H19,"Aortic Aneurysm, Abdominal",0,1,RNADisease v4.0,mesh,2,0
+H19,Periodontitis,0,1,RNADisease v4.0,mesh,2,0
+H19,Diabetes Mellitus,0,1,RNADisease v4.0,mesh,3,0
+H19,Precursor Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,2,0
+H19,Heart Failure,0,1,RNADisease v4.0,mesh,2,0
+H19,Medulloblastoma,1,1,RNADisease v4.0,mesh,3,0
+H19,"Osteoporosis, Postmenopausal",0,1,RNADisease v4.0,mesh,1,0
+H19,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+H19,"Leukemia, T-Cell",0,1,RNADisease v4.0,doid,1,0
+H19,Multiple Myeloma,0,1,RNADisease v4.0,mesh,6,0
+H19,"Lupus Erythematosus, Systemic",0,1,RNADisease v4.0,mesh,1,0
+H19,Osteoarthritis,1,1,RNADisease v4.0,mesh,6,0
+H19,Liver Cirrhosis,0,1,RNADisease v4.0,mesh,2,0
+H19,"Carcinoma, Ovarian Epithelial",1,1,RNADisease v4.0,mesh,2,0
+H19,Hematopoiesis,1,1,RNADisease v4.0,mesh,1,0
+H19,Hydatidiform Mole,1,1,RNADisease v4.0,mesh,1,0
+H19,Marek Disease,1,1,RNADisease v4.0,mesh,1,0
+H19,Neural Tube Defects,1,1,RNADisease v4.0,mesh,1,0
+H19,Pheochromocytoma,1,1,RNADisease v4.0,mesh,1,0
+H19,Congenital Hyperinsulinism,1,1,RNADisease v4.0,mesh,1,0
+H19,Pre-Eclampsia,1,1,RNADisease v4.0,mesh,5,0
+H19,Prader-Willi Syndrome,1,1,RNADisease v4.0,mesh,1,0
+H19,Hyperprolactinemia,1,1,RNADisease v4.0,mesh,1,0
+H19,Silver-Russell Syndrome,1,1,RNADisease v4.0,mesh,2,0
+H19,Adenocarcinoma,1,0,,,0,0
+H19,"Neoplasms, Germ Cell and Embryonal",1,1,RNADisease v4.0,mesh,2,0
+H19,Meningioma,1,1,RNADisease v4.0,mesh,3,0
+H19,Liver Neoplasms,1,1,RNADisease v4.0,mesh,17,0
+H19,Gestational Trophoblastic Disease,1,1,RNADisease v4.0,mesh,1,0
+H19,Choriocarcinoma,1,1,RNADisease v4.0,mesh,7,0
+H19,Pituitary Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+H19,Adrenocortical Carcinoma,1,1,RNADisease v4.0,mesh,2,0
+H19,Trophoblastic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+H19,Infertility,1,1,RNADisease v4.0,mesh,1,0
+H19,Beckwith-Wiedemann Syndrome,1,1,RNADisease v4.0,mesh,7,0
+H19,"Arthritis, Rheumatoid",1,1,RNADisease v4.0,mesh,5,0
+H19,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",1,1,RNADisease v4.0,mesh,4,0
+H19,Polycythemia Vera,1,1,RNADisease v4.0,mesh,1,0
+H19,Hyperhomocysteinemia,1,1,RNADisease v4.0,mesh,1,0
+H19,Obesity,1,1,RNADisease v4.0,mesh,2,0
+H19,Fibrosis,1,0,,,0,0
+H19,Rhabdomyosarcoma,1,1,RNADisease v4.0,mesh,1,0
+H19,Insulinoma,1,0,,,0,0
+H19,"Infarction, Middle Cerebral Artery",1,1,RNADisease v4.0,mesh,1,0
+H19,"Carcinoma, Embryonal",1,1,RNADisease v4.0,mesh,1,0
+H19,Parkinson Disease,1,1,RNADisease v4.0,mesh,1,0
+H19,"Heart Defects, Congenital",1,1,RNADisease v4.0,mesh,1,0
+H19,Pneumoconiosis,1,1,RNADisease v4.0,mesh,1,0
+H19,"Colitis, Ulcerative",1,1,RNADisease v4.0,mesh,1,0
+H19,Diabetic Cardiomyopathies,1,1,RNADisease v4.0,mesh,1,0
+H19,"Aortic Aneurysm, Thoracic",0,1,RNADisease v4.0,mesh,1,0
+H19,Heart Diseases,0,1,RNADisease v4.0,mesh,2,0
+H19,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,12,0
+H19,Gastrointestinal Stromal Tumors,0,1,RNADisease v4.0,mesh,1,0
+H19,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,1,0
+H19,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,2,0
+H19,Hyperglycemia,0,1,RNADisease v4.0,mesh,2,0
+H19,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,1,0
+H19,Hodgkin Disease,0,1,RNADisease v4.0,mesh,1,0
+H19,Cardiomegaly,0,1,RNADisease v4.0,mesh,1,0
+H19,"Leukemia, Promyelocytic, Acute",0,1,RNADisease v4.0,mesh,1,0
+H19,Asthma,0,1,RNADisease v4.0,mesh,1,0
+H19,Hepatoblastoma,0,1,RNADisease v4.0,mesh,2,0
+H19,"Epilepsy, Temporal Lobe",0,1,RNADisease v4.0,mesh,1,0
+HAR1A,Glioma,1,0,,,0,0
+HAR1A,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+HAR1A,Urinary Bladder Neoplasms,1,0,,,0,0
+HAR1A,Lymphoma,1,0,,,0,0
+HAR1A,Stomach Neoplasms,1,0,,,0,0
+HAR1A,Thyroid Neoplasms,1,0,,,0,0
+HAR1A,Uterine Cervical Neoplasms,1,0,,,0,0
+HAR1A,Alzheimer Disease,1,1,RNADisease v4.0,mesh,1,0
+HAR1A,Huntington Disease,1,1,RNADisease v4.0,mesh,3,0
+HAR1A,Schizophrenia,1,1,RNADisease v4.0,mesh,1,0
+HAR1A,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+HAR1A,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+HAR1A,Astrocytoma,1,0,,,0,0
+HAR1B,Glioma,1,0,,,0,0
+HAR1B,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+HAR1B,Urinary Bladder Neoplasms,1,0,,,0,0
+HAR1B,Lymphoma,1,0,,,0,0
+HAR1B,Stomach Neoplasms,1,0,,,0,0
+HAR1B,Thyroid Neoplasms,1,0,,,0,0
+HAR1B,Uterine Cervical Neoplasms,1,0,,,0,0
+HAR1B,Alzheimer Disease,1,1,RNADisease v4.0,mesh,1,0
+HAR1B,Ovarian Neoplasms,1,0,,,0,0
+HAR1B,Prostatic Neoplasms,1,0,,,0,0
+HAR1B,Huntington Disease,1,1,RNADisease v4.0,mesh,2,0
+HAR1B,Lung Neoplasms,1,0,,,0,0
+HAR1B,Breast Neoplasms,1,0,,,0,0
+HAR1B,Neoplasms,1,0,,,0,0
+HAR1B,Schizophrenia,1,1,RNADisease v4.0,mesh,1,0
+HAR1B,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+HAR1B,Neuroblastoma,1,0,,,0,0
+HAR1B,Colorectal Neoplasms,1,0,,,0,0
+HAR1B,Astrocytoma,1,0,,,0,0
+HAR1B,Sarcoma,0,1,RNADisease v4.0,mesh,1,0
+HCP5,Acquired Immunodeficiency Syndrome,1,1,RNADisease v4.0,mesh,2,0
+HCP5,Glioma,1,1,RNADisease v4.0,mesh,1,0
+HCP5,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,2,0
+HCP5,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HCP5,Lymphoma,1,0,,,0,0
+HCP5,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HCP5,Thyroid Neoplasms,1,0,,,0,0
+HCP5,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HCP5,Alzheimer Disease,1,0,,,0,0
+HCP5,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HCP5,Prostatic Neoplasms,1,1,RNADisease v4.0,doid;mesh,3,0
+HCP5,Huntington Disease,1,0,,,0,0
+HCP5,Lung Neoplasms,1,0,,,0,0
+HCP5,Breast Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HCP5,Neoplasms,1,0,,,0,0
+HCP5,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+HCP5,Neuroblastoma,0,1,RNADisease v4.0,mesh,1,0
+HCP5,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HCP5,Osteosarcoma,0,1,RNADisease v4.0,mesh,2,0
+HCP5,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+HCP5,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+HCP5,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,2,0
+HCP5,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+HCP5,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+HCP5,Osteoarthritis,0,1,RNADisease v4.0,mesh,1,0
+HCP5,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+HCP5,"Anemia, Aplastic",0,1,RNADisease v4.0,doid,1,0
+HIF1A-AS1,Glioma,1,0,,,0,0
+HIF1A-AS1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+HIF1A-AS1,Lymphoma,1,0,,,0,0
+HIF1A-AS1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS1,Thyroid Neoplasms,1,0,,,0,0
+HIF1A-AS1,Uterine Cervical Neoplasms,1,0,,,0,0
+HIF1A-AS1,Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS1,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS1,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS1,Intracranial Aneurysm,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS1,Cardiovascular Diseases,1,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS1,Aortic Aneurysm,1,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS1,Myocardial Infarction,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS1,"Aortic Aneurysm, Abdominal",0,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS1,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HIF1A-AS1,"Aortic Aneurysm, Thoracic",1,1,RNADisease v4.0,mesh,3,0
+HIF1A-AS1,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS1,Liver Diseases,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Glioma,1,0,,,0,0
+HIF1A-AS2,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+HIF1A-AS2,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS2,Lymphoma,1,0,,,0,0
+HIF1A-AS2,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS2,Thyroid Neoplasms,1,0,,,0,0
+HIF1A-AS2,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Alzheimer Disease,1,0,,,0,0
+HIF1A-AS2,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Prostatic Neoplasms,1,0,,,0,0
+HIF1A-AS2,Huntington Disease,1,0,,,0,0
+HIF1A-AS2,Lung Neoplasms,1,0,,,0,0
+HIF1A-AS2,Breast Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+HIF1A-AS2,Neoplasms,1,0,,,0,0
+HIF1A-AS2,"Carcinoma, Hepatocellular",1,0,,,0,0
+HIF1A-AS2,Neuroblastoma,1,0,,,0,0
+HIF1A-AS2,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Osteosarcoma,1,1,RNADisease v4.0,mesh,3,0
+HIF1A-AS2,Glioblastoma,1,1,RNADisease v4.0,mesh,3,0
+HIF1A-AS2,Stroke,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Cardiovascular Diseases,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Atherosclerosis,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Endometriosis,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Myocardial Infarction,0,1,RNADisease v4.0,mesh,1,0
+HIF1A-AS2,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HIF1A-AS2,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,2,0
+HIF1A-AS2,Pheochromocytoma,0,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Glioma,1,1,RNADisease v4.0,mesh,2,0
+HNF1A-AS1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,4,0
+HNF1A-AS1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HNF1A-AS1,Lymphoma,1,0,,,0,0
+HNF1A-AS1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HNF1A-AS1,Thyroid Neoplasms,1,0,,,0,0
+HNF1A-AS1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Alzheimer Disease,1,0,,,0,0
+HNF1A-AS1,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+HNF1A-AS1,Ovarian Neoplasms,1,0,,,0,0
+HNF1A-AS1,Prostatic Neoplasms,1,0,,,0,0
+HNF1A-AS1,Huntington Disease,1,0,,,0,0
+HNF1A-AS1,Lung Neoplasms,1,0,,,0,0
+HNF1A-AS1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HNF1A-AS1,Neoplasms,1,0,,,0,0
+HNF1A-AS1,Melanoma,1,0,,,0,0
+HNF1A-AS1,Schizophrenia,1,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,4,0
+HNF1A-AS1,Neuroblastoma,1,0,,,0,0
+HNF1A-AS1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+HNF1A-AS1,Osteosarcoma,1,1,RNADisease v4.0,mesh,3,0
+HNF1A-AS1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Wilms Tumor,0,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Adenocarcinoma,1,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+HNF1A-AS1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+HNF1A-AS1,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Glioma,1,1,RNADisease v4.0,mesh,17,0
+HOTAIR,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,29,0
+HOTAIR,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,12,0
+HOTAIR,Lymphoma,1,0,,,0,0
+HOTAIR,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,49,0
+HOTAIR,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+HOTAIR,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,34,0
+HOTAIR,Alzheimer Disease,1,0,,,0,0
+HOTAIR,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,11,0
+HOTAIR,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,25,0
+HOTAIR,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,19,0
+HOTAIR,Huntington Disease,1,0,,,0,0
+HOTAIR,Lung Neoplasms,1,1,RNADisease v4.0,mesh,16,0
+HOTAIR,Breast Neoplasms,1,1,RNADisease v4.0,mesh,93,0
+HOTAIR,Neoplasms,1,1,RNADisease v4.0,mesh,24,0
+HOTAIR,Melanoma,1,1,RNADisease v4.0,mesh,4,0
+HOTAIR,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,40,0
+HOTAIR,Neuroblastoma,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,36,0
+HOTAIR,Osteosarcoma,1,1,RNADisease v4.0,mesh,10,0
+HOTAIR,"Thyroid Cancer, Papillary",1,1,RNADisease v4.0,mesh,6,0
+HOTAIR,Retinoblastoma,0,1,RNADisease v4.0,mesh,3,0
+HOTAIR,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,8,0
+HOTAIR,Glioblastoma,1,1,RNADisease v4.0,mesh,15,0
+HOTAIR,Astrocytoma,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,4,0
+HOTAIR,Mental Disorders,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Endometrial Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+HOTAIR,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,11,0
+HOTAIR,Wilms Tumor,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,"Leukemia, Myeloid, Acute",1,1,RNADisease v4.0,mesh,13,0
+HOTAIR,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,7,0
+HOTAIR,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+HOTAIR,Stroke,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Leukemia,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Cardiovascular Diseases,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Atherosclerosis,0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Myocardial Infarction,0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Diabetes Mellitus,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Heart Failure,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Medulloblastoma,1,1,RNADisease v4.0,mesh,3,0
+HOTAIR,Bipolar Disorder,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,"Depressive Disorder, Major",0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,"Leukemia, Lymphoid",0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+HOTAIR,"Lymphoma, B-Cell",1,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Multiple Myeloma,1,1,RNADisease v4.0,mesh,3,0
+HOTAIR,Osteoarthritis,1,1,RNADisease v4.0,doid;mesh,10,0
+HOTAIR,Liver Cirrhosis,0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,"Carcinoma, Ovarian Epithelial",1,1,RNADisease v4.0,mesh,5,0
+HOTAIR,Pre-Eclampsia,1,1,RNADisease v4.0,mesh,4,0
+HOTAIR,"Neoplasms, Germ Cell and Embryonal",1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Liver Neoplasms,1,1,RNADisease v4.0,mesh,16,0
+HOTAIR,Pituitary Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,"Arthritis, Rheumatoid",1,1,RNADisease v4.0,mesh,4,0
+HOTAIR,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,3,0
+HOTAIR,"Carcinoma, Embryonal",0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Parkinson Disease,1,1,RNADisease v4.0,mesh,3,0
+HOTAIR,Diabetic Cardiomyopathies,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,"Aortic Aneurysm, Thoracic",0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Ependymoma,1,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Sarcoma,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Heart Diseases,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Hepatitis C,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Squamous Cell Carcinoma of Head and Neck,1,1,RNADisease v4.0,mesh,21,0
+HOTAIR,Gastrointestinal Stromal Tumors,1,1,RNADisease v4.0,mesh,4,0
+HOTAIR,Asthenozoospermia,1,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Cerebrovascular Disorders,1,1,RNADisease v4.0,doid,1,0
+HOTAIR,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,3,0
+HOTAIR,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,6,0
+HOTAIR,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,2,0
+HOTAIR,Psoriasis,0,1,RNADisease v4.0,mesh,3,0
+HOTAIR,Diabetic Nephropathies,0,1,RNADisease v4.0,mesh,1,0
+HOTAIR,Cardiomegaly,0,1,RNADisease v4.0,mesh,1,0
+HULC,Glioma,1,1,RNADisease v4.0,mesh,3,0
+HULC,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+HULC,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HULC,Lymphoma,1,0,,,0,0
+HULC,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,12,0
+HULC,Thyroid Neoplasms,1,0,,,0,0
+HULC,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HULC,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+HULC,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+HULC,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+HULC,Breast Neoplasms,0,1,RNADisease v4.0,mesh,5,0
+HULC,Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+HULC,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,40,0
+HULC,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+HULC,Osteosarcoma,1,1,RNADisease v4.0,mesh,6,0
+HULC,"Thyroid Cancer, Papillary",1,1,RNADisease v4.0,mesh,2,0
+HULC,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+HULC,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+HULC,Atherosclerosis,1,1,RNADisease v4.0,mesh,1,0
+HULC,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,1,0
+HULC,Liver Cirrhosis,1,1,RNADisease v4.0,mesh,1,0
+HULC,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+HULC,Liver Neoplasms,1,1,RNADisease v4.0,mesh,37,0
+HULC,Pituitary Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+HULC,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,2,0
+HULC,Hepatitis C,0,1,RNADisease v4.0,mesh,2,0
+HULC,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,3,0
+IFNG-AS1,Glioma,1,0,,,0,0
+IFNG-AS1,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+IFNG-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+IFNG-AS1,Lymphoma,1,0,,,0,0
+IFNG-AS1,Stomach Neoplasms,1,0,,,0,0
+IFNG-AS1,Thyroid Neoplasms,1,0,,,0,0
+IFNG-AS1,Uterine Cervical Neoplasms,1,0,,,0,0
+IFNG-AS1,Alzheimer Disease,1,0,,,0,0
+IFNG-AS1,Ovarian Neoplasms,1,0,,,0,0
+IFNG-AS1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+IFNG-AS1,Huntington Disease,1,0,,,0,0
+IFNG-AS1,Breast Neoplasms,1,0,,,0,0
+IFNG-AS1,Neoplasms,1,0,,,0,0
+IFNG-AS1,Melanoma,1,1,RNADisease v4.0,mesh,1,0
+IFNG-AS1,Schizophrenia,1,0,,,0,0
+IFNG-AS1,"Carcinoma, Hepatocellular",1,0,,,0,0
+IFNG-AS1,Neuroblastoma,1,0,,,0,0
+IFNG-AS1,Colorectal Neoplasms,1,0,,,0,0
+IFNG-AS1,Astrocytoma,1,0,,,0,0
+IFNG-AS1,Testicular Neoplasms,1,0,,,0,0
+IFNG-AS1,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,1,0
+IFNG-AS1,Autism Spectrum Disorder,0,1,RNADisease v4.0,mesh,1,0
+IFNG-AS1,Pituitary Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+IFNG-AS1,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,1,0
+IFNG-AS1,"Colitis, Ulcerative",0,1,RNADisease v4.0,mesh,2,0
+IFNG-AS1,Multiple Sclerosis,1,1,RNADisease v4.0,mesh,2,0
+IFNG-AS1,Sjogren's Syndrome,1,1,RNADisease v4.0,mesh,1,0
+IFNG-AS1,"Thyroiditis, Autoimmune",1,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Glioma,1,0,,,0,0
+IGF2-AS,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Urinary Bladder Neoplasms,1,0,,,0,0
+IGF2-AS,Lymphoma,1,0,,,0,0
+IGF2-AS,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+IGF2-AS,Thyroid Neoplasms,1,0,,,0,0
+IGF2-AS,Uterine Cervical Neoplasms,1,0,,,0,0
+IGF2-AS,Prostatic Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+IGF2-AS,Breast Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+IGF2-AS,Melanoma,0,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,5,0
+IGF2-AS,Neuroblastoma,0,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Astrocytoma,1,0,,,0,0
+IGF2-AS,Wilms Tumor,1,1,RNADisease v4.0,mesh,2,0
+IGF2-AS,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Liver Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+IGF2-AS,Beckwith-Wiedemann Syndrome,1,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Hepatitis C,0,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Asthenozoospermia,0,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,"Diabetes Mellitus, Type 1",1,1,RNADisease v4.0,mesh,1,0
+IGF2-AS,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1DN,Glioma,1,0,,,0,0
+KCNQ1DN,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+KCNQ1DN,Urinary Bladder Neoplasms,1,0,,,0,0
+KCNQ1DN,Lymphoma,1,0,,,0,0
+KCNQ1DN,Stomach Neoplasms,1,0,,,0,0
+KCNQ1DN,Thyroid Neoplasms,1,0,,,0,0
+KCNQ1DN,Uterine Cervical Neoplasms,1,0,,,0,0
+KCNQ1DN,Aging,1,1,RNADisease v4.0,mesh,1,0
+KCNQ1DN,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+KCNQ1DN,Wilms Tumor,1,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Glioma,1,1,RNADisease v4.0,mesh,2,0
+KCNQ1OT1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,4,0
+KCNQ1OT1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+KCNQ1OT1,Lymphoma,1,0,,,0,0
+KCNQ1OT1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+KCNQ1OT1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Uterine Cervical Neoplasms,1,0,,,0,0
+KCNQ1OT1,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+KCNQ1OT1,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+KCNQ1OT1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+KCNQ1OT1,Lung Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+KCNQ1OT1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+KCNQ1OT1,Melanoma,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,8,0
+KCNQ1OT1,Neuroblastoma,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+KCNQ1OT1,Osteosarcoma,0,1,RNADisease v4.0,mesh,5,0
+KCNQ1OT1,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Tongue Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+KCNQ1OT1,Seizures,1,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,3,0
+KCNQ1OT1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,3,0
+KCNQ1OT1,Atherosclerosis,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,2,0
+KCNQ1OT1,Myocardial Infarction,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Osteoarthritis,0,1,RNADisease v4.0,mesh,2,0
+KCNQ1OT1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Pituitary Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Beckwith-Wiedemann Syndrome,1,1,RNADisease v4.0,mesh,11,0
+KCNQ1OT1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+KCNQ1OT1,"Leukemia, Promyelocytic, Acute",0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Asthma,0,1,RNADisease v4.0,mesh,1,0
+KCNQ1OT1,Cardiomyopathies,0,1,RNADisease v4.0,mesh,1,0
+LINC00032,Melanoma,1,1,RNADisease v4.0,mesh,1,0
+LINC00032,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+LINC00032,Narcolepsy,0,1,RNADisease v4.0,mesh,1,0
+LINC00162,Glioma,0,1,RNADisease v4.0,mesh,1,0
+LINC00162,Urinary Bladder Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+LINC00162,Stomach Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+LINC00162,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+LINC00162,"Carcinoma, Squamous Cell",0,1,RNADisease v4.0,mesh,1,0
+LINC00162,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,1,0
+LINC00162,"Carcinoma, Embryonal",0,1,RNADisease v4.0,mesh,1,0
+LINC00162,Narcolepsy,1,1,RNADisease v4.0,mesh,1,0
+LINC00271,Glioma,1,1,RNADisease v4.0,mesh,1,0
+LINC00271,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+LINC00271,Urinary Bladder Neoplasms,1,0,,,0,0
+LINC00271,Lymphoma,1,0,,,0,0
+LINC00271,Stomach Neoplasms,1,0,,,0,0
+LINC00271,Thyroid Neoplasms,1,0,,,0,0
+LINC00271,Uterine Cervical Neoplasms,1,0,,,0,0
+LINC00271,Alzheimer Disease,1,0,,,0,0
+LINC00271,Ovarian Neoplasms,1,0,,,0,0
+LINC00271,Prostatic Neoplasms,1,0,,,0,0
+LINC00271,Huntington Disease,1,0,,,0,0
+LINC00271,Breast Neoplasms,1,0,,,0,0
+LINC00271,Neoplasms,1,0,,,0,0
+LINC00271,Melanoma,1,0,,,0,0
+LINC00271,Schizophrenia,1,1,RNADisease v4.0,mesh,1,0
+LINC00271,"Carcinoma, Hepatocellular",1,0,,,0,0
+LINC00271,Neuroblastoma,1,0,,,0,0
+LINC00271,Colorectal Neoplasms,1,0,,,0,0
+LINC00271,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+LINC00271,Wilms Tumor,0,1,RNADisease v4.0,mesh,1,0
+LINC00271,"Diabetes Mellitus, Type 2",1,1,RNADisease v4.0,mesh,1,0
+LINC00271,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,1,0
+LSINCT5,Glioma,1,1,RNADisease v4.0,mesh,1,0
+LSINCT5,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+LSINCT5,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+LSINCT5,Lymphoma,1,0,,,0,0
+LSINCT5,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+LSINCT5,Thyroid Neoplasms,1,0,,,0,0
+LSINCT5,Uterine Cervical Neoplasms,1,0,,,0,0
+LSINCT5,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+LSINCT5,Lung Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+LSINCT5,Breast Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+LSINCT5,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+LSINCT5,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+LSINCT5,Osteosarcoma,0,1,RNADisease v4.0,mesh,2,0
+LSINCT5,Heart Failure,1,1,RNADisease v4.0,mesh,1,0
+LSINCT5,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+LSINCT5,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+LSINCT5,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Acquired Immunodeficiency Syndrome,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Glioma,1,1,RNADisease v4.0,mesh,18,0
+MALAT1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,44,0
+MALAT1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,21,0
+MALAT1,Lymphoma,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,30,0
+MALAT1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+MALAT1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,24,0
+MALAT1,Alzheimer Disease,1,1,RNADisease v4.0,mesh,2,0
+MALAT1,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+MALAT1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,21,0
+MALAT1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,28,0
+MALAT1,Huntington Disease,1,0,,,0,0
+MALAT1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,26,0
+MALAT1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,62,0
+MALAT1,Neoplasms,1,1,RNADisease v4.0,mesh,15,0
+MALAT1,Melanoma,1,1,RNADisease v4.0,mesh,8,0
+MALAT1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,55,0
+MALAT1,Neuroblastoma,1,1,RNADisease v4.0,mesh,8,0
+MALAT1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,40,0
+MALAT1,Osteosarcoma,1,1,RNADisease v4.0,mesh,32,0
+MALAT1,"Thyroid Cancer, Papillary",1,1,RNADisease v4.0,mesh,4,0
+MALAT1,Retinoblastoma,0,1,RNADisease v4.0,mesh,6,0
+MALAT1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,5,0
+MALAT1,Glioblastoma,1,1,RNADisease v4.0,doid;mesh,11,0
+MALAT1,Astrocytoma,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+MALAT1,Tongue Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Aging,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Seizures,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Depression,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,14,0
+MALAT1,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,9,0
+MALAT1,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+MALAT1,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,16,0
+MALAT1,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,14,0
+MALAT1,Stroke,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Stroke, Lacunar",1,0,,,0,0
+MALAT1,Intracranial Aneurysm,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Leukemia,0,1,RNADisease v4.0,mesh,2,0
+MALAT1,Cardiovascular Diseases,0,1,RNADisease v4.0,mesh,3,0
+MALAT1,Glaucoma,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Atherosclerosis,0,1,RNADisease v4.0,doid;mesh,12,0
+MALAT1,Endometriosis,0,1,RNADisease v4.0,mesh,6,0
+MALAT1,Coronary Artery Disease,0,1,RNADisease v4.0,doid;mesh,7,0
+MALAT1,Myocardial Infarction,0,1,RNADisease v4.0,mesh,7,0
+MALAT1,Periodontitis,0,1,RNADisease v4.0,mesh,3,0
+MALAT1,Diabetes Mellitus,1,1,RNADisease v4.0,mesh,7,0
+MALAT1,Precursor Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,2,0
+MALAT1,Hypertension,0,1,RNADisease v4.0,mesh,2,0
+MALAT1,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Leukemia, Lymphocytic, Chronic, B-Cell",0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Bipolar Disorder,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Depressive Disorder, Major",0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+MALAT1,"Lymphoma, B-Cell",1,1,RNADisease v4.0,mesh,2,0
+MALAT1,Multiple Myeloma,1,1,RNADisease v4.0,mesh,15,0
+MALAT1,"Lupus Erythematosus, Systemic",0,1,RNADisease v4.0,mesh,2,0
+MALAT1,"Lymphoma, Mantle-Cell",0,1,RNADisease v4.0,mesh,2,0
+MALAT1,Osteoarthritis,0,1,RNADisease v4.0,doid;mesh,6,0
+MALAT1,Liver Cirrhosis,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,5,0
+MALAT1,Pre-Eclampsia,1,1,RNADisease v4.0,mesh,3,0
+MALAT1,Adenocarcinoma,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Meningioma,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Liver Neoplasms,1,1,RNADisease v4.0,mesh,18,0
+MALAT1,Choriocarcinoma,0,1,RNADisease v4.0,mesh,2,0
+MALAT1,Pituitary Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,3,0
+MALAT1,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,5,0
+MALAT1,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,2,0
+MALAT1,Obesity,0,1,RNADisease v4.0,mesh,3,0
+MALAT1,Rhabdomyosarcoma,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Parkinson Disease,1,1,RNADisease v4.0,mesh,3,0
+MALAT1,"Colitis, Ulcerative",0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Diabetic Cardiomyopathies,1,1,RNADisease v4.0,mesh,3,0
+MALAT1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,15,0
+MALAT1,Gastrointestinal Stromal Tumors,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,3,0
+MALAT1,"Thyroiditis, Autoimmune",0,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Diabetes Mellitus, Type 1",0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Fibroma,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Fibrosarcoma,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Uterine Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+MALAT1,"Sarcoma, Endometrial Stromal",1,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Carcinoma, Endometrioid",1,1,RNADisease v4.0,mesh,3,0
+MALAT1,Hyperglycemia,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,HIV,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,"Vitreoretinopathy, Proliferative",1,1,RNADisease v4.0,mesh,3,0
+MALAT1,Congenital Microtia,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Retinal Degeneration,1,1,RNADisease v4.0,mesh,4,0
+MALAT1,Amyotrophic Lateral Sclerosis,1,1,RNADisease v4.0,mesh,2,0
+MALAT1,Familial Primary Pulmonary Hypertension,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Hemangioma,1,1,RNADisease v4.0,mesh,1,0
+MALAT1,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,5,0
+MALAT1,Psoriasis,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Diabetic Nephropathies,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Hodgkin Disease,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Asthma,0,1,RNADisease v4.0,mesh,4,0
+MALAT1,Cardiomyopathies,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Hepatoblastoma,0,1,RNADisease v4.0,mesh,1,0
+MALAT1,Neurodegenerative Diseases,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Glioma,1,1,RNADisease v4.0,mesh,19,0
+MEG3,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,10,0
+MEG3,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+MEG3,Lymphoma,1,0,,,0,0
+MEG3,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,15,0
+MEG3,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MEG3,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,12,0
+MEG3,Alzheimer Disease,1,0,,,0,0
+MEG3,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+MEG3,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+MEG3,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+MEG3,Huntington Disease,1,1,RNADisease v4.0,mesh,2,0
+MEG3,Lung Neoplasms,1,1,RNADisease v4.0,mesh,11,0
+MEG3,Breast Neoplasms,1,1,RNADisease v4.0,mesh,21,0
+MEG3,Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+MEG3,Melanoma,1,1,RNADisease v4.0,mesh,7,0
+MEG3,Schizophrenia,1,0,,,0,0
+MEG3,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,22,0
+MEG3,Neuroblastoma,1,1,RNADisease v4.0,mesh,6,0
+MEG3,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,17,0
+MEG3,Osteosarcoma,1,1,RNADisease v4.0,mesh,12,0
+MEG3,"Thyroid Cancer, Papillary",1,1,RNADisease v4.0,mesh,2,0
+MEG3,Retinoblastoma,1,1,RNADisease v4.0,mesh,5,0
+MEG3,Glioblastoma,1,1,RNADisease v4.0,mesh,9,0
+MEG3,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+MEG3,Endometrial Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+MEG3,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,7,0
+MEG3,Wilms Tumor,1,1,RNADisease v4.0,mesh,5,0
+MEG3,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,4,0
+MEG3,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+MEG3,"Leukemia, Myeloid, Acute",1,1,RNADisease v4.0,mesh,7,0
+MEG3,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,5,0
+MEG3,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+MEG3,Stroke,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Cardiovascular Diseases,0,1,RNADisease v4.0,mesh,2,0
+MEG3,Glaucoma,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Atherosclerosis,0,1,RNADisease v4.0,mesh,3,0
+MEG3,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,2,0
+MEG3,Periodontitis,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Diabetes Mellitus,1,1,RNADisease v4.0,mesh,5,0
+MEG3,Precursor Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Primary Myelofibrosis,1,1,RNADisease v4.0,mesh,1,0
+MEG3,"Osteoporosis, Postmenopausal",0,1,RNADisease v4.0,mesh,1,0
+MEG3,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MEG3,Multiple Myeloma,1,1,RNADisease v4.0,mesh,6,0
+MEG3,Osteoarthritis,1,1,RNADisease v4.0,mesh,8,0
+MEG3,Liver Cirrhosis,1,1,RNADisease v4.0,mesh,3,0
+MEG3,"Carcinoma, Ovarian Epithelial",1,1,RNADisease v4.0,mesh,3,0
+MEG3,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,2,0
+MEG3,Meningioma,1,1,RNADisease v4.0,mesh,2,0
+MEG3,Liver Neoplasms,0,1,RNADisease v4.0,mesh,11,0
+MEG3,Choriocarcinoma,0,1,RNADisease v4.0,mesh,3,0
+MEG3,Pituitary Neoplasms,1,1,RNADisease v4.0,mesh,15,0
+MEG3,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,1,0
+MEG3,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,4,0
+MEG3,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",1,1,RNADisease v4.0,mesh,5,0
+MEG3,Obesity,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Diabetic Cardiomyopathies,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,10,0
+MEG3,Cerebrovascular Disorders,1,1,RNADisease v4.0,doid,1,0
+MEG3,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,2,0
+MEG3,"Diabetes Mellitus, Type 1",1,1,RNADisease v4.0,mesh,1,0
+MEG3,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,3,0
+MEG3,Hemangioma,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Heroin Dependence,1,1,RNADisease v4.0,mesh,1,0
+MEG3,Myelodysplastic Syndromes,1,1,RNADisease v4.0,mesh,1,0
+MEG3,Metabolic Syndrome,1,1,RNADisease v4.0,mesh,1,0
+MEG3,"Purpura, Thrombocytopenic",1,1,RNADisease v4.0,mesh,1,0
+MEG3,Liver Diseases,1,1,RNADisease v4.0,mesh,1,0
+MEG3,Substance-Related Disorders,0,1,RNADisease v4.0,mesh,1,0
+MEG3,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,4,0
+MEG3,Psoriasis,0,1,RNADisease v4.0,mesh,1,0
+MEG3,"Leukemia, Promyelocytic, Acute",0,1,RNADisease v4.0,mesh,1,0
+MEG3,Asthma,0,1,RNADisease v4.0,mesh,2,0
+MEG3,Precursor T-Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,2,0
+MEG3,"Anemia, Aplastic",0,1,RNADisease v4.0,mesh,1,0
+MESTIT1,Silver-Russell Syndrome,1,1,RNADisease v4.0,mesh,1,0
+MIAT,Glioma,1,1,RNADisease v4.0,mesh,2,0
+MIAT,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,10,0
+MIAT,Urinary Bladder Neoplasms,1,0,,,0,0
+MIAT,Lymphoma,1,0,,,0,0
+MIAT,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+MIAT,Thyroid Neoplasms,1,0,,,0,0
+MIAT,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+MIAT,"Cardiomyopathy, Dilated",1,1,RNADisease v4.0,mesh,1,0
+MIAT,Alzheimer Disease,1,1,RNADisease v4.0,mesh,2,0
+MIAT,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+MIAT,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIAT,Huntington Disease,1,0,,,0,0
+MIAT,Lung Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+MIAT,Breast Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+MIAT,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIAT,Melanoma,1,1,RNADisease v4.0,mesh,3,0
+MIAT,Schizophrenia,1,1,RNADisease v4.0,mesh,5,0
+MIAT,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,5,0
+MIAT,Neuroblastoma,1,1,RNADisease v4.0,mesh,3,0
+MIAT,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+MIAT,Osteosarcoma,1,1,RNADisease v4.0,mesh,3,0
+MIAT,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+MIAT,Glioblastoma,1,1,RNADisease v4.0,mesh,2,0
+MIAT,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIAT,Aging,0,1,RNADisease v4.0,mesh,1,0
+MIAT,Seizures,1,1,RNADisease v4.0,mesh,1,0
+MIAT,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+MIAT,Wilms Tumor,1,1,RNADisease v4.0,mesh,1,0
+MIAT,"Diabetes Mellitus, Type 2",1,1,RNADisease v4.0,mesh,3,0
+MIAT,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+MIAT,Adenocarcinoma of Lung,1,1,RNADisease v4.0,mesh,1,0
+MIAT,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIAT,Intracranial Aneurysm,0,1,RNADisease v4.0,mesh,1,0
+MIAT,Atherosclerosis,0,1,RNADisease v4.0,mesh,8,0
+MIAT,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,3,0
+MIAT,Myocardial Infarction,1,1,RNADisease v4.0,mesh,6,0
+MIAT,Periodontitis,0,1,RNADisease v4.0,mesh,2,0
+MIAT,Diabetes Mellitus,0,1,RNADisease v4.0,mesh,1,0
+MIAT,"Leukemia, Lymphocytic, Chronic, B-Cell",1,1,RNADisease v4.0,mesh,2,0
+MIAT,Bone Diseases,0,1,RNADisease v4.0,mesh,1,0
+MIAT,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+MIAT,"Lupus Erythematosus, Systemic",0,1,RNADisease v4.0,mesh,1,0
+MIAT,Osteoarthritis,0,1,RNADisease v4.0,mesh,2,0
+MIAT,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,2,0
+MIAT,Obesity,0,1,RNADisease v4.0,mesh,1,0
+MIAT,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+MIAT,Diabetic Cardiomyopathies,0,1,RNADisease v4.0,mesh,2,0
+MIAT,"Aortic Aneurysm, Thoracic",0,1,RNADisease v4.0,mesh,1,0
+MIAT,Heroin Dependence,1,1,RNADisease v4.0,mesh,1,0
+MIAT,Substance-Related Disorders,1,1,RNADisease v4.0,mesh,2,0
+MIAT,Diabetic Retinopathy,1,1,RNADisease v4.0,mesh,5,0
+MIAT,Cardiomegaly,0,1,RNADisease v4.0,mesh,2,0
+MINA,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MINA,Lung Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MINA,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+MINA,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,1,0
+MINA,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR100HG,Glioma,1,0,,,0,0
+MIR100HG,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+MIR100HG,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+MIR100HG,Lymphoma,1,0,,,0,0
+MIR100HG,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+MIR100HG,Thyroid Neoplasms,1,0,,,0,0
+MIR100HG,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+MIR100HG,Alzheimer Disease,1,0,,,0,0
+MIR100HG,Ovarian Neoplasms,1,0,,,0,0
+MIR100HG,Prostatic Neoplasms,1,0,,,0,0
+MIR100HG,Huntington Disease,1,0,,,0,0
+MIR100HG,Lung Neoplasms,1,0,,,0,0
+MIR100HG,Breast Neoplasms,1,0,,,0,0
+MIR100HG,Neoplasms,1,0,,,0,0
+MIR100HG,Melanoma,1,0,,,0,0
+MIR100HG,Schizophrenia,1,0,,,0,0
+MIR100HG,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,2,0
+MIR100HG,Neuroblastoma,1,1,RNADisease v4.0,mesh,1,0
+MIR100HG,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+MIR100HG,Osteosarcoma,1,1,RNADisease v4.0,mesh,1,0
+MIR100HG,Precursor Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,1,0
+MIR100HG,Medulloblastoma,0,1,RNADisease v4.0,mesh,1,0
+MIR100HG,Myopia,1,1,RNADisease v4.0,mesh,1,0
+MIR100HG,"Leukemia, Myeloid",1,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Glioma,1,1,RNADisease v4.0,mesh,6,0
+MIR155HG,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Urinary Bladder Neoplasms,1,0,,,0,0
+MIR155HG,Lymphoma,1,0,,,0,0
+MIR155HG,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Thyroid Neoplasms,1,0,,,0,0
+MIR155HG,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Breast Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+MIR155HG,Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Melanoma,0,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Glioblastoma,1,1,RNADisease v4.0,doid;mesh,3,0
+MIR155HG,Astrocytoma,1,0,,,0,0
+MIR155HG,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+MIR155HG,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,1,0
+MIR155HG,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR155HG,"Leukemia, Lymphocytic, Chronic, B-Cell",1,1,RNADisease v4.0,mesh,2,0
+MIR155HG,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Glioma,1,1,RNADisease v4.0,mesh,2,0
+MIR17HG,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Urinary Bladder Neoplasms,1,0,,,0,0
+MIR17HG,Lymphoma,1,0,,,0,0
+MIR17HG,Stomach Neoplasms,1,0,,,0,0
+MIR17HG,Thyroid Neoplasms,1,0,,,0,0
+MIR17HG,Uterine Cervical Neoplasms,1,0,,,0,0
+MIR17HG,Alzheimer Disease,1,0,,,0,0
+MIR17HG,Ovarian Neoplasms,1,0,,,0,0
+MIR17HG,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Huntington Disease,1,0,,,0,0
+MIR17HG,Lung Neoplasms,1,0,,,0,0
+MIR17HG,Breast Neoplasms,1,0,,,0,0
+MIR17HG,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Melanoma,1,0,,,0,0
+MIR17HG,Schizophrenia,1,0,,,0,0
+MIR17HG,"Carcinoma, Hepatocellular",1,0,,,0,0
+MIR17HG,Neuroblastoma,1,0,,,0,0
+MIR17HG,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Astrocytoma,1,0,,,0,0
+MIR17HG,"Diabetes Mellitus, Type 2",1,0,,,0,0
+MIR17HG,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+MIR17HG,"Diabetes Mellitus, Type 1",0,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Syndrome,1,1,RNADisease v4.0,mesh,1,0
+MIR17HG,Asthma,0,1,RNADisease v4.0,mesh,1,0
+MIR31HG,Glioma,1,0,,,0,0
+MIR31HG,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,4,0
+MIR31HG,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+MIR31HG,Lymphoma,1,0,,,0,0
+MIR31HG,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+MIR31HG,Thyroid Neoplasms,1,0,,,0,0
+MIR31HG,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+MIR31HG,Breast Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+MIR31HG,Melanoma,0,1,RNADisease v4.0,mesh,1,0
+MIR31HG,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+MIR31HG,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,5,0
+MIR31HG,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+MIR31HG,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR31HG,Aging,0,1,RNADisease v4.0,mesh,1,0
+MIR31HG,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,3,0
+MIR31HG,Head and Neck Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MIR31HG,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,3,0
+MIR31HG,Psoriasis,0,1,RNADisease v4.0,mesh,1,0
+MKRN3-AS1,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+MKRN3-AS1,Prader-Willi Syndrome,1,1,RNADisease v4.0,mesh,1,0
+MYCNOS,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+MYCNOS,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+MYCNOS,Neuroblastoma,1,1,RNADisease v4.0,mesh,5,0
+MYCNOS,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+MYCNOS,Wilms Tumor,0,1,RNADisease v4.0,mesh,2,0
+NAMA,Glioma,1,0,,,0,0
+NAMA,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+NAMA,Urinary Bladder Neoplasms,1,0,,,0,0
+NAMA,Lymphoma,1,0,,,0,0
+NAMA,Stomach Neoplasms,1,0,,,0,0
+NAMA,Thyroid Neoplasms,1,0,,,0,0
+NAMA,Uterine Cervical Neoplasms,1,0,,,0,0
+NAMA,Alzheimer Disease,1,0,,,0,0
+NAMA,Ovarian Neoplasms,1,0,,,0,0
+NAMA,Prostatic Neoplasms,1,0,,,0,0
+NAMA,Huntington Disease,1,0,,,0,0
+NAMA,Lung Neoplasms,1,0,,,0,0
+NAMA,Breast Neoplasms,1,0,,,0,0
+NAMA,Neoplasms,1,0,,,0,0
+NAMA,Melanoma,1,0,,,0,0
+NAMA,Schizophrenia,1,0,,,0,0
+NAMA,"Carcinoma, Hepatocellular",1,0,,,0,0
+NAMA,Neuroblastoma,1,0,,,0,0
+NAMA,Colorectal Neoplasms,1,0,,,0,0
+NAMA,"Thyroid Cancer, Papillary",1,1,RNADisease v4.0,mesh,2,0
+NPTN-IT1,Glioma,1,0,,,0,0
+NPTN-IT1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+NPTN-IT1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+NPTN-IT1,Lymphoma,1,0,,,0,0
+NPTN-IT1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+NPTN-IT1,Thyroid Neoplasms,1,0,,,0,0
+NPTN-IT1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+NPTN-IT1,Breast Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+NPTN-IT1,Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+NPTN-IT1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,3,0
+NPTN-IT1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+NPTN-IT1,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,2,0
+NPTN-IT1,Gallbladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+NPTN-IT1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,1,0
+NPTN-IT1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+NRON,Acquired Immunodeficiency Syndrome,0,1,RNADisease v4.0,mesh,1,0
+NRON,Urinary Bladder Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+NRON,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+NRON,Heart Failure,1,1,RNADisease v4.0,mesh,1,0
+NRON,HIV,0,1,RNADisease v4.0,mesh,1,0
+PANDAR,Glioma,1,0,,,0,0
+PANDAR,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,3,0
+PANDAR,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+PANDAR,Lymphoma,1,0,,,0,0
+PANDAR,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+PANDAR,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+PANDAR,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PANDAR,Alzheimer Disease,1,0,,,0,0
+PANDAR,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PANDAR,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PANDAR,Huntington Disease,1,0,,,0,0
+PANDAR,Lung Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+PANDAR,Breast Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+PANDAR,Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+PANDAR,Melanoma,1,1,RNADisease v4.0,mesh,1,0
+PANDAR,Schizophrenia,1,0,,,0,0
+PANDAR,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,3,0
+PANDAR,Neuroblastoma,1,0,,,0,0
+PANDAR,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+PANDAR,Osteosarcoma,0,1,RNADisease v4.0,mesh,2,0
+PANDAR,Retinoblastoma,0,1,RNADisease v4.0,mesh,2,0
+PANDAR,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,3,0
+PANDAR,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,1,0
+PANDAR,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+PANDAR,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+PANDAR,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+PANDAR,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,1,0
+PCA3,Glioma,1,0,,,0,0
+PCA3,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+PCA3,Urinary Bladder Neoplasms,1,0,,,0,0
+PCA3,Lymphoma,1,0,,,0,0
+PCA3,Stomach Neoplasms,1,0,,,0,0
+PCA3,Thyroid Neoplasms,1,0,,,0,0
+PCA3,Uterine Cervical Neoplasms,1,0,,,0,0
+PCA3,Alzheimer Disease,1,1,RNADisease v4.0,mesh,2,0
+PCA3,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PCA3,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,49,0
+PCA3,Huntington Disease,1,0,,,0,0
+PCA3,Breast Neoplasms,1,0,,,0,0
+PCA3,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PCA3,Melanoma,1,0,,,0,0
+PCA3,Schizophrenia,1,0,,,0,0
+PCA3,"Carcinoma, Hepatocellular",1,0,,,0,0
+PCA3,Neuroblastoma,1,0,,,0,0
+PCA3,Colorectal Neoplasms,1,0,,,0,0
+PCA3,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+PCA3,Wilms Tumor,1,0,,,0,0
+PCA3,"Diabetes Mellitus, Type 2",1,0,,,0,0
+PCA3,Periodontitis,0,1,RNADisease v4.0,mesh,1,0
+PCA3,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+PCA3,Choriocarcinoma,0,1,RNADisease v4.0,mesh,1,0
+PCA3,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,1,0
+PCA3,Parkinson Disease,1,1,RNADisease v4.0,mesh,1,0
+PCAT1,Glioma,1,1,RNADisease v4.0,mesh,1,0
+PCAT1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,6,0
+PCAT1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+PCAT1,Lymphoma,1,0,,,0,0
+PCAT1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+PCAT1,Thyroid Neoplasms,1,0,,,0,0
+PCAT1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PCAT1,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+PCAT1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,26,0
+PCAT1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PCAT1,Breast Neoplasms,0,1,RNADisease v4.0,mesh,4,0
+PCAT1,Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+PCAT1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,4,0
+PCAT1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+PCAT1,Osteosarcoma,0,1,RNADisease v4.0,mesh,3,0
+PCAT1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,1,0
+PCAT1,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+PCAT1,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+PCAT1,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Endometriosis,0,1,RNADisease v4.0,mesh,1,0
+PCAT1,"Depressive Disorder, Major",0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Multiple Myeloma,0,1,RNADisease v4.0,mesh,4,0
+PCAT1,Osteoarthritis,0,1,RNADisease v4.0,mesh,1,0
+PCAT1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+PCAT1,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,1,0
+PCAT1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+PCAT1,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,2,0
+PCAT1,Prostatic Hyperplasia,0,1,RNADisease v4.0,mesh,1,0
+PDZRN3-AS1,Glioma,1,0,,,0,0
+PDZRN3-AS1,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+PDZRN3-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Lymphoma,1,0,,,0,0
+PDZRN3-AS1,Stomach Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Thyroid Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Uterine Cervical Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Alzheimer Disease,1,0,,,0,0
+PDZRN3-AS1,Ovarian Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Prostatic Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Huntington Disease,1,0,,,0,0
+PDZRN3-AS1,Lung Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Breast Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Neoplasms,1,0,,,0,0
+PDZRN3-AS1,Schizophrenia,1,0,,,0,0
+PDZRN3-AS1,"Carcinoma, Hepatocellular",1,0,,,0,0
+PDZRN3-AS1,Neuroblastoma,1,0,,,0,0
+PDZRN3-AS1,Colorectal Neoplasms,1,0,,,0,0
+PDZRN3-AS1,"Diabetes Mellitus, Type 2",1,1,RNADisease v4.0,mesh,1,0
+PDZRN3-AS1,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+PINK1-AS,Glioma,1,0,,,0,0
+PINK1-AS,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+PINK1-AS,Urinary Bladder Neoplasms,1,0,,,0,0
+PINK1-AS,Lymphoma,1,0,,,0,0
+PINK1-AS,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PINK1-AS,Thyroid Neoplasms,1,0,,,0,0
+PINK1-AS,Uterine Cervical Neoplasms,1,0,,,0,0
+PINK1-AS,Breast Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+PINK1-AS,Diabetes Mellitus,0,1,RNADisease v4.0,mesh,1,0
+PINK1-AS,Parkinson Disease,1,1,RNADisease v4.0,mesh,1,0
+PINK1-AS,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,1,0
+PRINS,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PRINS,Breast Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+PRINS,Colorectal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+PRINS,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+PRINS,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,2,0
+PRINS,Psoriasis,1,1,RNADisease v4.0,mesh,5,0
+PSORS1C3,Glioma,1,0,,,0,0
+PSORS1C3,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+PSORS1C3,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+PSORS1C3,Lymphoma,1,0,,,0,0
+PSORS1C3,Stomach Neoplasms,1,0,,,0,0
+PSORS1C3,Thyroid Neoplasms,1,0,,,0,0
+PSORS1C3,Uterine Cervical Neoplasms,1,0,,,0,0
+PSORS1C3,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+PSORS1C3,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,1,0
+PSORS1C3,Psoriasis,1,1,RNADisease v4.0,mesh,2,0
+PTENP1,Stomach Neoplasms,1,0,,,0,0
+PTENP1,Prostatic Neoplasms,1,0,,,0,0
+PTENP1,Neoplasms,1,0,,,0,0
+PTENP1,"Carcinoma, Hepatocellular",1,0,,,0,0
+PTENP1,Endometrial Neoplasms,1,0,,,0,0
+PTENP1,"Carcinoma, Renal Cell",1,0,,,0,0
+PVT1,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+PVT1,Glioma,1,1,RNADisease v4.0,mesh,16,0
+PVT1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,17,0
+PVT1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+PVT1,Lymphoma,1,1,RNADisease v4.0,mesh,2,0
+PVT1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,22,0
+PVT1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+PVT1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+PVT1,Alzheimer Disease,1,0,,,0,0
+PVT1,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,6,0
+PVT1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+PVT1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,13,0
+PVT1,Huntington Disease,1,0,,,0,0
+PVT1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+PVT1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,17,0
+PVT1,Neoplasms,1,1,RNADisease v4.0,mesh,8,0
+PVT1,Melanoma,1,1,RNADisease v4.0,mesh,5,0
+PVT1,Schizophrenia,1,0,,,0,0
+PVT1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,17,0
+PVT1,Neuroblastoma,1,1,RNADisease v4.0,mesh,1,0
+PVT1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,21,0
+PVT1,Osteosarcoma,1,1,RNADisease v4.0,mesh,8,0
+PVT1,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+PVT1,Retinoblastoma,0,1,RNADisease v4.0,mesh,1,0
+PVT1,"Carcinoma, Squamous Cell",0,1,RNADisease v4.0,mesh,1,0
+PVT1,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Astrocytoma,1,0,,,0,0
+PVT1,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+PVT1,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+PVT1,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,9,0
+PVT1,"Diabetes Mellitus, Type 2",1,1,RNADisease v4.0,mesh,3,0
+PVT1,Gallbladder Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+PVT1,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,5,0
+PVT1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,12,0
+PVT1,Leukemia,0,1,RNADisease v4.0,mesh,2,0
+PVT1,Atherosclerosis,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Coronary Artery Disease,0,1,RNADisease v4.0,doid;mesh,3,0
+PVT1,Myocardial Infarction,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Diabetes Mellitus,1,1,RNADisease v4.0,mesh,2,0
+PVT1,Precursor Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Kidney Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+PVT1,"Lymphoma, B-Cell",1,1,RNADisease v4.0,mesh,1,0
+PVT1,Multiple Myeloma,1,1,RNADisease v4.0,mesh,5,0
+PVT1,"Lupus Erythematosus, Systemic",0,1,RNADisease v4.0,mesh,1,0
+PVT1,Osteoarthritis,0,1,RNADisease v4.0,mesh,4,0
+PVT1,Liver Cirrhosis,0,1,RNADisease v4.0,mesh,1,0
+PVT1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+PVT1,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,2,0
+PVT1,Prader-Willi Syndrome,1,0,,,0,0
+PVT1,Adenocarcinoma,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,4,0
+PVT1,Pituitary Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+PVT1,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,2,0
+PVT1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,5,0
+PVT1,Sjogren's Syndrome,0,1,RNADisease v4.0,mesh,1,0
+PVT1,"Diabetes Mellitus, Type 1",1,1,RNADisease v4.0,mesh,1,0
+PVT1,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+PVT1,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,1,0
+PVT1,Diabetic Nephropathies,1,1,RNADisease v4.0,mesh,1,0
+PVT1,Plasmacytoma,1,1,RNADisease v4.0,mesh,1,0
+PVT1,Hodgkin Disease,1,1,RNADisease v4.0,mesh,1,0
+PVT1,Burkitt Lymphoma,1,1,RNADisease v4.0,mesh,2,0
+PVT1,Cleft Lip,1,1,RNADisease v4.0,mesh,1,0
+PVT1,Cardiomegaly,1,1,RNADisease v4.0,mesh,1,0
+PVT1,"Leukemia, Promyelocytic, Acute",1,1,RNADisease v4.0,mesh,3,0
+PVT1,Asthma,1,1,RNADisease v4.0,mesh,2,0
+PVT1,"Multiple Sclerosis, Relapsing-Remitting",0,1,RNADisease v4.0,mesh,1,0
+PVT1,Hepatoblastoma,0,1,RNADisease v4.0,mesh,1,0
+PVT1,"Renal Insufficiency, Chronic",0,1,RNADisease v4.0,doid,1,0
+RMST,Glioma,1,1,RNADisease v4.0,mesh,1,0
+RMST,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+RMST,Urinary Bladder Neoplasms,1,0,,,0,0
+RMST,Lymphoma,1,0,,,0,0
+RMST,Stomach Neoplasms,1,0,,,0,0
+RMST,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+RMST,Uterine Cervical Neoplasms,1,0,,,0,0
+RMST,Alzheimer Disease,1,0,,,0,0
+RMST,Ovarian Neoplasms,1,0,,,0,0
+RMST,Prostatic Neoplasms,1,0,,,0,0
+RMST,Huntington Disease,1,0,,,0,0
+RMST,Lung Neoplasms,1,0,,,0,0
+RMST,Breast Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+RMST,Neoplasms,1,0,,,0,0
+RMST,Melanoma,1,1,RNADisease v4.0,mesh,1,0
+RMST,Schizophrenia,1,0,,,0,0
+RMST,"Carcinoma, Hepatocellular",1,0,,,0,0
+RMST,Neuroblastoma,1,0,,,0,0
+RMST,Colorectal Neoplasms,1,0,,,0,0
+RMST,Wilms Tumor,0,1,RNADisease v4.0,mesh,2,0
+RMST,"Diabetes Mellitus, Type 2",1,0,,,0,0
+RMST,Periodontitis,0,1,RNADisease v4.0,mesh,1,0
+RMST,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,1,0
+RMST,Rhabdomyosarcoma,1,1,RNADisease v4.0,mesh,1,0
+RMST,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+RRP1B,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+RRP1B,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+RRP1B,Spinocerebellar Ataxias,0,1,RNADisease v4.0,mesh,4,0
+SCAANT1,Spinocerebellar Ataxias,1,1,RNADisease v4.0,mesh,5,0
+SNHG11,Glioma,1,1,RNADisease v4.0,mesh,1,0
+SNHG11,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+SNHG11,Urinary Bladder Neoplasms,1,0,,,0,0
+SNHG11,Lymphoma,1,0,,,0,0
+SNHG11,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG11,Thyroid Neoplasms,1,0,,,0,0
+SNHG11,Uterine Cervical Neoplasms,1,0,,,0,0
+SNHG11,Alzheimer Disease,1,0,,,0,0
+SNHG11,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SNHG11,Ovarian Neoplasms,1,0,,,0,0
+SNHG11,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG11,Huntington Disease,1,0,,,0,0
+SNHG11,Lung Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SNHG11,Breast Neoplasms,1,0,,,0,0
+SNHG11,Neoplasms,1,0,,,0,0
+SNHG11,Melanoma,1,0,,,0,0
+SNHG11,Schizophrenia,1,0,,,0,0
+SNHG11,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,3,0
+SNHG11,Neuroblastoma,1,0,,,0,0
+SNHG11,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+SNHG11,Osteosarcoma,1,0,,,0,0
+SNHG11,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+SNHG11,Obesity,1,1,RNADisease v4.0,mesh,1,0
+SNHG16,Glioma,0,1,RNADisease v4.0,mesh,8,0
+SNHG16,"Carcinoma, Non-Small-Cell Lung",0,1,RNADisease v4.0,mesh,5,0
+SNHG16,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,12,0
+SNHG16,Lymphoma,1,1,RNADisease v4.0,mesh,1,0
+SNHG16,Stomach Neoplasms,0,1,RNADisease v4.0,mesh,6,0
+SNHG16,Uterine Cervical Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+SNHG16,Alzheimer Disease,1,0,,,0,0
+SNHG16,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+SNHG16,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SNHG16,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SNHG16,Huntington Disease,1,0,,,0,0
+SNHG16,Lung Neoplasms,1,0,,,0,0
+SNHG16,Breast Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+SNHG16,Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG16,Melanoma,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,15,0
+SNHG16,Neuroblastoma,1,1,RNADisease v4.0,doid;mesh,7,0
+SNHG16,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+SNHG16,Osteosarcoma,1,1,RNADisease v4.0,mesh,7,0
+SNHG16,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+SNHG16,Retinoblastoma,0,1,RNADisease v4.0,mesh,3,0
+SNHG16,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,3,0
+SNHG16,Wilms Tumor,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,5,0
+SNHG16,Leukemia,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Atherosclerosis,0,1,RNADisease v4.0,mesh,2,0
+SNHG16,Coronary Artery Disease,0,1,RNADisease v4.0,doid,1,0
+SNHG16,Precursor Cell Lymphoblastic Leukemia-Lymphoma,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,"Depressive Disorder, Major",0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Osteoarthritis,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+SNHG16,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,2,0
+SNHG16,Hemangioma,0,1,RNADisease v4.0,mesh,1,0
+SNHG16,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,2,0
+SNHG16,Cardiomegaly,0,1,RNADisease v4.0,mesh,1,0
+SNHG3,Glioma,1,1,RNADisease v4.0,mesh,1,0
+SNHG3,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,4,0
+SNHG3,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG3,Lymphoma,1,0,,,0,0
+SNHG3,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG3,Thyroid Neoplasms,1,0,,,0,0
+SNHG3,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG3,Alzheimer Disease,1,1,RNADisease v4.0,mesh,2,0
+SNHG3,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SNHG3,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+SNHG3,Huntington Disease,1,0,,,0,0
+SNHG3,Breast Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+SNHG3,Neoplasms,1,0,,,0,0
+SNHG3,Melanoma,1,0,,,0,0
+SNHG3,Schizophrenia,1,0,,,0,0
+SNHG3,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,9,0
+SNHG3,Neuroblastoma,1,0,,,0,0
+SNHG3,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+SNHG3,Osteosarcoma,0,1,RNADisease v4.0,mesh,3,0
+SNHG3,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+SNHG3,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+SNHG3,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+SNHG3,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,2,0
+SNHG3,Liver Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+SNHG3,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,1,0
+SNHG3,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,2,0
+SNHG4,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+SNHG4,Glioma,1,0,,,0,0
+SNHG4,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+SNHG4,Urinary Bladder Neoplasms,1,0,,,0,0
+SNHG4,Lymphoma,1,0,,,0,0
+SNHG4,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SNHG4,Thyroid Neoplasms,1,0,,,0,0
+SNHG4,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG4,Alzheimer Disease,1,0,,,0,0
+SNHG4,Ovarian Neoplasms,1,0,,,0,0
+SNHG4,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG4,Huntington Disease,1,0,,,0,0
+SNHG4,Lung Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG4,Breast Neoplasms,1,0,,,0,0
+SNHG4,Neoplasms,1,0,,,0,0
+SNHG4,Melanoma,1,0,,,0,0
+SNHG4,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+SNHG4,Neuroblastoma,0,1,RNADisease v4.0,mesh,1,0
+SNHG4,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SNHG4,Osteosarcoma,1,1,RNADisease v4.0,mesh,2,0
+SNHG4,Glioblastoma,1,1,RNADisease v4.0,mesh,2,0
+SNHG4,Astrocytoma,1,0,,,0,0
+SNHG4,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+SNHG4,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SNHG4,Myelodysplastic Syndromes,1,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+SOX2-OT,Glioma,1,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,8,0
+SOX2-OT,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,Lymphoma,1,0,,,0,0
+SOX2-OT,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+SOX2-OT,Thyroid Neoplasms,1,0,,,0,0
+SOX2-OT,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,Alzheimer Disease,1,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,Huntington Disease,1,0,,,0,0
+SOX2-OT,Lung Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+SOX2-OT,Breast Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+SOX2-OT,Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,Melanoma,1,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Schizophrenia,1,0,,,0,0
+SOX2-OT,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,3,0
+SOX2-OT,Neuroblastoma,1,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,Osteosarcoma,1,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,3,0
+SOX2-OT,Glioblastoma,0,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,Astrocytoma,1,0,,,0,0
+SOX2-OT,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+SOX2-OT,Myocardial Infarction,0,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Multiple Myeloma,0,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Retinal Degeneration,1,1,RNADisease v4.0,mesh,1,0
+SOX2-OT,Syndrome,1,1,RNADisease v4.0,mesh,1,0
+SPRY4-IT1,Glioma,1,1,RNADisease v4.0,mesh,5,0
+SPRY4-IT1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,5,0
+SPRY4-IT1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+SPRY4-IT1,Lymphoma,1,0,,,0,0
+SPRY4-IT1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+SPRY4-IT1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SPRY4-IT1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,Ovarian Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+SPRY4-IT1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+SPRY4-IT1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+SPRY4-IT1,Neoplasms,0,1,RNADisease v4.0,mesh,3,0
+SPRY4-IT1,Melanoma,1,1,RNADisease v4.0,mesh,10,0
+SPRY4-IT1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,6,0
+SPRY4-IT1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+SPRY4-IT1,Osteosarcoma,0,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,4,0
+SPRY4-IT1,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,Gallbladder Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SPRY4-IT1,Kidney Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SPRY4-IT1,Pre-Eclampsia,1,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+SPRY4-IT1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+SPRY4-IT1,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,1,0
+SRA1,Uterine Cervical Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+SRA1,"Cardiomyopathy, Dilated",1,1,RNADisease v4.0,mesh,1,0
+SRA1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+SRA1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+SRA1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,11,0
+SRA1,Melanoma,1,0,,,0,0
+SRA1,"Carcinoma, Hepatocellular",0,1,RNADisease v4.0,mesh,1,0
+SRA1,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+SRA1,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+SRA1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,1,0
+SRA1,Uterine Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+SRA1,Cardiomyopathies,1,1,RNADisease v4.0,mesh,1,0
+TCL6,Glioma,1,0,,,0,0
+TCL6,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+TCL6,Urinary Bladder Neoplasms,1,0,,,0,0
+TCL6,Lymphoma,1,1,RNADisease v4.0,mesh,1,0
+TCL6,Stomach Neoplasms,1,0,,,0,0
+TCL6,Thyroid Neoplasms,1,0,,,0,0
+TCL6,Uterine Cervical Neoplasms,1,0,,,0,0
+TCL6,Alzheimer Disease,1,0,,,0,0
+TCL6,Ovarian Neoplasms,1,0,,,0,0
+TCL6,Prostatic Neoplasms,1,0,,,0,0
+TCL6,Huntington Disease,1,0,,,0,0
+TCL6,Breast Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+TCL6,Neoplasms,1,0,,,0,0
+TCL6,Melanoma,1,0,,,0,0
+TCL6,Schizophrenia,1,0,,,0,0
+TCL6,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,2,0
+TCL6,Neuroblastoma,1,0,,,0,0
+TCL6,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+TCL6,Retinoblastoma,0,1,RNADisease v4.0,mesh,1,0
+TCL6,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,4,0
+TCL6,Wilms Tumor,1,0,,,0,0
+TCL6,"Diabetes Mellitus, Type 2",1,0,,,0,0
+TCL6,Leukemia,0,1,RNADisease v4.0,mesh,2,0
+TCL6,Periodontitis,0,1,RNADisease v4.0,mesh,1,0
+TCL6,"Leukemia, T-Cell",0,1,RNADisease v4.0,doid,1,0
+TCL6,Liver Cirrhosis,0,1,RNADisease v4.0,mesh,1,0
+TCL6,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+TCL6,Precursor T-Cell Lymphoblastic Leukemia-Lymphoma,1,1,RNADisease v4.0,mesh,1,0
+TDRG1,Glioma,1,0,,,0,0
+TDRG1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+TDRG1,Urinary Bladder Neoplasms,1,0,,,0,0
+TDRG1,Lymphoma,1,0,,,0,0
+TDRG1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+TDRG1,Thyroid Neoplasms,1,0,,,0,0
+TDRG1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+TDRG1,Alzheimer Disease,1,0,,,0,0
+TDRG1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+TDRG1,Prostatic Neoplasms,1,0,,,0,0
+TDRG1,Huntington Disease,1,0,,,0,0
+TDRG1,Breast Neoplasms,1,0,,,0,0
+TDRG1,Neoplasms,1,0,,,0,0
+TDRG1,Melanoma,1,0,,,0,0
+TDRG1,Schizophrenia,1,0,,,0,0
+TDRG1,"Carcinoma, Hepatocellular",1,0,,,0,0
+TDRG1,Neuroblastoma,1,0,,,0,0
+TDRG1,Colorectal Neoplasms,1,0,,,0,0
+TDRG1,Osteosarcoma,0,1,RNADisease v4.0,mesh,1,0
+TDRG1,Testicular Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+TDRG1,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+TDRG1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,1,0
+TDRG1,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+TDRG1,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,2,0
+TDRG1,Diabetic Retinopathy,0,1,RNADisease v4.0,mesh,1,0
+TDRG1,"Anemia, Aplastic",1,1,RNADisease v4.0,mesh,1,0
+TERC,Glioma,1,0,,,0,0
+TERC,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,1,0
+TERC,Urinary Bladder Neoplasms,1,0,,,0,0
+TERC,Lymphoma,1,0,,,0,0
+TERC,Stomach Neoplasms,1,0,,,0,0
+TERC,Thyroid Neoplasms,1,0,,,0,0
+TERC,Uterine Cervical Neoplasms,1,0,,,0,0
+TERC,Alzheimer Disease,1,0,,,0,0
+TERC,Ovarian Neoplasms,1,0,,,0,0
+TERC,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+TERC,Huntington Disease,1,0,,,0,0
+TERC,Lung Neoplasms,1,0,,,0,0
+TERC,Breast Neoplasms,1,0,,,0,0
+TERC,Neoplasms,1,0,,,0,0
+TERC,"Carcinoma, Hepatocellular",1,0,,,0,0
+TERC,Colorectal Neoplasms,1,0,,,0,0
+TERC,Osteosarcoma,1,0,,,0,0
+TERC,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+TERC,Dyskeratosis Congenita,1,1,RNADisease v4.0,mesh,1,0
+TRAF3IP2-AS1,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+TRAF3IP2-AS1,Glioma,1,0,,,0,0
+TRAF3IP2-AS1,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+TRAF3IP2-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Lymphoma,1,0,,,0,0
+TRAF3IP2-AS1,Stomach Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Thyroid Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Uterine Cervical Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Alzheimer Disease,1,0,,,0,0
+TRAF3IP2-AS1,Ovarian Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Prostatic Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Huntington Disease,1,0,,,0,0
+TRAF3IP2-AS1,Lung Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Breast Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Schizophrenia,1,1,RNADisease v4.0,mesh,1,0
+TRAF3IP2-AS1,"Carcinoma, Hepatocellular",1,0,,,0,0
+TRAF3IP2-AS1,Neuroblastoma,1,0,,,0,0
+TRAF3IP2-AS1,Colorectal Neoplasms,1,0,,,0,0
+TRAF3IP2-AS1,Astrocytoma,1,0,,,0,0
+TUG1,Glioma,1,1,RNADisease v4.0,mesh,8,0
+TUG1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,5,0
+TUG1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,13,0
+TUG1,Lymphoma,1,1,RNADisease v4.0,mesh,1,0
+TUG1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+TUG1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+TUG1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+TUG1,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+TUG1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+TUG1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+TUG1,Huntington Disease,1,1,RNADisease v4.0,mesh,2,0
+TUG1,Breast Neoplasms,0,1,RNADisease v4.0,mesh,6,0
+TUG1,Neoplasms,0,1,RNADisease v4.0,mesh,5,0
+TUG1,Melanoma,0,1,RNADisease v4.0,mesh,3,0
+TUG1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,8,0
+TUG1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+TUG1,Osteosarcoma,1,1,RNADisease v4.0,mesh,20,0
+TUG1,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+TUG1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,2,0
+TUG1,Glioblastoma,1,1,RNADisease v4.0,mesh,2,0
+TUG1,Endometrial Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+TUG1,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,5,0
+TUG1,Gallbladder Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+TUG1,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,4,0
+TUG1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,4,0
+TUG1,Glaucoma,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Atherosclerosis,0,1,RNADisease v4.0,mesh,5,0
+TUG1,Periodontitis,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Diabetes Mellitus,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Hypertension,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Autism Spectrum Disorder,0,1,RNADisease v4.0,mesh,1,0
+TUG1,"Lymphoma, B-Cell",1,1,RNADisease v4.0,mesh,2,0
+TUG1,Multiple Myeloma,1,1,RNADisease v4.0,mesh,3,0
+TUG1,"Lupus Erythematosus, Systemic",0,1,RNADisease v4.0,mesh,1,0
+TUG1,Osteoarthritis,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Liver Cirrhosis,0,1,RNADisease v4.0,mesh,1,0
+TUG1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,3,0
+TUG1,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,3,0
+TUG1,Liver Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+TUG1,Obesity,0,1,RNADisease v4.0,mesh,1,0
+TUG1,"Colitis, Ulcerative",0,1,RNADisease v4.0,mesh,1,0
+TUG1,Diabetic Cardiomyopathies,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,4,0
+TUG1,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,3,0
+TUG1,Cardiomegaly,0,1,RNADisease v4.0,mesh,1,0
+TUG1,Asthma,0,1,RNADisease v4.0,mesh,1,0
+TUG1,"Multiple Sclerosis, Relapsing-Remitting",1,1,RNADisease v4.0,mesh,1,0
+TUG1,Hepatoblastoma,1,1,RNADisease v4.0,mesh,2,0
+TUG1,"Renal Insufficiency, Chronic",1,1,RNADisease v4.0,doid,1,0
+UCA1,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+UCA1,Glioma,0,1,RNADisease v4.0,mesh,12,0
+UCA1,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,9,0
+UCA1,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,41,0
+UCA1,Lymphoma,1,0,,,0,0
+UCA1,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,31,0
+UCA1,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,5,0
+UCA1,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,12,0
+UCA1,Alzheimer Disease,1,0,,,0,0
+UCA1,Colonic Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+UCA1,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,13,0
+UCA1,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+UCA1,Huntington Disease,1,0,,,0,0
+UCA1,Lung Neoplasms,1,1,RNADisease v4.0,mesh,12,0
+UCA1,Breast Neoplasms,1,1,RNADisease v4.0,mesh,28,0
+UCA1,Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+UCA1,Melanoma,1,1,RNADisease v4.0,mesh,8,0
+UCA1,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,23,0
+UCA1,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,24,0
+UCA1,Osteosarcoma,1,1,RNADisease v4.0,mesh,8,0
+UCA1,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,4,0
+UCA1,Retinoblastoma,0,1,RNADisease v4.0,mesh,1,0
+UCA1,"Carcinoma, Squamous Cell",1,1,RNADisease v4.0,mesh,3,0
+UCA1,Glioblastoma,0,1,RNADisease v4.0,mesh,1,0
+UCA1,Astrocytoma,1,0,,,0,0
+UCA1,Esophageal Neoplasms,1,1,RNADisease v4.0,mesh,7,0
+UCA1,Tongue Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+UCA1,Endometrial Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+UCA1,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,5,0
+UCA1,Gallbladder Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+UCA1,"Leukemia, Myeloid, Acute",1,1,RNADisease v4.0,mesh,6,0
+UCA1,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,3,0
+UCA1,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+UCA1,Leukemia,0,1,RNADisease v4.0,mesh,1,0
+UCA1,Atherosclerosis,0,1,RNADisease v4.0,mesh,3,0
+UCA1,Medulloblastoma,0,1,RNADisease v4.0,mesh,2,0
+UCA1,Kidney Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+UCA1,Multiple Myeloma,0,1,RNADisease v4.0,mesh,4,0
+UCA1,Osteoarthritis,0,1,RNADisease v4.0,mesh,1,0
+UCA1,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,2,0
+UCA1,Pre-Eclampsia,0,1,RNADisease v4.0,mesh,1,0
+UCA1,Liver Neoplasms,1,1,RNADisease v4.0,mesh,13,0
+UCA1,Adrenocortical Carcinoma,0,1,RNADisease v4.0,mesh,2,0
+UCA1,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,2,0
+UCA1,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",0,1,RNADisease v4.0,mesh,1,0
+UCA1,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+UCA1,"Colitis, Ulcerative",0,1,RNADisease v4.0,mesh,1,0
+UCA1,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,11,0
+UCA1,Hemangioma,0,1,RNADisease v4.0,mesh,1,0
+UCA1,Psoriasis,0,1,RNADisease v4.0,mesh,1,0
+UCA1,Prostatic Hyperplasia,1,1,RNADisease v4.0,mesh,1,0
+UCA1,Lithiasis,1,1,RNADisease v4.0,mesh,1,0
+UCA1,"Epilepsy, Temporal Lobe",1,1,RNADisease v4.0,mesh,1,0
+WRAP53,Neoplasms,1,1,RNADisease v4.0,mesh,2,0
+WRAP53,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+WRAP53,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+WRAP53,Dyskeratosis Congenita,1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Acquired Immunodeficiency Syndrome,1,0,,,0,0
+WT1-AS,Glioma,1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,2,0
+WT1-AS,Urinary Bladder Neoplasms,1,0,,,0,0
+WT1-AS,Lymphoma,1,0,,,0,0
+WT1-AS,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Thyroid Neoplasms,1,0,,,0,0
+WT1-AS,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+WT1-AS,Alzheimer Disease,1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Ovarian Neoplasms,1,0,,,0,0
+WT1-AS,Prostatic Neoplasms,1,0,,,0,0
+WT1-AS,Huntington Disease,1,0,,,0,0
+WT1-AS,Lung Neoplasms,1,0,,,0,0
+WT1-AS,Breast Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Neoplasms,1,0,,,0,0
+WT1-AS,Melanoma,1,0,,,0,0
+WT1-AS,Schizophrenia,1,0,,,0,0
+WT1-AS,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Neuroblastoma,1,0,,,0,0
+WT1-AS,Colorectal Neoplasms,1,0,,,0,0
+WT1-AS,Osteosarcoma,1,0,,,0,0
+WT1-AS,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,1,0
+WT1-AS,"Carcinoma, Renal Cell",0,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Wilms Tumor,1,1,RNADisease v4.0,mesh,4,0
+WT1-AS,"Leukemia, Myeloid, Acute",1,1,RNADisease v4.0,mesh,4,0
+WT1-AS,Pancreatic Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Primary Myelofibrosis,1,1,RNADisease v4.0,mesh,1,0
+WT1-AS,Liver Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+WT1-AS,"Carcinoma, Endometrioid",0,1,RNADisease v4.0,mesh,1,0
+XIST,Glioma,1,1,RNADisease v4.0,mesh,10,0
+XIST,"Carcinoma, Non-Small-Cell Lung",1,1,RNADisease v4.0,mesh,17,0
+XIST,Urinary Bladder Neoplasms,1,1,RNADisease v4.0,mesh,9,0
+XIST,Lymphoma,1,0,,,0,0
+XIST,Stomach Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+XIST,Thyroid Neoplasms,1,1,RNADisease v4.0,mesh,1,0
+XIST,Uterine Cervical Neoplasms,1,1,RNADisease v4.0,mesh,4,0
+XIST,"Cardiomyopathy, Dilated",0,1,RNADisease v4.0,mesh,2,0
+XIST,Alzheimer Disease,1,1,RNADisease v4.0,mesh,1,0
+XIST,Colonic Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+XIST,Ovarian Neoplasms,1,1,RNADisease v4.0,mesh,10,0
+XIST,Prostatic Neoplasms,1,1,RNADisease v4.0,mesh,3,0
+XIST,Huntington Disease,1,0,,,0,0
+XIST,Lung Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+XIST,Breast Neoplasms,1,1,RNADisease v4.0,mesh,16,0
+XIST,Neoplasms,1,1,RNADisease v4.0,mesh,6,0
+XIST,Melanoma,1,1,RNADisease v4.0,mesh,5,0
+XIST,Schizophrenia,1,0,,,0,0
+XIST,"Carcinoma, Hepatocellular",1,1,RNADisease v4.0,mesh,12,0
+XIST,Neuroblastoma,1,1,RNADisease v4.0,mesh,2,0
+XIST,Colorectal Neoplasms,1,1,RNADisease v4.0,mesh,16,0
+XIST,Osteosarcoma,0,1,RNADisease v4.0,mesh,14,0
+XIST,"Thyroid Cancer, Papillary",0,1,RNADisease v4.0,mesh,2,0
+XIST,Retinoblastoma,0,1,RNADisease v4.0,mesh,10,0
+XIST,Glioblastoma,1,1,RNADisease v4.0,mesh,6,0
+XIST,Esophageal Neoplasms,0,1,RNADisease v4.0,mesh,1,0
+XIST,Aging,0,1,RNADisease v4.0,mesh,1,0
+XIST,Testicular Neoplasms,0,1,RNADisease v4.0,mesh,2,0
+XIST,"Carcinoma, Renal Cell",1,1,RNADisease v4.0,mesh,2,0
+XIST,Wilms Tumor,0,1,RNADisease v4.0,mesh,1,0
+XIST,"Diabetes Mellitus, Type 2",0,1,RNADisease v4.0,mesh,1,0
+XIST,"Leukemia, Myeloid, Acute",0,1,RNADisease v4.0,mesh,1,0
+XIST,Adenocarcinoma of Lung,0,1,RNADisease v4.0,mesh,3,0
+XIST,Pancreatic Neoplasms,0,1,RNADisease v4.0,mesh,7,0
+XIST,Leukemia,0,1,RNADisease v4.0,mesh,1,0
+XIST,Atherosclerosis,0,1,RNADisease v4.0,mesh,4,0
+XIST,Endometriosis,0,1,RNADisease v4.0,mesh,1,0
+XIST,Coronary Artery Disease,0,1,RNADisease v4.0,mesh,1,0
+XIST,Myocardial Infarction,0,1,RNADisease v4.0,mesh,2,0
+XIST,Periodontitis,0,1,RNADisease v4.0,mesh,2,0
+XIST,Diabetes Mellitus,0,1,RNADisease v4.0,mesh,1,0
+XIST,Precursor Cell Lymphoblastic Leukemia-Lymphoma,1,1,RNADisease v4.0,mesh,1,0
+XIST,Heart Failure,0,1,RNADisease v4.0,mesh,1,0
+XIST,"Depressive Disorder, Major",0,1,RNADisease v4.0,mesh,1,0
+XIST,"Lupus Erythematosus, Systemic",0,1,RNADisease v4.0,mesh,3,0
+XIST,Osteoarthritis,0,1,RNADisease v4.0,mesh,7,0
+XIST,"Carcinoma, Ovarian Epithelial",0,1,RNADisease v4.0,mesh,2,0
+XIST,Liver Neoplasms,0,1,RNADisease v4.0,mesh,4,0
+XIST,"Arthritis, Rheumatoid",0,1,RNADisease v4.0,mesh,1,0
+XIST,Parkinson Disease,0,1,RNADisease v4.0,mesh,1,0
+XIST,Squamous Cell Carcinoma of Head and Neck,0,1,RNADisease v4.0,mesh,4,0
+XIST,Multiple Sclerosis,0,1,RNADisease v4.0,mesh,1,0
+XIST,Fibrosarcoma,0,1,RNADisease v4.0,mesh,1,0
+XIST,Hyperglycemia,0,1,RNADisease v4.0,mesh,1,0
+XIST,Metabolic Syndrome,0,1,RNADisease v4.0,mesh,1,0
+XIST,Psoriasis,0,1,RNADisease v4.0,mesh,1,0
+XIST,Hodgkin Disease,0,1,RNADisease v4.0,mesh,1,0
+XIST,Cardiomegaly,0,1,RNADisease v4.0,mesh,1,0
+XIST,Neurodegenerative Diseases,1,1,RNADisease v4.0,mesh,1,0
+XIST,Klinefelter Syndrome,1,1,RNADisease v4.0,mesh,2,0
+ZFAT-AS1,Glioma,1,1,RNADisease v4.0,mesh,1,0
+ZFAT-AS1,"Carcinoma, Non-Small-Cell Lung",1,0,,,0,0
+ZFAT-AS1,Urinary Bladder Neoplasms,1,0,,,0,0
+ZFAT-AS1,Lymphoma,1,0,,,0,0
+ZFAT-AS1,Stomach Neoplasms,1,0,,,0,0
+ZFAT-AS1,Thyroid Neoplasms,1,0,,,0,0
+ZFAT-AS1,Uterine Cervical Neoplasms,1,0,,,0,0

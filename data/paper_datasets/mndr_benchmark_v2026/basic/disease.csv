@@ -1,0 +1,191 @@
+name,doid,doid_mapping_rule
+Acquired Immunodeficiency Syndrome,DOID:635,do_name
+Glioma,DOID:5076,mesh_xref
+"Carcinoma, Non-Small-Cell Lung",DOID:3908,mesh_xref
+Urinary Bladder Neoplasms,DOID:11054,mesh_xref
+Lymphoma,DOID:0060058,do_name
+Stomach Neoplasms,DOID:10534,mesh_xref
+Thyroid Neoplasms,DOID:1781,mesh_xref
+Uterine Cervical Neoplasms,DOID:4362,mesh_xref
+"Cardiomyopathy, Dilated",DOID:12930,mesh_xref
+Alzheimer Disease,DOID:10652,do_exact_synonym
+Colonic Neoplasms,DOID:219,mesh_xref
+"Myositis, Inclusion Body",DOID:3429,mesh_xref
+Ovarian Neoplasms,DOID:2394,mesh_xref
+Prostatic Neoplasms,DOID:10283,mesh_xref
+Huntington Disease,DOID:12858,do_exact_synonym
+Lung Neoplasms,DOID:3683,mesh_xref
+Breast Neoplasms,DOID:1612,mesh_xref
+Neoplasms,DOID:162,mesh_xref
+Melanoma,DOID:1909,do_name
+Schizophrenia,DOID:5419,do_name
+"Carcinoma, Hepatocellular",DOID:684,mesh_xref
+Neuroblastoma,DOID:769,do_name
+Colorectal Neoplasms,DOID:0080199,mesh_xref
+Eosinophilic Esophagitis,DOID:13922,do_name
+Osteosarcoma,DOID:3347,do_name
+"Thyroid Cancer, Papillary",DOID:3969,mesh_xref
+Retinoblastoma,DOID:768,do_name
+"Carcinoma, Squamous Cell",DOID:1749,mesh_xref
+Glioblastoma,DOID:3068,do_name
+Astrocytoma,DOID:3078,mesh_xref
+Esophageal Neoplasms,DOID:5041,mesh_xref
+Tongue Neoplasms,DOID:8649,mesh_xref
+Aging,,unmapped
+Seizures,DOID:11832,mesh_xref
+Mental Disorders,DOID:150,mesh_xref
+Depression,DOID:1596,mesh_xref
+Testicular Neoplasms,DOID:2998,mesh_xref
+Endometrial Neoplasms,DOID:1380,mesh_xref
+"Carcinoma, Renal Cell",DOID:4450,mesh_xref
+Carcinoma,DOID:305,do_name
+Wilms Tumor,DOID:2154,mesh_xref
+"Diabetes Mellitus, Type 2",DOID:9352,mesh_xref
+Gallbladder Neoplasms,DOID:3121,mesh_xref
+"Leukemia, Myeloid, Acute",DOID:0081086,mesh_xref
+Adenocarcinoma of Lung,DOID:3910,mesh_xref
+Pancreatic Neoplasms,DOID:1793,mesh_xref
+"Intracranial Hemorrhage, Hypertensive",,unmapped
+Stroke,DOID:0051061,do_name
+"Stroke, Lacunar",,unmapped
+Peripheral Arterial Disease,DOID:0050830,mesh_xref
+"Glaucoma, Open-Angle",DOID:1067,mesh_xref
+Intracranial Aneurysm,DOID:10941,do_name
+Leukemia,DOID:1240,do_name
+Cardiovascular Diseases,DOID:1287,mesh_xref
+Carotid Stenosis,DOID:13001,do_name
+Glaucoma,DOID:1686,do_name
+Atherosclerosis,DOID:1936,do_name
+"Carcinoma, Basal Cell",DOID:2513,mesh_entry_term
+Endometriosis,DOID:289,do_name
+Coronary Artery Disease,DOID:3393,do_name
+Aortic Aneurysm,DOID:3627,do_name
+"Neurofibroma, Plexiform",DOID:5151,mesh_xref
+Myocardial Infarction,DOID:5844,do_name
+"Aortic Aneurysm, Abdominal",DOID:7693,mesh_xref
+Periodontitis,DOID:824,do_name
+Neurofibromatosis 1,DOID:0111253,do_name
+Diabetes Mellitus,DOID:9351,do_name
+Precursor Cell Lymphoblastic Leukemia-Lymphoma,DOID:0080147,mesh_entry_term
+Frailty,,unmapped
+Neurofibromatoses,DOID:8712,mesh_xref
+Primary Myelofibrosis,DOID:4971,do_exact_synonym
+Hypertension,DOID:10763,do_name
+Heart Failure,DOID:6000,mesh_xref
+Medulloblastoma,DOID:0050902,do_name
+"Leukemia, Lymphocytic, Chronic, B-Cell",DOID:1040,mesh_xref
+"Osteoporosis, Postmenopausal",,unmapped
+Bone Diseases,DOID:0080001,mesh_xref
+Bipolar Disorder,DOID:3312,do_name
+Panic Disorder,DOID:594,do_name
+DiGeorge Syndrome,DOID:11198,do_name
+Autism Spectrum Disorder,DOID:0060041,do_name
+"Depressive Disorder, Major",DOID:1470,mesh_entry_term
+Psychotic Disorders,DOID:11328,mesh_xref
+Mood Disorders,DOID:3324,mesh_xref
+"Leukemia, Lymphoid",DOID:1037,mesh_xref
+Kidney Neoplasms,DOID:263,mesh_xref
+"Lymphoma, B-Cell",DOID:707,mesh_xref
+"Leukemia, T-Cell",DOID:5603,mesh_xref
+Multiple Myeloma,DOID:9538,do_name
+"Lupus Erythematosus, Systemic",DOID:9074,do_exact_synonym
+"Lymphoma, Mantle-Cell",DOID:0050746,mesh_xref
+Osteoarthritis,DOID:8398,do_name
+Liver Cirrhosis,DOID:5082,do_name
+Head and Neck Neoplasms,DOID:11934,mesh_xref
+"Carcinoma, Ovarian Epithelial",,unmapped
+Hematopoiesis,,unmapped
+Hydatidiform Mole,DOID:3590,do_exact_synonym
+Marek Disease,,unmapped
+Neural Tube Defects,DOID:0080074,mesh_entry_term
+Pheochromocytoma,DOID:0050771,do_name
+Congenital Hyperinsulinism,DOID:0070219,mesh_entry_term
+Pre-Eclampsia,DOID:10591,do_name
+Prader-Willi Syndrome,DOID:11983,do_name
+Hyperprolactinemia,DOID:12700,do_name
+Silver-Russell Syndrome,DOID:14681,do_name
+Adenocarcinoma,DOID:299,do_name
+"Neoplasms, Germ Cell and Embryonal",DOID:2994,mesh_xref
+Meningioma,DOID:3565,do_name
+Liver Neoplasms,DOID:3571,mesh_xref
+Gestational Trophoblastic Disease,DOID:3590,mesh_xref
+Choriocarcinoma,DOID:3594,do_name
+Pituitary Neoplasms,DOID:1785,mesh_xref
+Adrenocortical Carcinoma,DOID:3948,do_name
+Trophoblastic Neoplasms,DOID:4085,mesh_xref
+Infertility,DOID:5223,do_name
+Beckwith-Wiedemann Syndrome,DOID:5572,do_name
+"Arthritis, Rheumatoid",DOID:7148,mesh_xref
+"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",DOID:8552,mesh_xref
+Polycythemia Vera,DOID:8997,do_name
+Hyperhomocysteinemia,DOID:9279,do_name
+Obesity,DOID:9970,do_name
+Fibrosis,DOID:5082,mesh_entry_term
+Rhabdomyosarcoma,DOID:3247,do_name
+Insulinoma,DOID:3892,do_name
+"Infarction, Middle Cerebral Artery",DOID:3525,mesh_xref
+"Carcinoma, Embryonal",DOID:3308,mesh_xref
+Parkinson Disease,DOID:14330,do_exact_synonym
+"Heart Defects, Congenital",DOID:1682,mesh_xref
+Pneumoconiosis,DOID:10316,do_name
+"Colitis, Ulcerative",DOID:8577,mesh_xref
+Diabetic Cardiomyopathies,,unmapped
+"Aortic Aneurysm, Thoracic",DOID:14004,mesh_xref
+Ependymoma,DOID:5075,mesh_xref
+Sarcoma,DOID:1115,do_name
+Heart Diseases,DOID:114,mesh_xref
+Hepatitis C,DOID:1883,do_name
+Squamous Cell Carcinoma of Head and Neck,DOID:0070664,mesh_xref
+Gastrointestinal Stromal Tumors,DOID:9253,mesh_xref
+Asthenozoospermia,,unmapped
+Cerebrovascular Disorders,DOID:6713,mesh_xref
+Multiple Sclerosis,DOID:2377,do_name
+Sjogren's Syndrome,DOID:12894,do_name
+"Thyroiditis, Autoimmune",DOID:7188,mesh_xref
+"Diabetes Mellitus, Type 1",DOID:9744,mesh_xref
+Narcolepsy,DOID:8986,do_name
+Fibroma,DOID:0050871,do_name
+Fibrosarcoma,DOID:3355,do_name
+Uterine Neoplasms,DOID:363,mesh_xref
+"Sarcoma, Endometrial Stromal",DOID:4226,mesh_xref
+"Carcinoma, Endometrioid",DOID:2871,mesh_xref
+Hyperglycemia,DOID:4195,do_name
+HIV,,unmapped
+"Vitreoretinopathy, Proliferative",DOID:9719,mesh_xref
+Congenital Microtia,,unmapped
+Retinal Degeneration,DOID:8466,do_name
+Amyotrophic Lateral Sclerosis,DOID:332,do_name
+Familial Primary Pulmonary Hypertension,DOID:14557,mesh_entry_term
+Hemangioma,DOID:255,do_name
+Heroin Dependence,DOID:9976,do_name
+Myelodysplastic Syndromes,DOID:0050908,mesh_xref
+Metabolic Syndrome,DOID:14221,mesh_xref
+"Purpura, Thrombocytopenic",,unmapped
+Liver Diseases,DOID:409,mesh_xref
+Substance-Related Disorders,DOID:302,mesh_xref
+Diabetic Retinopathy,DOID:8947,do_name
+Myopia,DOID:11830,do_name
+"Leukemia, Myeloid",DOID:8593,mesh_xref
+Syndrome,DOID:225,do_name
+Psoriasis,DOID:8893,do_name
+Diabetic Nephropathies,,unmapped
+Plasmacytoma,DOID:3721,do_name
+Hodgkin Disease,DOID:8567,do_exact_synonym
+Burkitt Lymphoma,DOID:8584,do_name
+Cleft Lip,DOID:9296,do_name
+Cardiomegaly,,unmapped
+"Leukemia, Promyelocytic, Acute",DOID:0060318,mesh_xref
+Asthma,DOID:2841,do_name
+Spinocerebellar Ataxias,DOID:0050957,mesh_xref
+Cardiomyopathies,DOID:0050700,do_exact_synonym
+Precursor T-Cell Lymphoblastic Leukemia-Lymphoma,,unmapped
+"Anemia, Aplastic",DOID:12449,mesh_xref
+Dyskeratosis Congenita,DOID:2729,do_name
+"Multiple Sclerosis, Relapsing-Remitting",DOID:2378,mesh_xref
+Hepatoblastoma,DOID:687,do_name
+"Renal Insufficiency, Chronic",DOID:784,mesh_entry_term
+Prostatic Hyperplasia,DOID:2883,mesh_xref
+Lithiasis,,unmapped
+"Epilepsy, Temporal Lobe",DOID:3328,do_exact_synonym
+Neurodegenerative Diseases,DOID:1289,mesh_xref
+Klinefelter Syndrome,DOID:1921,do_name

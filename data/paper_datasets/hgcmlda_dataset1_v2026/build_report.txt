@@ -1,0 +1,80 @@
+miRNA layer of the four MeSH-named published datasets (they ship no miRNAs), built from the public sources and with
+the name matching of our v2026 update of Fu and Zhou (old repo build_updated_datasets.py).
+
+miRNA nodes   (MIRNA_NODE_SOURCE) "public_databases" (default, since 2026-12-16): every miRNA family of the two
+              databases below, kept in a dataset when it has at least one link to its lncRNAs or diseases, as the Fu and
+              Zhou benchmarks hold the miRNAs their databases (starBase v2.0, HMDD v2.0 / v3.0) link to their lncRNAs or
+              diseases (Fu: 495 miRNAs, only 232 of them linked on both sides). "our_fu_and_zhou_mirnas" (the first
+              version): only the union of the miRNAs of our Fu (dataset1_v2026, 495) and Zhou (dataset2_v2026, 295)
+              datasets, 513 families. Family level, Fu's convention ("mir181b", "let7f"; hsa-mir-181b-2 and
+              hsa-miR-181b-5p -> "mir181b"); names that are not miRNA names are left out.
+lncRNA-miRNA  ENCORI hg38 miRNA-lncRNA (successor of starBase v2.0), geneType lncRNA, clipExpNum >= 1, as the v2026
+              update. lncRNA names on both sides go through the HGNC canonical symbol (current symbol / unique previous
+              symbol / unique alias, else the upper-cased name); a mature ENCORI name (hsa-miR-181b-5p) -> its family.
+miRNA-disease HMDD v4.0 (HMDD/alldata_v4_doid.csv): a record links its miRNA family to every dataset disease whose DOID
+              (paper_datasets mapping) equals the record's DOID, or whose name equals the record's disease name
+              (case-insensitive). No propagation to ancestor diseases: the four datasets hold direct annotations (as
+              Zhou, where the v2026 update did not propagate either).
+Similarities  mirna_functional_similarity: PBPA of the miRNA-disease rows with the dataset's disease semantic similarity
+              (similarities.compute_pbpa_similarity, the loop of data_preprocessing.ipynb); mirna_gip_similarity:
+              Gaussian interaction profile kernel of those rows, diagonal 0 (as the notebook's getGauSiNet).
+
+miRNA families available (public_databases): 1798; linked in this dataset: 1480 (to lncRNAs and diseases both: 459)
+lncRNA-miRNA links (ENCORI, clipExpNum >= 1): 6593; lncRNAs with a link: 209/861
+miRNA-disease links (HMDD v4.0): 16449; diseases with a link: 223/253
+kept families also in our Fu + Zhou miRNAs: 506; public families outside ours linked to a lncRNA and a disease of this dataset: 118
+
+Updated versions of the four MeSH-named published datasets: the same lncRNAs, diseases and miRNA layer, with the
+lncRNA-disease associations refreshed from the newer release of the database each dataset was built from, as our
+v2026 update of Fu and Zhou (old repo build_updated_datasets.py): new matrix = the published associations OR the
+associations of the newer release, restricted to the dataset's own lncRNAs and diseases.
+
+    dataset                  built from (as published)                   newer release used
+    lncrnadisease_benchmark  LncRNADisease (Peng et al. preprocessing)   LncRNADisease v3.0
+    mndr_benchmark           MNDR v2.0                                   RNADisease v4.0 (the successor of MNDR v3.0)
+    hgcmlda_dataset1         LncRNADisease v2.0 + Lnc2Cancer v3.0        LncRNADisease v3.0 (Lnc2Cancer left out: our copy
+                                                                         is release 3.0, the one the dataset was built from,
+                                                                         as for Zhou in the v2026 update)
+    hgcmlda_dataset2         MNDR v3.0                                   RNADisease v4.0
+
+Records, human only: LncRNADisease v3.0 with the filter of the v2026 update (category lncRNA, a validation method that
+is not one of PREDICTION_TOOL_NAMES); the experiment file of RNADisease v4.0 (RNA type lncRNA). Lnc2Cancer 3.0 (every
+record) can be read but no dataset uses it (SOURCE_NAMES_BY_DATASET).
+Matching: lncRNA names on both sides through the HGNC canonical symbol (public_mirna_links.load_hgnc_symbol_canonicalizer,
+as the v2026 update). A record and a dataset disease match by either rule:
+  mesh  the record's disease name (a MeSH 2026 heading or entry term) or, for RNADisease, its MeSH ID gives the
+        descriptor of the dataset disease (a MeSH heading);
+  doid  the record's DOID (RNADisease: its DO ID; the others: the curated name -> DOID table the v2026 update used,
+        paper_datasets.CURATED_DISEASE_DOID_TABLE_PATH) is the DOID of the dataset disease, and of no other disease of
+        the dataset (paper_datasets mapping).
+No propagation to ancestor diseases: the four datasets hold direct annotations.
+High-throughput records: a record is "bulk" when its publication reports more than BULK_PUBLICATION_LNCRNA_COUNT
+lncRNAs for the same disease in the same database (an expression profile rather than a targeted study). They are left
+out (MAX_PUBLICATION_LNCRNAS, the user's choice of 2026-12-29: one profiling paper would otherwise add 325 links to
+Periodontitis in hgcmlda_dataset2); --keep-every-record keeps them, and the report counts what they add.
+
+Input: the published folders data/paper_datasets/<dataset>/ written by build_paper_dataset_splits.py (the labels the
+reported runs use, with their miRNA layer). Output under data/paper_datasets/, the published folders untouched:
+  <dataset>_v2026/       a copy of <dataset>/ (same basic/, miRNA layer, similarities and miRNA provenance) with
+                         interaction/lnc_di.csv updated, plus provenance/lnc_di_edges.csv (lncrna_name, disease_name,
+                         in_old, in_new, sources, matching_rules, n_pubmed_ids, is_bulk_only) and the update report
+                         appended to build_report.txt
+  <dataset>_v2026_leaf/  the same with its leaf split in index/, as <dataset>_leaf/ (no true-path completion: direct
+                         annotations)
+
+    python published_baselines/build_updated_paper_datasets.py [dataset ...] [--report-only] [--keep-every-record]
+        --report-only         print the update report of each dataset without writing any folder
+        --keep-every-record   keep the bulk records too (default: leave out the records of publications reporting more
+                              than MAX_PUBLICATION_LNCRNAS lncRNAs for one disease in one database)
+
+hgcmlda_dataset1 -> hgcmlda_dataset1_v2026 (entities unchanged: 861 lncRNAs, 253 diseases); newer release: LncRNADisease v3.0; records of publications with at most 20 lncRNAs for the disease (3045 left out)
+  records 12367, with a dataset lncRNA 6453, matched to a dataset disease 5821 (on more than one dataset disease: 0)
+  lncRNA-disease published 4517 | found in the newer release 4413 (of which 2087 published: 46% of the published ones found again) | added 2326 | total 6843 | density 2.07% -> 3.14%
+  added by source: LncRNADisease v3.0 2326
+  added by matching rule: mesh 2308, doid only 10, both 8
+  bulk records (publications with more than 20 lncRNAs for one disease): added links supported only by them 0 of 2326; published links found again only through them 0 of 2087
+  largest additions by publication: PMID 30139387 (Diabetes Mellitus) +10, PMID 33325535 (Burkitt Lymphoma) +6, PMID 32578033 (Multiple Sclerosis) +6, PMID 32439866 (Retinoblastoma) +6, PMID 33987935 (Adenocarcinoma of Lung) +5
+  added per lncRNA: lncRNAs gaining a link 512/861, largest CDKN2BAS +33, CUDR +32, ZNFX1-AS1 +29, NEAT1 +27, LINC-OIP5 +26
+  added per disease: diseases gaining a link 128/253, largest Squamous Cell Carcinoma of Head and Neck +92, Carcinoma, Hepatocellular +89, Colorectal Neoplasms +87, Stomach Neoplasms +86, Glioma +84
+  dataset diseases without a MeSH descriptor (only the doid rule can add to them): 0
+  records of a dataset lncRNA whose disease gives neither a MeSH descriptor nor a DOID: 61 (most frequent: Sars-Cov-2 Vaccination Breakthrough Infections 10,  9, Cerebral Ischemia/Reperfusion Injury 4, Thyroid cancer, medullary 4, Aortic Valve, Calcification of 2, Sinonasal Squamous Cell Carcinoma 2, Cerebral Ischaemia/Reperfusion Injury 2, Solid Tumors 2, Adenocarcinoma Of Esophagus 2, Diabetic Cardiac Fibrosis 1)
