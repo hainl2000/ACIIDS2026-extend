@@ -414,5 +414,5 @@ ratio (within 2%, its saved runs kept). About 636 jobs: 228 + 30 at 1:1, 126 at 
 
 `estimate_remaining_run_time.py <log>` estimates when the run (or one `run_ablation.py` call) ends from its log: the
 current stage's jobs are replayed on its workers and GPU slots with the durations of the jobs already finished, then
-the later stages. Checked on the 2026-12-23 component ablation (840 jobs, ended 19:40): estimated end 20:46 at 15:50,
+the later stages (a split setup such as LDAGM's input build runs once per split and is left out of their durations). Checked on the 2026-12-23 component ablation (840 jobs, ended 19:40): estimated end 20:46 at 15:50,
 19:19 at 17:35, 19:38 at 18:35, 19:47 at 19:20.

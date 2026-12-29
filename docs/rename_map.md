@@ -817,6 +817,7 @@ embeddings (its output was replaced by zeros).
   - New `negative_ratio_ablation/estimate_remaining_run_time.py` (reads a run's log, changes nothing): `StageLog`,
     `DurationEstimator`, `load_stage_logs`, `load_split_pair_count`, `compute_job_fold_count`, `compute_job_cost`,
     `compute_stage_end_time`, `is_job_saved`, `is_split_expected_skipped`, `find_prerequisite_job`,
-    `build_later_stage_logs`, `run_estimate`; constants `SAVED_JOB_SECONDS`, `SHORTEST_TRAINED_JOB_SECONDS`,
+    `build_later_stage_logs`, `build_split_setup_command_texts`, `load_job_seconds_without_split_setup`, `run_estimate`;
+    constants `COMMAND_LINE_PATTERN`, `COMMAND_EXIT_PATTERN`, `SAVED_JOB_SECONDS`, `SHORTEST_TRAINED_JOB_SECONDS`,
     `DEFAULT_SECONDS_PER_COST_UNIT`, `RUNNING_OVERRUN_RATE`, `MODEL_FIT_ITERATIONS`, `SPLIT_SIZE_EXPONENT`,
     `EXPECTED_SKIPPED_SPLITS_BY_RATIO`.

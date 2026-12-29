@@ -8,7 +8,8 @@ replayed on its workers and GPU slots (--n-jobs and --n-gpu-jobs, read from the 
 until its expected end; a job not started yet takes the next free worker, and a free GPU slot if it is a GPU job, after
 the job it waits for (runs_after). A job's expected duration is the mean of the finished jobs of the same method on the
 same split (this stage first, then any stage of the log; from its "start" line to its "done" line: the "in N s" of the
-"done" line also counts the wait for a GPU slot), else a method term times a split term (DurationEstimator); a
+"done" line also counts the wait for a GPU slot; a split setup command, run in the first stage only, left out), else
+a method term times a split term (DurationEstimator); a
 job whose score files are already saved takes SAVED_JOB_SECONDS. The later stages of
 run_updated_dataset_experiments.build_stages follow one after another, without the splits a stage is expected to skip.
 
@@ -17,6 +18,7 @@ method not seen yet on a split gets a guessed duration. It gets better as more j
 """
 import argparse
 import ast
+import collections
 import datetime
 import heapq
 import math
@@ -57,6 +59,8 @@ SCHEME_LINE_PATTERN = re.compile(TIMESTAMP_PATTERN + r"scheme (\S+) .*; methods 
                                  r"seeds (\[.*?\]); folds [^;]*; device (\S+); (\d+) jobs, (\d+) GPU jobs;")
 RUNNING_ON_LINE_PATTERN = re.compile(TIMESTAMP_PATTERN + r"running on (\[.*?\]);")
 STAGE_HEADER_PATTERN = re.compile(r"^=== (\S+): (\S+), splits (\[.*?\]), ")
+COMMAND_LINE_PATTERN = re.compile(r"^=== \d{4}-\d\d-\d\d \d\d:\d\d:\d\d (.*)$")   # a job log's command line
+COMMAND_EXIT_PATTERN = re.compile(r"^=== exit -?\d+ after (\d+) s$")
 
 
 class StageLog:
@@ -159,6 +163,8 @@ class DurationEstimator:
             for job, seconds in stage_log.seconds_by_job.items():
                 if job[0] not in method_registry.METHODS:
                     continue
+                run_seconds = load_job_seconds_without_split_setup(stage_log, job)
+                seconds = seconds if run_seconds is None else run_seconds
                 seconds_per_fold = seconds / compute_job_fold_count(job)
                 self.seconds_by_stage_method_split.setdefault((stage_index, job[0], job[1]), []).append(seconds_per_fold)
                 if seconds >= SHORTEST_TRAINED_JOB_SECONDS:     # a shorter job in another stage may have found its scores
@@ -205,6 +211,53 @@ class DurationEstimator:
                           if n_pairs and self.split_term_per_log_size is not None
                           else statistics.mean(self.split_terms.values()))
         return math.exp(method_term + split_term) * compute_job_fold_count(job)
+
+
+def build_split_setup_command_texts(stage_log, job):
+    """The argument texts of the job's split setup commands (method_registry MethodCommand.is_split_setup: run once per
+    split for every scheme, then skipped), e.g. LDAGM's input build; empty for most methods."""
+    method_name, split_name, fold_number = job
+    split_setup_command_texts = set()
+    for seed_index in stage_log.seed_indices:
+        for command in method_registry.build_method_commands(
+                method_name, split_name, seed_index, stage_log.device, [fold_number] if fold_number else [],
+                collections.defaultdict(str), ""):
+            if command.is_split_setup:
+                split_setup_command_texts.add(" ".join(command.arguments).replace("{scheme}", stage_log.scheme_name))
+    return split_setup_command_texts
+
+
+def load_job_seconds_without_split_setup(stage_log, job):
+    """Seconds of a finished job's commands other than its split setup, from its job logs (<scheme>/logs/<method>_<split>
+    _seed<k>[_fold<k>].log: run_ablation.execute_command writes each command's line and its "=== exit <code> after <N>
+    s"; of a command run twice, the last). None for a job without a split setup command or without its logs: its
+    duration from the run log then stands. A split setup runs in the first stage only (LDAGM's input build of
+    HGCMLDA-D2 v2026 took over an hour of its fold jobs), so it is no part of a job's duration in the later stages."""
+    split_setup_command_texts = build_split_setup_command_texts(stage_log, job)
+    if not split_setup_command_texts:
+        return None
+    method_name, split_name, fold_number = job
+    run_seconds = 0
+    for seed_index in stage_log.seed_indices:
+        job_log_path = os.path.join(scheme_layout.build_log_dir(stage_log.scheme_name),
+                                    f"{method_name}_{split_name}_seed{seed_index}" +
+                                    (f"_fold{fold_number}" if fold_number else "") + ".log")
+        if not os.path.exists(job_log_path):
+            return None
+        seconds_by_command_text = {}
+        command_text = None
+        with open(job_log_path, errors="replace") as job_log_file:
+            for line in job_log_file:
+                command_match = COMMAND_LINE_PATTERN.match(line)
+                exit_match = COMMAND_EXIT_PATTERN.match(line)
+                if command_match:
+                    command_text = command_match.group(1)
+                elif exit_match and command_text is not None:
+                    seconds_by_command_text[command_text] = int(exit_match.group(1))
+                    command_text = None
+        run_seconds += sum(seconds for text, seconds in seconds_by_command_text.items()
+                           if not any(text.endswith(setup_text) for setup_text in split_setup_command_texts))
+    return run_seconds
 
 
 def load_split_pair_count(split_name):
