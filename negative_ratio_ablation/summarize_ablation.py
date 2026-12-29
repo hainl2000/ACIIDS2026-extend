@@ -81,6 +81,8 @@ def format_metric_table(summary_frame, split_name, metric_name):
     split_frame = summary_frame[summary_frame["split"] == split_name]
     method_order = [DEGREE_RULE_NAME] + [method_registry.METHODS[name].score_method_name
                                          for name in method_registry.DEFAULT_METHOD_ORDER]
+    # the other saved methods (our size and component variants, such as the reference cross_fitted_ldagm_hidden_dim_64)
+    method_order += sorted(set(split_frame["method"]) - set(method_order))
     table_lines = [f"| method | seeds | " + " | ".join(PAPER_LABEL_BY_TEST_SET[name] for name in TEST_SET_NAMES) + " |",
                    "|---|---|" + "---|" * len(TEST_SET_NAMES)]
     for method_name in [name for name in method_order if name in set(split_frame["method"])]:

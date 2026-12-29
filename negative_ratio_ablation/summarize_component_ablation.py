@@ -41,6 +41,8 @@ DESCRIPTION_BY_GROUP = {
     "mask_edge_rate": "share of the association edges the masked VGAE hides every epoch (reference: 50%)",
     "mask_row_rate": "share of the lncRNAs whose lncRNA-disease row the masked VGAE hides every epoch (reference: 10%)",
     "vgae_encoder": "encoder of the masked VGAE (reference: an MLP on the rows of the heterogeneous adjacency)",
+    "training_negatives": "training negatives of the pair classifier (reference: uniform and degree-matched, 1:2)",
+    "node_embedding_objective": "node-embedding objective and chunks (reference: masked VGAE, 5 chunks per scenario)",
 }
 
 

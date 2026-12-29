@@ -89,10 +89,13 @@ COMPONENT_ABLATION_SUFFIXES_BY_GROUP = {
     "mask_row_rate": ("mask_row_rate_20_percent", "mask_row_rate_30_percent", "mask_row_rate_40_percent",
                       "mask_row_rate_50_percent"),
     "vgae_encoder": ("with_gcn_encoder", "with_relational_gcn_encoder"),
+    "training_negatives": ("without_degree_matched_training_negatives",),
+    "node_embedding_objective": ("masked_gae_with_four_chunks",),
 }
 # the groups whose variants train their own masked VGAEs (other chunk graphs, other masks or another encoder); the other
 # groups read the reference model's cached node embeddings
-COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS = ("number_of_chunks", "mask_edge_rate", "mask_row_rate", "vgae_encoder")
+COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS = ("number_of_chunks", "mask_edge_rate", "mask_row_rate", "vgae_encoder",
+                                                 "node_embedding_objective")
 
 
 def build_component_ablation_method_name(suffix):
@@ -191,8 +194,9 @@ METHODS.update({build_component_ablation_method_name(suffix): _build_component_a
                 for group_name, suffixes in COMPONENT_ABLATION_SUFFIXES_BY_GROUP.items() for suffix in suffixes})
 N_FOLDS = 5
 # the splits from the longest jobs to the shortest (the run of 2026-12-21 on the server), to start the long jobs first
-SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_completed_leaf", "hgcmlda_dataset2_leaf",
-                             "hgcmlda_dataset1_completed_leaf", "hgcmlda_dataset1_leaf", "dataset1_v2026_leaf",
+SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_v2026_leaf", "hgcmlda_dataset2_completed_leaf", "hgcmlda_dataset2_leaf",
+                             "hgcmlda_dataset1_v2026_leaf", "hgcmlda_dataset1_completed_leaf", "hgcmlda_dataset1_leaf",
+                             "mndr_benchmark_v2026_leaf", "lncrnadisease_benchmark_v2026_leaf", "dataset1_v2026_leaf",
                              "dataset2_v2026_completed_leaf", "dataset2_v2026_leaf", "mndr_benchmark_completed_leaf",
                              "mndr_benchmark_leaf", "lncrnadisease_benchmark_completed_leaf",
                              "lncrnadisease_benchmark_leaf")

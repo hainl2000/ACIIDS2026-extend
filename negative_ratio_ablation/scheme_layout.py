@@ -19,6 +19,11 @@ Splits: LEAF_SPLIT_NAMES are the six leaf splits of the paper (--splits all). CO
 sensitivity variants of the five direct-annotation splits (--splits completed): <dataset>_completed_leaf is the leaf
 split of <dataset>_leaf after the true-path completion of its labels (every Disease-Ontology ancestor of a labelled
 disease labelled too, as in the Fu split), built by build_completed_leaf_splits.py next to <dataset>_leaf.
+UPDATED_LEAF_SPLIT_NAMES are the leaf splits of the v2026 updates of the four published direct-annotation datasets
+(--splits updated): <dataset>_v2026_leaf, the same lncRNAs and diseases with the lncRNA-disease links of the newer
+release of the database each was built from (published_baselines/build_updated_paper_datasets.py).
+V2026_LEAF_SPLIT_NAMES are the six datasets at their v2026 version (--splits v2026): our Fu and Zhou splits (already
+v2026) and the four updated ones.
 """
 import os
 
@@ -44,16 +49,21 @@ def build_completed_leaf_split_name(leaf_split_name):
 
 COMPLETED_LEAF_SPLIT_NAMES = tuple(build_completed_leaf_split_name(leaf_split_name)
                                    for leaf_split_name in DIRECT_ANNOTATION_LEAF_SPLIT_NAMES)
-ALL_SPLIT_NAMES = LEAF_SPLIT_NAMES + COMPLETED_LEAF_SPLIT_NAMES
+UPDATED_LEAF_SPLIT_NAMES = ("lncrnadisease_benchmark_v2026_leaf", "mndr_benchmark_v2026_leaf",
+                            "hgcmlda_dataset1_v2026_leaf", "hgcmlda_dataset2_v2026_leaf")
+V2026_LEAF_SPLIT_NAMES = LEAF_SPLIT_NAMES[:2] + UPDATED_LEAF_SPLIT_NAMES
+ALL_SPLIT_NAMES = LEAF_SPLIT_NAMES + COMPLETED_LEAF_SPLIT_NAMES + UPDATED_LEAF_SPLIT_NAMES
 
 
 def choose_split_names(requested_split_names):
-    """Split names of a --splits argument: "all" stands for LEAF_SPLIT_NAMES and "completed" for
-    COMPLETED_LEAF_SPLIT_NAMES; other names are kept as given, in order, without repeats."""
+    """Split names of a --splits argument: "all" stands for LEAF_SPLIT_NAMES, "completed" for
+    COMPLETED_LEAF_SPLIT_NAMES, "updated" for UPDATED_LEAF_SPLIT_NAMES and "v2026" for V2026_LEAF_SPLIT_NAMES; other
+    names are kept as given, in order, without repeats."""
     split_names = []
+    split_names_by_keyword = {"all": LEAF_SPLIT_NAMES, "completed": COMPLETED_LEAF_SPLIT_NAMES,
+                              "updated": UPDATED_LEAF_SPLIT_NAMES, "v2026": V2026_LEAF_SPLIT_NAMES}
     for requested_name in requested_split_names:
-        expanded_names = {"all": LEAF_SPLIT_NAMES, "completed": COMPLETED_LEAF_SPLIT_NAMES}.get(requested_name,
-                                                                                               (requested_name,))
+        expanded_names = split_names_by_keyword.get(requested_name, (requested_name,))
         split_names.extend(split_name for split_name in expanded_names if split_name not in split_names)
     return split_names
 

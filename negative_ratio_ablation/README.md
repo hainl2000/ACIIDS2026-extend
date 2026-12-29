@@ -200,6 +200,8 @@ changes.
 | `mask_edge_rate` | `mask_edge_rate_{10,20,30,40}_percent` (reference: 50%) | own: 21 VGAEs per fold |
 | `mask_row_rate` | `mask_row_rate_{20,30,40,50}_percent` (reference: 10%) | own: 21 VGAEs per fold |
 | `vgae_encoder` | `with_gcn_encoder` (two-layer GCN of Kipf and Welling), `with_relational_gcn_encoder` (two-layer relational GCN: own weights and mean normalisation per relation, plus a self term); reference: the MLP | own: 21 VGAEs per fold |
+| `training_negatives` | `without_degree_matched_training_negatives` (the pair classifier trained 1:1 on the uniform training negatives, as the baselines) | the reference model's |
+| `node_embedding_objective` | `masked_gae_with_four_chunks` (the masked GAE, no variational part, with 4 chunks per scenario) | own: 17 masked GAEs per fold |
 
 The reference model and the first three groups read the final model's cached VGAEs (size 128), so give the `--device`
 of the earlier runs (`cuda` on the server). Every ablation job waits for the reference model's job on its fold, which
@@ -377,3 +379,32 @@ scheme-aware, each with unchanged defaults, so the reported runs are unaffected:
 - environment overrides in `fold_arrays.py`, `dataset_files.py` and `old_repo_baselines.py`;
 - a device switch in `run_hgcmlda.py`;
 - a CUDA switch in `run_old_repo_glalda.py`.
+
+## Updated datasets (v2026)
+
+`published_baselines/build_updated_paper_datasets.py` writes `data/paper_datasets/<dataset>_v2026/` and
+`<dataset>_v2026_leaf/` for the four published datasets: the same lncRNAs and diseases, with the lncRNA-disease links
+of the newer release of the database each was built from (LncRNADisease v3.0 for LncRNADisease and HGCMLDA-D1,
+RNADisease v4.0 for MNDR and HGCMLDA-D2), publications reporting more than 20 lncRNAs for one disease left out. The
+published folders are untouched. `scheme_layout.UPDATED_LEAF_SPLIT_NAMES` (`--splits updated`) are their leaf splits;
+`--splits v2026` adds our Fu and Zhou splits.
+
+`run_updated_dataset_experiments.py` runs, one stage after another, everything the paper needs on them: at 1:1 our
+reference model, the nine baselines, `without_cross_fitting`, `without_degree_matched_training_negatives` and
+`masked_gae_with_four_chunks` on the four updated splits, then the last two on Fu and Zhou; at 1:2 to 1:5 our reference
+model and the nine baselines on the four updated splits and Fu, a split kept when no fold lacks more than 3% of its
+negatives (the 1:1 stages keep 2%, so their saved test negatives are never rebuilt); then the summaries and the pair
+predictions of every scheme run (`cache/pair_predictions/`). Copy the eight `*_v2026*` folders to the server's `data/paper_datasets/` first (data/
+is not in git); the script links the four splits into `external/old_repo/our_dataset/` for the old repo's baselines.
+
+```bash
+export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+python3 negative_ratio_ablation/run_updated_dataset_experiments.py --python-paths negative_ratio_ablation/python_paths/server.json \
+    --device cuda --n-jobs 24 --n-gpu-jobs 8
+# some ratios only: --ratios 1; --dry-run prints the commands
+```
+
+The updated datasets are denser, so fewer of them can give the clean higher ratios (worst fold's D/H shortfall):
+LncRNADisease v2026 and MNDR v2026 only 1:1 (3.4% and 9.7% short at 1:2), HGCMLDA-D1 v2026 and HGCMLDA-D2 v2026 every
+ratio up to 1:5 (2.3% and 2.6% short at 1:5, within 3%), Fu 1:1 and 1:2 (2.4% short at 1:2, 4.3% at 1:3), Zhou every
+ratio (within 2%, its saved runs kept). About 636 jobs: 228 + 30 at 1:1, 126 at 1:2, 84 at each of 1:3, 1:4 and 1:5.

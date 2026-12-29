@@ -764,3 +764,43 @@ embeddings (its output was replaced by zeros).
     `COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS` (methods `cross_fitted_ldagm_hidden_dim_64_with_gcn_encoder`,
     `cross_fitted_ldagm_hidden_dim_64_with_relational_gcn_encoder`); `summarize_component_ablation.DESCRIPTION_BY_GROUP`
     gains `vgae_encoder`.
+- 2026-12-29, at the user's request: updated versions of the four MeSH-named published datasets (new lncRNA-disease
+  links from the newer release of the database each was built from, restricted to its own lncRNAs and diseases, as
+  the v2026 update of Fu and Zhou). The published folders and every reported result are unchanged.
+  - `published_baselines/paper_datasets`: `_load_mesh_descriptor_terms` -> `load_mesh_descriptor_terms` (now used by
+    another module; same function).
+  - New `published_baselines/build_updated_paper_datasets.py`: `UPDATED_DATASET_SUFFIX` (`_v2026`),
+    `LNCRNADISEASE_PATH`, `LNC2CANCER_PATH`, `RNADISEASE_PATH`, `PREDICTION_TOOL_NAMES`, `SOURCE_NAMES_BY_DATASET`,
+    `N_REPORTED_UNMAPPED_DISEASE_NAMES`, `BULK_PUBLICATION_LNCRNA_COUNT`, `MAX_PUBLICATION_LNCRNAS` (default 20,
+    the user's choice: records of profiling publications left out; `--keep-every-record` keeps them),
+    `N_REPORTED_PUBLICATIONS`,
+    `load_curated_doid_by_disease_name`, `map_disease_names_to_curated_doids`, `load_lncrnadisease_records`,
+    `load_lnc2cancer_records`, `load_rnadisease_records`, `count_publication_lncrnas`, `RECORD_LOADER_BY_SOURCE`,
+    `PublishedDatasetFolder`, `load_published_dataset_folder`, `LinkUpdate`, `resolve_record_descriptor_ids`,
+    `build_dataset_disease_lookups`, `build_link_update`, `build_update_report`, `write_lncrna_disease_csv`,
+    `write_updated_dataset`, `run_updated_paper_datasets`. Outputs `data/paper_datasets/<dataset>_v2026/` and
+    `<dataset>_v2026_leaf/`, with `provenance/lnc_di_edges.csv` (columns `lncrna_name`, `disease_name`, `in_old`,
+    `in_new`, `sources`, `matching_rules`, `n_pubmed_ids`, `is_bulk_only`).
+  - CLAUDE.md: `rnadisease` and `lnc2cancer` added to the database names allowed in identifiers.
+- 2026-12-29, at the user's request: the runs on the four updated datasets, and a masked GAE. No reported result
+  changes: the masked VGAE path, its random stream and every cache name are unchanged (checked: the reference VGAE's
+  embeddings and cache name on the dataset1_v2026_leaf fold-1 graph, CPU, identical before and after).
+  - `masked_vgae`: `_draw_latent_sample` parameter `is_variational` (False: z = mu, the noise still drawn);
+    `MaskedVGAE.is_variational`, `MaskedRelationalGCNVGAE.is_variational`; `build_masked_vgae` and
+    `train_masked_vgae` parameter `is_variational` (False: no KL term).
+  - `config`: node-embedding model `masked_gae` in `NODE_EMBEDDING_MODELS`; `COMPONENT_ABLATION_CHANGES_BY_SUFFIX`
+    gains `without_degree_matched_training_negatives` and `masked_gae_with_four_chunks` (README count 116 -> 118).
+  - `cross_fitted_embeddings`: `masked_gae` trained by `masked_vgae.train_masked_vgae(is_variational=False)`, seeded as
+    the VGAEs, cached as `masked_gae_[cuda_]seed<k>_<run label>_<hash>.npy`.
+  - `negative_ratio_ablation/method_registry`: groups `training_negatives` and `node_embedding_objective` (the latter in
+    `COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS`); `SPLITS_BY_DECREASING_COST` gains the four `*_v2026_leaf` splits.
+    `summarize_component_ablation.DESCRIPTION_BY_GROUP` gains both groups. `summarize_ablation.format_metric_table`
+    also lists the saved methods outside `DEFAULT_METHOD_ORDER` (after them, sorted).
+  - `negative_ratio_ablation/scheme_layout`: `UPDATED_LEAF_SPLIT_NAMES`, `V2026_LEAF_SPLIT_NAMES`, both in
+    `ALL_SPLIT_NAMES`; `choose_split_names` keywords `updated` and `v2026`.
+  - `published_baselines/run_hgcmlda.CODE_FOLDER_BY_SPLIT` gains `hgcmlda_dataset2_v2026_leaf` (Dataset2 code).
+  - New `negative_ratio_ablation/run_updated_dataset_experiments.py`: `BASELINE_METHOD_NAMES`,
+    `UPDATED_SPLIT_VARIANT_SUFFIXES`, `NEW_VARIANT_SUFFIXES`, `OUR_V2026_SPLIT_NAMES`, `FU_SPLIT_NAME`,
+    `HIGHER_RATIO_MAX_SHORTFALL_RATE` (0.03 at 1:2 to 1:5, the user's choice; 1:1 keeps 0.02), `CLEAN_SCHEME_OPTIONS`,
+    `build_variant_method_names`, `build_stages`, `build_clean_scheme_name`, `link_updated_splits_into_old_repo`,
+    `run_stage`, `run_updated_dataset_experiments`.

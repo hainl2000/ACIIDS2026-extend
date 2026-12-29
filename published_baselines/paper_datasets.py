@@ -184,7 +184,7 @@ def load_paper_dataset(dataset_name, disease_ontology_graph):
 
 
 # ------------------------------------------------------------------ disease names -> DOIDs
-def _load_mesh_descriptor_terms():
+def load_mesh_descriptor_terms():
     """(descriptor_ids_by_term, entry_terms_by_descriptor_id): lower-cased heading / entry term -> MeSH descriptor ids,
     and descriptor id -> its lower-cased terms. Parsed once from MESH_DESCRIPTOR_PATH and cached in CACHE_DIR."""
     cache_path = f"{config.CACHE_DIR}/mesh_descriptor_terms_desc2026.pkl"
@@ -244,7 +244,7 @@ def _choose_one_doid(candidate_doids, preferred_names, doid_names, is_a_graph):
 def map_mesh_disease_names_to_doids(disease_names, disease_ontology_graph):
     """(disease_doids, doid_mapping_rules): one DOID or None and the rule that gave it, per disease name (rules in the
     module docstring)."""
-    descriptor_ids_by_term, entry_terms_by_descriptor_id = _load_mesh_descriptor_terms()
+    descriptor_ids_by_term, entry_terms_by_descriptor_id = load_mesh_descriptor_terms()
     doids_by_name, doids_by_exact_synonym, doids_by_mesh_id, doid_names = _build_disease_ontology_lookups(
         disease_ontology_graph)
     is_a_graph = nx.DiGraph([(child_doid, parent_doid) for child_doid, parent_doid, relation

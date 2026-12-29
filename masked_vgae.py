@@ -6,6 +6,10 @@ MASK_ROW_RATE of the lncRNAs, are hidden from the input (a variant may set other
 Variant.mask_row_rate); the loss reconstructs them, with the non-edges, on the association blocks only
 (lncRNA-disease, lncRNA-miRNA, miRNA-disease).
 
+With is_variational False (node-embedding model "masked_gae", an ablation of the variational part) it is a masked
+graph autoencoder with the same layers, masks and reconstruction loss: z = mu while training too, and no KL term (the
+Gaussian noise is still drawn, then dropped, so the masks of every epoch are those of the masked VGAE).
+
 With use_input_masking False (node-embedding model "unmasked_vgae", an ablation of the masking) it is a plain VGAE
 (Kipf and Welling, 2016) with the same encoder, decoder, loss and settings: nothing is hidden, the input is the whole
 adjacency every epoch and the loss reconstructs every entry of the association blocks, edges and non-edges.
@@ -29,14 +33,20 @@ VGAE_RELATION_NAMES = ("similarity",) + tuple(f"{row_entity}_{column_entity}"
                                               for row_entity, column_entity in ASSOCIATION_RELATION_ENTITY_PAIRS)
 
 
-def _draw_latent_sample(mu, log_var, is_training):
-    """z: mu plus Gaussian noise of variance exp(log_var) while training (reparameterisation), mu in evaluation."""
-    return mu + torch.randn_like(mu) * torch.exp(0.5 * log_var) if is_training else mu
+def _draw_latent_sample(mu, log_var, is_training, is_variational=True):
+    """z: mu plus Gaussian noise of variance exp(log_var) while training (reparameterisation), mu in evaluation. With
+    is_variational False (masked GAE) z is mu while training too; the noise is still drawn, so the random stream (and
+    with it every later mask) is that of the masked VGAE."""
+    if not is_training:
+        return mu
+    gaussian_noise = torch.randn_like(mu)
+    return mu + gaussian_noise * torch.exp(0.5 * log_var) if is_variational else mu
 
 
 class MaskedVGAE(nn.Module):
     def __init__(self, n_nodes, hidden_dim, embedding_dim):
         super().__init__()
+        self.is_variational = True      # False: masked GAE (z = mu while training; set by build_masked_vgae)
         self.hidden_layer = nn.Sequential(nn.Linear(n_nodes, hidden_dim), nn.ReLU())
         self.mu_layer = nn.Linear(hidden_dim, embedding_dim)
         self.log_var_layer = nn.Linear(hidden_dim, embedding_dim)
@@ -45,7 +55,7 @@ class MaskedVGAE(nn.Module):
         """(edge_logits (n_nodes, n_nodes), mu, log_var (n_nodes, embedding_dim)) of the rows of the adjacency."""
         hidden_activations = self.hidden_layer(heterogeneous_adjacency)
         mu, log_var = self.mu_layer(hidden_activations), self.log_var_layer(hidden_activations)
-        z = _draw_latent_sample(mu, log_var, self.training)
+        z = _draw_latent_sample(mu, log_var, self.training, self.is_variational)
         return z @ z.t(), mu, log_var
 
 
@@ -70,7 +80,7 @@ class MaskedGCNVGAE(MaskedVGAE):
         hidden_activations = self.hidden_layer(normalized_adjacency)
         propagated_activations = normalized_adjacency @ hidden_activations
         mu, log_var = self.mu_layer(propagated_activations), self.log_var_layer(propagated_activations)
-        z = _draw_latent_sample(mu, log_var, self.training)
+        z = _draw_latent_sample(mu, log_var, self.training, self.is_variational)
         return z @ z.t(), mu, log_var
 
 
@@ -112,6 +122,7 @@ class MaskedRelationalGCNVGAE(nn.Module):
 
     def __init__(self, n_lncrnas, n_diseases, n_mirnas, hidden_dim, embedding_dim):
         super().__init__()
+        self.is_variational = True      # False: masked GAE (z = mu while training; set by build_masked_vgae)
         n_nodes = n_lncrnas + n_diseases + n_mirnas
         n_relations = len(VGAE_RELATION_NAMES)
         self.register_buffer("relation_block_masks",
@@ -143,21 +154,25 @@ class MaskedRelationalGCNVGAE(nn.Module):
         log_var = self.log_var_self_layer(hidden_activations) + sum(
             relation_layer(relation_message)
             for relation_layer, relation_message in zip(self.log_var_relation_layers, relation_messages))
-        z = _draw_latent_sample(mu, log_var, self.training)
+        z = _draw_latent_sample(mu, log_var, self.training, self.is_variational)
         return z @ z.t(), mu, log_var
 
 
-def build_masked_vgae(vgae_encoder, n_lncrnas, n_diseases, n_mirnas, embedding_dim):
+def build_masked_vgae(vgae_encoder, n_lncrnas, n_diseases, n_mirnas, embedding_dim, is_variational=True):
     """The untrained masked VGAE with the encoder vgae_encoder (one of config.VGAE_ENCODERS), a VGAE_HIDDEN_DIM hidden
-    layer and an embedding_dim latent; its initial weights come from torch's current random state."""
+    layer and an embedding_dim latent; its initial weights come from torch's current random state. With
+    is_variational False it is the masked GAE of the same layers (module docstring)."""
     n_nodes = n_lncrnas + n_diseases + n_mirnas
     if vgae_encoder == "mlp":
-        return MaskedVGAE(n_nodes, config.VGAE_HIDDEN_DIM, embedding_dim)
-    if vgae_encoder == "gcn":
-        return MaskedGCNVGAE(n_nodes, config.VGAE_HIDDEN_DIM, embedding_dim)
-    if vgae_encoder == "relational_gcn":
-        return MaskedRelationalGCNVGAE(n_lncrnas, n_diseases, n_mirnas, config.VGAE_HIDDEN_DIM, embedding_dim)
-    raise ValueError(f"unknown VGAE encoder {vgae_encoder}")
+        model = MaskedVGAE(n_nodes, config.VGAE_HIDDEN_DIM, embedding_dim)
+    elif vgae_encoder == "gcn":
+        model = MaskedGCNVGAE(n_nodes, config.VGAE_HIDDEN_DIM, embedding_dim)
+    elif vgae_encoder == "relational_gcn":
+        model = MaskedRelationalGCNVGAE(n_lncrnas, n_diseases, n_mirnas, config.VGAE_HIDDEN_DIM, embedding_dim)
+    else:
+        raise ValueError(f"unknown VGAE encoder {vgae_encoder}")
+    model.is_variational = is_variational
+    return model
 
 
 def build_association_block_mask(n_lncrnas, n_diseases, n_mirnas):
@@ -174,13 +189,13 @@ def build_association_block_mask(n_lncrnas, n_diseases, n_mirnas):
 def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, vgae_seed,
                       embedding_dim=config.EMBEDDING_DIM, device="cpu", use_input_masking=True,
                       mask_edge_rate=config.MASK_EDGE_RATE, mask_row_rate=config.MASK_ROW_RATE,
-                      vgae_encoder=config.VGAE_ENCODER):
+                      vgae_encoder=config.VGAE_ENCODER, is_variational=True):
     """Masked VGAE with the encoder vgae_encoder (build_masked_vgae; latent size embedding_dim) trained on the
     heterogeneous adjacency (n_nodes, n_nodes), nodes ordered lncRNAs, diseases, miRNAs, on device (the initial weights
     are drawn on the CPU, the masks on device). Every epoch each association edge is hidden with probability
     mask_edge_rate, and every lncRNA-disease edge of a random mask_row_rate of the lncRNAs (at least one). With
     use_input_masking False no edge is hidden: the input is the whole adjacency and every association-block entry is
-    scored (plain VGAE)."""
+    scored (plain VGAE). With is_variational False the model is the masked GAE: z = mu while training, no KL term."""
     torch.manual_seed(vgae_seed)
     rng = np.random.default_rng(vgae_seed)
     adjacency = torch.as_tensor(heterogeneous_adjacency, dtype=torch.float32, device=device)
@@ -189,7 +204,7 @@ def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, 
     edge_node_ids = torch.nonzero(torch.triu(association_block_mask, 1) & (adjacency > 0.5))
     lncrna_disease_edge_mask = ((edge_node_ids[:, 0] < n_lncrnas) & (edge_node_ids[:, 1] >= n_lncrnas) &
                                 (edge_node_ids[:, 1] < n_lncrnas + n_diseases))
-    model = build_masked_vgae(vgae_encoder, n_lncrnas, n_diseases, n_mirnas, embedding_dim).to(device)
+    model = build_masked_vgae(vgae_encoder, n_lncrnas, n_diseases, n_mirnas, embedding_dim, is_variational).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.VGAE_LEARNING_RATE)
     n_nodes = adjacency.shape[0]
     for _ in range(config.VGAE_EPOCHS):
@@ -215,7 +230,10 @@ def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, 
         reconstruction_loss = F.binary_cross_entropy_with_logits(
             edge_logits[scored_mask], targets, pos_weight=(targets.numel() - n_positive_targets) / n_positive_targets)
         kl_loss = -0.5 * torch.sum(1 + log_var - mu.pow(2) - log_var.exp()) / n_nodes
-        (reconstruction_loss + config.VGAE_KL_WEIGHT * kl_loss).backward()
+        if is_variational:
+            (reconstruction_loss + config.VGAE_KL_WEIGHT * kl_loss).backward()
+        else:
+            reconstruction_loss.backward()
         optimizer.step()
     return model
 

@@ -58,8 +58,10 @@ VGAE_ENCODERS = {
 # embedding size). Fixed in advance: there is no validation set to tune them on.
 # "structured_masked_vgae": the masked VGAE whose per-epoch masks follow the graph's chunking scenario
 # (cross_fitted_embeddings.train_structured_masked_vgae); "unmasked_vgae": the masked VGAE trained without masks
-# (plain VGAE: the whole adjacency as input, every association-block entry scored; ablation of the masking)
-NODE_EMBEDDING_MODELS = ("masked_vgae", "graphmae", "structured_masked_vgae", "unmasked_vgae")
+# (plain VGAE: the whole adjacency as input, every association-block entry scored; ablation of the masking);
+# "masked_gae": the masked VGAE without its variational part (z = mu while training, no KL term; same layers, masks and
+# seeds; masked_vgae.train_masked_vgae is_variational False; ablation of the variational part)
+NODE_EMBEDDING_MODELS = ("masked_vgae", "graphmae", "structured_masked_vgae", "unmasked_vgae", "masked_gae")
 GRAPHMAE_N_LAYERS = 2
 GRAPHMAE_N_HEADS = 4
 GRAPHMAE_N_OUTPUT_HEADS = 1
@@ -593,6 +595,8 @@ COMPONENT_ABLATION_CHANGES_BY_SUFFIX = {
     **{f"mask_row_rate_{percent}_percent": {"mask_row_rate": percent / 100} for percent in (20, 30, 40, 50)},
     "with_gcn_encoder": {"vgae_encoder": "gcn"},
     "with_relational_gcn_encoder": {"vgae_encoder": "relational_gcn"},
+    "without_degree_matched_training_negatives": {"use_degree_matched_training_negatives": False},
+    "masked_gae_with_four_chunks": {"node_embedding_model": "masked_gae", "n_cross_fit_chunks": 4},
 }
 _COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
     "without_cross_fitting": "no cross-fitting: every training pair reads graph 0, where its own positive link is "
@@ -621,6 +625,10 @@ _COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
     "with_relational_gcn_encoder": "the masked VGAE's MLP encoder replaced by a two-layer relational GCN (similarity "
                                    "and association blocks with their own weights and normalisation, plus a self "
                                    "term; hidden layer VGAE_HIDDEN_DIM, same masks, decoder and loss)",
+    "without_degree_matched_training_negatives": "the pair classifier trained on the positives and the uniform training "
+                                                 "negatives only (1:1, as the baselines); same plan and node embeddings",
+    "masked_gae_with_four_chunks": "the masked VGAE replaced by the masked GAE of the same layers (z = mu while "
+                                   "training, no KL term) and 4 chunks per chunking scenario instead of 5",
 }
 assert set(_COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX) == set(COMPONENT_ABLATION_CHANGES_BY_SUFFIX)
 VARIANTS_BY_TAG.update({

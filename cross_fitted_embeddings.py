@@ -1,4 +1,4 @@
-"""Cross-fitted node embeddings: one node-embedding model (masked VGAE, unmasked VGAE, structured-mask VGAE or
+"""Cross-fitted node embeddings: one node-embedding model (masked VGAE, masked GAE, unmasked VGAE, structured-mask VGAE or
 GraphMAE, config.NODE_EMBEDDING_MODELS) per graph of the cross-fitting plan.
 
 Graph 0 is the graph without test links; every other graph is a chunk graph, whose lncRNA-disease block (and the lncRNA
@@ -151,7 +151,7 @@ def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_s
                                   device=config.EMBEDDING_DEVICE, mask_edge_rate=config.MASK_EDGE_RATE,
                                   mask_row_rate=config.MASK_ROW_RATE, vgae_encoder=config.VGAE_ENCODER):
     """(n_nodes, embedding_dim) float32 tensor: column-standardised embeddings of the graph by node_embedding_model
-    ("masked_vgae", "unmasked_vgae", "structured_masked_vgae" or "graphmae"), trained on the heterogeneous adjacency
+    ("masked_vgae", "masked_gae", "unmasked_vgae", "structured_masked_vgae" or "graphmae"), trained on the heterogeneous adjacency
     whose similarity blocks are the fused views (PBPA + GIP, semantic + GIP, functional + GIP). The structured-mask VGAE
     also needs the graph's scenario_probabilities and the split's ontology_context (DiseaseOntologyContext). Only the
     masked VGAE and GraphMAE take another embedding_dim than EMBEDDING_DIM, and only the masked VGAE other mask rates
@@ -168,12 +168,13 @@ def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_s
             model = train_structured_masked_vgae(graph, scenario_probabilities, ontology_context, embedding_model_seed,
                                                  device)
             node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
-        elif node_embedding_model in ("masked_vgae", "unmasked_vgae"):
+        elif node_embedding_model in ("masked_vgae", "masked_gae", "unmasked_vgae"):
             model = masked_vgae.train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
                                                   embedding_model_seed, embedding_dim, device,
-                                                  use_input_masking=node_embedding_model == "masked_vgae",
+                                                  use_input_masking=node_embedding_model != "unmasked_vgae",
                                                   mask_edge_rate=mask_edge_rate, mask_row_rate=mask_row_rate,
-                                                  vgae_encoder=vgae_encoder)
+                                                  vgae_encoder=vgae_encoder,
+                                                  is_variational=node_embedding_model != "masked_gae")
             node_embeddings = masked_vgae.compute_node_embeddings(model, heterogeneous_adjacency)
         elif node_embedding_model == "graphmae":
             model = graphmae_without_dgl.train_graphmae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas,
@@ -186,7 +187,7 @@ def compute_graph_node_embeddings(graph, node_embedding_model, embedding_model_s
 
 
 def _compute_embedding_model_seed(node_embedding_model, fold_index, seed_index):
-    if node_embedding_model in ("masked_vgae", "unmasked_vgae", "structured_masked_vgae"):
+    if node_embedding_model in ("masked_vgae", "masked_gae", "unmasked_vgae", "structured_masked_vgae"):
         return seeds.compute_vgae_seed(fold_index, seed_index)
     return seeds.compute_graphmae_seed(fold_index, seed_index)
 
@@ -229,6 +230,8 @@ def load_or_compute_graph_node_embeddings(graph, fold_index, seed_index, node_em
         if vgae_encoder != config.VGAE_ENCODER:
             graph_hash.update(f"vgae_encoder{vgae_encoder}".encode())
             model_name = f"{model_name}_{vgae_encoder}_encoder"
+    elif node_embedding_model == "masked_gae":
+        graph_hash.update(f"masked_gae_seed{embedding_model_seed}".encode())
     elif node_embedding_model == "unmasked_vgae":
         graph_hash.update(f"unmasked_vgae_seed{embedding_model_seed}".encode())
     elif node_embedding_model == "structured_masked_vgae":
