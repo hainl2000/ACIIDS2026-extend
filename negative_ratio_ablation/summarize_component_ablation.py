@@ -35,14 +35,16 @@ DESCRIPTION_BY_GROUP = {
                      "the chunk-graph mean)",
     "chunking_scenarios": "the chunking scenarios and their weights (reference: pair, row, family and leaf, weighted "
                           "from rho and s)",
-    "pair_features": "the pair features (reference: masked-VGAE node embeddings + kronrls_gip_score, "
+    "pair_features": "the pair features (reference: masked-GAE node embeddings + kronrls_gip_score, "
                      "log_three_path_count, mean_semantic_similarity)",
-    "number_of_chunks": "chunks per chunking scenario (reference: 5)",
-    "mask_edge_rate": "share of the association edges the masked VGAE hides every epoch (reference: 50%)",
-    "mask_row_rate": "share of the lncRNAs whose lncRNA-disease row the masked VGAE hides every epoch (reference: 10%)",
-    "vgae_encoder": "encoder of the masked VGAE (reference: an MLP on the rows of the heterogeneous adjacency)",
+    "number_of_chunks": "chunks per chunking scenario (reference: 4)",
+    "mask_edge_rate": "share of the association edges the masked GAE hides every epoch (reference: 50%)",
+    "mask_row_rate": "share of the lncRNAs whose lncRNA-disease row the masked GAE hides every epoch (reference: 10%)",
+    "embedding_encoder": "encoder of the masked GAE (reference: an MLP on the rows of the heterogeneous adjacency)",
     "training_negatives": "training negatives of the pair classifier (reference: uniform and degree-matched, 1:2)",
-    "node_embedding_objective": "node-embedding objective and chunks (reference: masked VGAE, 5 chunks per scenario)",
+    "node_embedding_objective": "node-embedding objective (reference: masked GAE, no KL term)",
+    "ldagm_width": "LDAGM width, the size both branches are projected to and summed into (reference: 64)",
+    "node_embedding_size": "output size of the masked GAE (reference: 128)",
 }
 
 

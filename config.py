@@ -60,8 +60,11 @@ VGAE_ENCODERS = {
 # (cross_fitted_embeddings.train_structured_masked_vgae); "unmasked_vgae": the masked VGAE trained without masks
 # (plain VGAE: the whole adjacency as input, every association-block entry scored; ablation of the masking);
 # "masked_gae": the masked VGAE without its variational part (z = mu while training, no KL term; same layers, masks and
-# seeds; masked_vgae.train_masked_vgae is_variational False; ablation of the variational part)
+# seeds; masked_vgae.train_masked_vgae is_variational False; the final model's since 2026-12-29)
 NODE_EMBEDDING_MODELS = ("masked_vgae", "graphmae", "structured_masked_vgae", "unmasked_vgae", "masked_gae")
+# the models masked_vgae.train_masked_vgae trains with masks: they read a variant's mask_edge_rate, mask_row_rate,
+# vgae_encoder and node_embedding_dim (the masked GAE is the final model's since 2026-12-29)
+MASKED_AUTOENCODER_MODELS = ("masked_vgae", "masked_gae")
 GRAPHMAE_N_LAYERS = 2
 GRAPHMAE_N_HEADS = 4
 GRAPHMAE_N_OUTPUT_HEADS = 1
@@ -165,7 +168,8 @@ class Variant:
     feature_encoding: str = "linear"            # one of FEATURE_ENCODINGS
     branch_combination: str = "sum"             # one of BRANCH_COMBINATIONS
     ldagm_hidden_dim: int = LDAGM_HIDDEN_DIM    # width of the LDAGM layers (= size of the layer input)
-    node_embedding_dim: int = EMBEDDING_DIM     # output size of the node-embedding model (masked VGAE, GraphMAE)
+    node_embedding_dim: int = EMBEDDING_DIM     # output size of the node-embedding model (masked VGAE or GAE,
+                                                # GraphMAE)
     excluded_chunking_scenarios: tuple = ()     # CHUNKING_SCENARIOS given weight 0; the others' weights renormalised
     test_node_embedding_source: str = "graph_without_test_links"   # one of TEST_NODE_EMBEDDING_SOURCES
     n_cross_fit_chunks: int = N_CROSS_FIT_CHUNKS    # chunks per scenario of the cross-fitting plan
@@ -186,10 +190,11 @@ class Variant:
     use_input_derived_version_weights: bool = True   # False: every kept chunking scenario weighs the same, instead
                                                 # of the weights from rho and s (chunk_cross_fitting.py); same chunk
                                                 # graphs (ablation)
-    mask_edge_rate: float = MASK_EDGE_RATE      # masked VGAE: share of the association edges hidden every epoch
-    mask_row_rate: float = MASK_ROW_RATE        # masked VGAE: share of the lncRNAs whose lncRNA-disease row is hidden
-                                                # every epoch
-    vgae_encoder: str = VGAE_ENCODER            # masked VGAE: its encoder, one of VGAE_ENCODERS
+    mask_edge_rate: float = MASK_EDGE_RATE      # masked VGAE or GAE: share of the association edges hidden every
+                                                # epoch
+    mask_row_rate: float = MASK_ROW_RATE        # masked VGAE or GAE: share of the lncRNAs whose lncRNA-disease row is
+                                                # hidden every epoch
+    vgae_encoder: str = VGAE_ENCODER            # masked VGAE or GAE: its encoder, one of VGAE_ENCODERS
 
 
 FEATURE_ENCODINGS = {
@@ -567,15 +572,41 @@ VARIANTS_BY_TAG = {
         "embeddings, no cross-fitting: every training pair reads graph 0, where its own positive link is present, as "
         "do the test pairs (ablation of the cross-fitting)", use_cross_fitting=False),
 }
-# the reference model of the component ablation (negative_ratio_ablation/run_component_ablation.py) and of the case
-# study (run_case_study.py): the final model with early stopping at LDAGM width 64, the masked VGAE output size kept at
-# 128 (the sizes chosen after the size ablation; the size ablation's hidden_dim 64 variant)
-REFERENCE_VARIANT_TAG = "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_64"
-assert REFERENCE_VARIANT_TAG in VARIANTS_BY_TAG
+# the masked VGAE reference model (until 2026-12-29): the final model with early stopping at LDAGM width 64, the masked
+# VGAE output size kept at 128 (the sizes chosen after the size ablation; the size ablation's hidden_dim 64 variant).
+# Its component ablation (variants <its tag>_<suffix>, run from 2026-12-23 to 2026-12-29) is no longer registered; the
+# commit that still has it is in docs/rename_map.md (2026-12-29).
+MASKED_VGAE_REFERENCE_VARIANT_TAG = "five_features_with_embeddings_test_reads_chunk_graph_mean_without_mirna_scores_with_early_stopping_hidden_dim_64"
+# the reference model since 2026-12-29, the paper's final model (of the main comparison, of the component ablation,
+# negative_ratio_ablation/run_component_ablation.py, and of the case study, run_case_study.py): the masked VGAE reference
+# with the masked GAE in place of the masked VGAE and 4 chunks per chunking scenario. These are the settings of the
+# masked VGAE reference's component-ablation variant masked_gae_with_four_chunks (run 2026-12-29), so its runs give the
+# same numbers (same seeds, same cached node embeddings).
+REFERENCE_VARIANT_TAG = "three_scores_with_masked_gae_embeddings"
+REFERENCE_N_CROSS_FIT_CHUNKS = 4
+VARIANTS_BY_TAG[REFERENCE_VARIANT_TAG] = dataclasses.replace(
+    VARIANTS_BY_TAG[MASKED_VGAE_REFERENCE_VARIANT_TAG],
+    description="the final model: the 3 scores (kronrls_gip_score, log_three_path_count, mean_semantic_similarity) and "
+                "the node embeddings (size 128) of the masked GAE (the masked VGAE's layers, masks and reconstruction "
+                "loss; z = mu, no KL term), cross-fitted with 4 chunks per chunking scenario; both branches projected "
+                "to 64 and summed (LDAGM width 64), early stopping; the test pairs read the chunk-graph mean of the "
+                "node embeddings",
+    node_embedding_model="masked_gae", n_cross_fit_chunks=REFERENCE_N_CROSS_FIT_CHUNKS)
+assert REFERENCE_VARIANT_TAG not in (MASKED_VGAE_REFERENCE_VARIANT_TAG,)
 # component ablation of the reference model: the variant <REFERENCE_VARIANT_TAG>_<suffix> is the reference model with
-# the settings of COMPONENT_ABLATION_CHANGES_BY_SUFFIX[suffix] changed, every other setting kept
+# the settings of COMPONENT_ABLATION_CHANGES_BY_SUFFIX[suffix] changed, every other setting kept. The sizes of the
+# size groups are COMPONENT_ABLATION_SIZES other than the reference model's.
+COMPONENT_ABLATION_SIZES = (32, 64, 128, 256, 512)
+COMPONENT_ABLATION_LDAGM_HIDDEN_DIMS = tuple(size for size in COMPONENT_ABLATION_SIZES
+                                            if size != VARIANTS_BY_TAG[REFERENCE_VARIANT_TAG].ldagm_hidden_dim)
+COMPONENT_ABLATION_NODE_EMBEDDING_DIMS = tuple(size for size in COMPONENT_ABLATION_SIZES
+                                               if size != VARIANTS_BY_TAG[REFERENCE_VARIANT_TAG].node_embedding_dim)
+COMPONENT_ABLATION_N_CROSS_FIT_CHUNKS = (2, 3, 5)
+_WORD_BY_CHUNK_COUNT = {2: "two", 3: "three", 4: "four", 5: "five"}
 COMPONENT_ABLATION_CHANGES_BY_SUFFIX = {
-    "without_cross_fitting": {"use_cross_fitting": False, "test_node_embedding_source": "graph_without_test_links"},
+    # without cross-fitting there are no chunk graphs: the number of chunks is set back to its default (unused)
+    "without_cross_fitting": {"use_cross_fitting": False, "test_node_embedding_source": "graph_without_test_links",
+                              "n_cross_fit_chunks": N_CROSS_FIT_CHUNKS},
     "test_reads_graph_without_test_links": {"test_node_embedding_source": "graph_without_test_links"},
     **{f"without_{scenario_name}_chunking": {"excluded_chunking_scenarios": (scenario_name,)}
        for scenario_name in CHUNKING_SCENARIOS},
@@ -589,14 +620,16 @@ COMPONENT_ABLATION_CHANGES_BY_SUFFIX = {
     "without_log_three_path_count": {"feature_set_name": "kronrls_gip_and_semantic_scores"},
     "without_mean_semantic_similarity": {"feature_set_name": "structural_scores_only"},
     "with_mirna_scores": {"feature_set_name": "five_one_per_group"},
-    "two_chunks": {"n_cross_fit_chunks": 2},
-    "four_chunks": {"n_cross_fit_chunks": 4},
+    **{f"{_WORD_BY_CHUNK_COUNT[n_chunks]}_chunks": {"n_cross_fit_chunks": n_chunks}
+       for n_chunks in COMPONENT_ABLATION_N_CROSS_FIT_CHUNKS},
     **{f"mask_edge_rate_{percent}_percent": {"mask_edge_rate": percent / 100} for percent in (10, 20, 30, 40)},
     **{f"mask_row_rate_{percent}_percent": {"mask_row_rate": percent / 100} for percent in (20, 30, 40, 50)},
     "with_gcn_encoder": {"vgae_encoder": "gcn"},
     "with_relational_gcn_encoder": {"vgae_encoder": "relational_gcn"},
     "without_degree_matched_training_negatives": {"use_degree_matched_training_negatives": False},
-    "masked_gae_with_four_chunks": {"node_embedding_model": "masked_gae", "n_cross_fit_chunks": 4},
+    "with_kl_term": {"node_embedding_model": "masked_vgae"},
+    **{f"hidden_dim_{size}": {"ldagm_hidden_dim": size} for size in COMPONENT_ABLATION_LDAGM_HIDDEN_DIMS},
+    **{f"node_embedding_dim_{size}": {"node_embedding_dim": size} for size in COMPONENT_ABLATION_NODE_EMBEDDING_DIMS},
 }
 _COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
     "without_cross_fitting": "no cross-fitting: every training pair reads graph 0, where its own positive link is "
@@ -614,21 +647,26 @@ _COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
     "without_log_three_path_count": "the scores without log_three_path_count",
     "without_mean_semantic_similarity": "the scores without mean_semantic_similarity",
     "with_mirna_scores": "the 3 scores and the two miRNA scores (log_mirna_path_count, shared_mirna_lncrna_profile)",
-    "two_chunks": "2 chunks per chunking scenario instead of 5",
-    "four_chunks": "4 chunks per chunking scenario instead of 5",
-    **{f"mask_edge_rate_{percent}_percent": f"masked VGAE hiding {percent}% of the association edges every epoch "
+    **{f"{_WORD_BY_CHUNK_COUNT[n_chunks]}_chunks": f"{n_chunks} chunks per chunking scenario instead of "
+                                                   f"{REFERENCE_N_CROSS_FIT_CHUNKS}"
+       for n_chunks in COMPONENT_ABLATION_N_CROSS_FIT_CHUNKS},
+    **{f"mask_edge_rate_{percent}_percent": f"masked GAE hiding {percent}% of the association edges every epoch "
                                             f"instead of 50%" for percent in (10, 20, 30, 40)},
-    **{f"mask_row_rate_{percent}_percent": f"masked VGAE hiding the lncRNA-disease rows of {percent}% of the lncRNAs "
+    **{f"mask_row_rate_{percent}_percent": f"masked GAE hiding the lncRNA-disease rows of {percent}% of the lncRNAs "
                                            f"every epoch instead of 10%" for percent in (20, 30, 40, 50)},
-    "with_gcn_encoder": "the masked VGAE's MLP encoder replaced by the two-layer GCN of Kipf and Welling (hidden layer "
+    "with_gcn_encoder": "the masked GAE's MLP encoder replaced by the two-layer GCN of Kipf and Welling (hidden layer "
                         "VGAE_HIDDEN_DIM, same masks, decoder and loss)",
-    "with_relational_gcn_encoder": "the masked VGAE's MLP encoder replaced by a two-layer relational GCN (similarity "
+    "with_relational_gcn_encoder": "the masked GAE's MLP encoder replaced by a two-layer relational GCN (similarity "
                                    "and association blocks with their own weights and normalisation, plus a self "
                                    "term; hidden layer VGAE_HIDDEN_DIM, same masks, decoder and loss)",
     "without_degree_matched_training_negatives": "the pair classifier trained on the positives and the uniform training "
                                                  "negatives only (1:1, as the baselines); same plan and node embeddings",
-    "masked_gae_with_four_chunks": "the masked VGAE replaced by the masked GAE of the same layers (z = mu while "
-                                   "training, no KL term) and 4 chunks per chunking scenario instead of 5",
+    "with_kl_term": "the masked VGAE (the same layers, masks and reconstruction loss, with the reparameterised sample "
+                    "and the KL term) in place of the masked GAE",
+    **{f"hidden_dim_{size}": f"both branches projected to {size} and summed, LDAGM width {size} instead of 64"
+       for size in COMPONENT_ABLATION_LDAGM_HIDDEN_DIMS},
+    **{f"node_embedding_dim_{size}": f"masked GAE embeddings of size {size} instead of 128 (its hidden layer still "
+                                     f"VGAE_HIDDEN_DIM wide)" for size in COMPONENT_ABLATION_NODE_EMBEDDING_DIMS},
 }
 assert set(_COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX) == set(COMPONENT_ABLATION_CHANGES_BY_SUFFIX)
 VARIANTS_BY_TAG.update({
@@ -658,24 +696,26 @@ assert all(variant.pair_classifier == "ldagm" or (variant.feature_encoding == "l
                                                   variant.branch_combination == "sum" and
                                                   variant.ldagm_hidden_dim == LDAGM_HIDDEN_DIM)
            for variant in VARIANTS_BY_TAG.values())
-assert all(variant.node_embedding_model in ("masked_vgae", "graphmae") or variant.node_embedding_dim == EMBEDDING_DIM
+assert all(variant.node_embedding_model in MASKED_AUTOENCODER_MODELS + ("graphmae",) or
+           variant.node_embedding_dim == EMBEDDING_DIM
            for variant in VARIANTS_BY_TAG.values())
 # the structured-mask VGAE draws its masks with N_CROSS_FIT_CHUNKS, so it is not combined with another number of chunks
 assert all(variant.n_cross_fit_chunks >= 2 and (variant.n_cross_fit_chunks == N_CROSS_FIT_CHUNKS or
                                                 variant.node_embedding_model != "structured_masked_vgae")
            for variant in VARIANTS_BY_TAG.values())
-# the version weights exist only with cross-fitting; the mask rates are the masked VGAE's (the other node-embedding
-# models never read them)
+# the version weights exist only with cross-fitting; the mask rates are the masked VGAE's and the masked GAE's (the
+# other node-embedding models never read them)
 assert all(variant.use_input_derived_version_weights or variant.use_cross_fitting
            for variant in VARIANTS_BY_TAG.values())
 assert all(0 < variant.mask_edge_rate <= 1 and 0 < variant.mask_row_rate <= 1 and (
     (variant.mask_edge_rate, variant.mask_row_rate) == (MASK_EDGE_RATE, MASK_ROW_RATE) or
-    (variant.use_node_embeddings and variant.node_embedding_model == "masked_vgae"))
+    (variant.use_node_embeddings and variant.node_embedding_model in MASKED_AUTOENCODER_MODELS))
            for variant in VARIANTS_BY_TAG.values())
-# another encoder is the masked VGAE's (the structured-mask and unmasked VGAEs and GraphMAE keep theirs)
+# another encoder is the masked VGAE's or the masked GAE's (the structured-mask and unmasked VGAEs and GraphMAE keep
+# theirs)
 assert all(variant.vgae_encoder in VGAE_ENCODERS and (
     variant.vgae_encoder == VGAE_ENCODER or
-    (variant.use_node_embeddings and variant.node_embedding_model == "masked_vgae"))
+    (variant.use_node_embeddings and variant.node_embedding_model in MASKED_AUTOENCODER_MODELS))
            for variant in VARIANTS_BY_TAG.values())
 
 # ------------------------------------------------------------------ periodic sensitivity analysis

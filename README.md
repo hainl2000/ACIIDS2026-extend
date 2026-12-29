@@ -1,6 +1,6 @@
 # Cross-fitted LDAGM for lncRNA–disease association prediction
 
-Code of the extended version of our ACIIDS 2026 paper. The task is link prediction on a lncRNA / disease / miRNA heterogeneous graph. The model is the LDAGM gated network, run on two inputs: cross-fitted node embeddings (masked VGAE or GraphMAE) and structural scores of each lncRNA–disease pair. Each pair's training version is drawn every epoch from chunk graphs that hide its own link.
+Code of the extended version of our ACIIDS 2026 paper. The task is link prediction on a lncRNA / disease / miRNA heterogeneous graph. The model is the LDAGM gated network, run on two inputs: cross-fitted node embeddings (the final model's masked GAE since 2026-12-29; masked VGAE or GraphMAE in other variants) and structural scores of each lncRNA–disease pair. Each pair's training version is drawn every epoch from chunk graphs that hide its own link.
 
 ## Setup
 
@@ -34,7 +34,7 @@ To read the data from somewhere else, pass `--dataset-dir` and `--disease-ontolo
 # list the jobs without running them
 python run_experiments.py --dry-run
 
-# everything (118 variants x 3 splits x 5 folds), one job per CPU
+# everything (128 variants x 3 splits x 5 folds), one job per CPU
 nohup python run_experiments.py > run.out 2>&1 &
 
 # a subset: tags or shell patterns of config.VARIANTS_BY_TAG, chosen splits, 6 parallel jobs
@@ -58,7 +58,7 @@ Things to know before a long run:
 
 ## GPU
 
-`--device cuda` (or `cuda:<k>`) moves the node-embedding models to the GPU: the masked VGAE, the structured-mask VGAE and GraphMAE. They take most of the run time. The pair classifier stays on the CPU, one thread per job, because a GPU does not speed up a network that small.
+`--device cuda` (or `cuda:<k>`) moves the node-embedding models to the GPU: the masked GAE and VGAE, the structured-mask VGAE and GraphMAE. They take most of the run time. The pair classifier stays on the CPU, one thread per job, because a GPU does not speed up a network that small.
 
 Each job first trains its fold's embeddings. Its classifier commands then read the cached embeddings and run in parallel on the free workers. At most `--n-gpu-jobs` processes (default 8) train on the GPU at a time. Each takes about 1–1.5 GB of GPU memory, so 8 fit on a 24 GB card, and a GPU is saturated by about that many anyway. Meanwhile, the other workers run classifier commands on the CPU. Check the memory with `nvidia-smi` during the quick test, and raise `--n-gpu-jobs` if there is room.
 
@@ -107,13 +107,13 @@ Embeddings trained on a GPU differ from CPU ones in the last digits:
 | `config.py` | Every setting, and the experiment variants (`VARIANTS_BY_TAG`, each with a one-line description) |
 | `dataset_files.py` | Reading the split folders: pairs, folds, test sets, graphs |
 | `chunk_cross_fitting.py` | Chunk graphs of the four removal scenarios and the version weights |
-| `cross_fitted_embeddings.py`, `masked_vgae.py`, `graphmae_without_dgl.py` | Node embeddings per graph (masked VGAE, unmasked VGAE, structured-mask VGAE, GraphMAE), rotated onto graph 0 |
+| `cross_fitted_embeddings.py`, `masked_vgae.py`, `graphmae_without_dgl.py` | Node embeddings per graph (masked GAE, masked VGAE, unmasked VGAE, structured-mask VGAE, GraphMAE), rotated onto graph 0 |
 | `stack_features.py`, `similarities.py`, `disease_ontology.py` | The 13 structural scores, the similarities and the Disease Ontology |
 | `cross_fitted_ldagm.py`, `periodic_feature_embedding.py`, `LDAGM.py` | The pair classifier |
 | `ensemble_pair_classifiers.py` | Random forest, LightGBM and XGBoost in place of the LDAGM pair classifier |
 | `run_cross_validation.py` | One variant on one split, fold by fold, plus the validation AUC |
 | `run_periodic_sensitivity.py` | Sensitivity of the periodic encoding to sigma, k and d |
-| `run_case_study.py` | Case study: the reference model (LDAGM width 64, masked VGAE output 128) trained on every known link of a split, the lncRNAs not yet linked to each chosen disease ranked, the links implied by the Disease Ontology flagged |
+| `run_case_study.py` | Case study: the final model (masked GAE embeddings of size 128, 4 chunks, LDAGM width 64) trained on every known link of a split, the lncRNAs not yet linked to each chosen disease ranked, the links implied by the Disease Ontology flagged |
 | `run_experiments.py` | Everything above in parallel, with logs and the results archive |
 | `docs/rename_map.md` | Names of the original code, and every later change |
 | `run_*.sh` | The shell scripts of the authors' own runs (macOS paths) |

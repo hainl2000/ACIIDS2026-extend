@@ -821,3 +821,37 @@ embeddings (its output was replaced by zeros).
     constants `COMMAND_LINE_PATTERN`, `COMMAND_EXIT_PATTERN`, `SAVED_JOB_SECONDS`, `SHORTEST_TRAINED_JOB_SECONDS`,
     `DEFAULT_SECONDS_PER_COST_UNIT`, `RUNNING_OVERRUN_RATE`, `MODEL_FIT_ITERATIONS`, `SPLIT_SIZE_EXPONENT`,
     `EXPECTED_SKIPPED_SPLITS_BY_RATIO`.
+- 2026-12-29, at the user's request: the final model is the masked GAE with 4 chunks per chunking scenario (in place of
+  the masked VGAE with 5), and the main comparison, the component ablation (now with the size ablation), and the case
+  study are run again with it. The masked VGAE model's runs are kept and stay reproducible: its variants are
+  unchanged, except the component ablation of the masked VGAE reference, no longer registered (its variants
+  `<masked VGAE reference tag>_<suffix>` and methods `cross_fitted_ldagm_hidden_dim_64_<suffix>` are at commit
+  af9730a). No reported result of the masked VGAE model changes.
+  - `config`: the old `REFERENCE_VARIANT_TAG` value is now `MASKED_VGAE_REFERENCE_VARIANT_TAG`; `REFERENCE_VARIANT_TAG`
+    = `three_scores_with_masked_gae_embeddings` (the masked VGAE reference with `node_embedding_model="masked_gae"`
+    and `n_cross_fit_chunks=REFERENCE_N_CROSS_FIT_CHUNKS` (4): checked equal, but for the description, to the old
+    variant `<masked VGAE reference tag>_masked_gae_with_four_chunks`). New `MASKED_AUTOENCODER_MODELS` (the models
+    that read the mask rates, the encoder and another output size: masked VGAE and masked GAE), `COMPONENT_ABLATION_SIZES`,
+    `COMPONENT_ABLATION_LDAGM_HIDDEN_DIMS`, `COMPONENT_ABLATION_NODE_EMBEDDING_DIMS`,
+    `COMPONENT_ABLATION_N_CROSS_FIT_CHUNKS`, `_WORD_BY_CHUNK_COUNT`. `COMPONENT_ABLATION_CHANGES_BY_SUFFIX` is the
+    final model's: `four_chunks` -> `three_chunks` and `five_chunks` (with `two_chunks`), `masked_gae_with_four_chunks`
+    -> `with_kl_term` (the masked VGAE), new `hidden_dim_<size>` and `node_embedding_dim_<size>`;
+    `without_cross_fitting` also sets `n_cross_fit_chunks` back to `N_CROSS_FIT_CHUNKS` (unused without chunks).
+    Variants: 118 -> 128 (the 31 of the old component ablation out; the final model and its 40 in).
+  - `negative_ratio_ablation/method_registry`: the old `REFERENCE_METHOD_NAME` value (`cross_fitted_ldagm_hidden_dim_64`)
+    is now `MASKED_VGAE_REFERENCE_METHOD_NAME`; `REFERENCE_METHOD_NAME` = `cross_fitted_ldagm_masked_gae` (a Method of
+    its own, no `runs_after`); `REFERENCE_VARIANT_TAG` follows config. Component methods
+    `cross_fitted_ldagm_masked_gae_<suffix>`; group `vgae_encoder` -> `embedding_encoder`; new groups `ldagm_width`
+    and `node_embedding_size` (`REFERENCE_LDAGM_HIDDEN_DIMS`, `REFERENCE_NODE_EMBEDDING_DIMS`), the latter in
+    `COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS`. `DEFAULT_METHOD_ORDER` starts with the final model.
+    `summarize_component_ablation.DESCRIPTION_BY_GROUP` follows.
+  - `cross_fitted_embeddings`: the masked GAE takes another `embedding_dim`, mask rates and encoder, which enter its
+    cache hash and name as the masked VGAE's; with the defaults the names and hashes are those of before (checked
+    against the previous commit for both models, CPU and CUDA names).
+  - `negative_ratio_ablation/run_updated_dataset_experiments`: stages rebuilt in three parts (`PART_NAMES`: main,
+    ablation, case_study; arguments `--parts`, `--case-study-seeds`); `UPDATED_SPLIT_VARIANT_SUFFIXES`,
+    `NEW_VARIANT_SUFFIXES`, `OUR_V2026_SPLIT_NAMES` and `build_variant_method_names` removed; new `ZHOU_SPLIT_NAME`,
+    `build_component_ablation_method_names`, `run_case_study`; stages `zhou_ratio_<k>`, `component_ablation_ratio_1`,
+    `component_ablation_mndr_ratio_1`.
+  - `negative_ratio_ablation/run_component_ablation`: default `--splits v2026`; new `--max-shortfall-rate`.
+  - CLAUDE.md: abbreviation `gae` added.

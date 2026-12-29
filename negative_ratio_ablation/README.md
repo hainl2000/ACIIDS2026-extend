@@ -149,6 +149,9 @@ available) use `--n-jobs 24 --n-gpu-jobs 8` with `OMP_NUM_THREADS=2`.
 
 ## Size ablation of our model
 
+This section is the size ablation of the masked VGAE model (LDAGM width 50, until 2026-12-29). The final model's size
+ablation is the `ldagm_width` and `node_embedding_size` groups of the component ablation (next section).
+
 `run_dimension_ablation.py` runs our model on the six leaf splits with the clean 1:1 test negatives
 (`ratio_1_heuristic_top_10_without_training_negatives_without_repeated_negatives`, the scheme of the 1:1 baseline
 table). It changes one size of the final model at a time, to 32, 64, 128, 256 and 512, and keeps the other at the
@@ -184,66 +187,65 @@ A split whose sizes read embeddings trained on different devices is flagged.
 
 ## Component ablation of our model
 
-`run_component_ablation.py` runs, on the same six leaf splits and clean 1:1 scheme, the reference model and variants
-that each change one of its settings. The reference model is the final model with early stopping at LDAGM width 64,
-its masked VGAE output size kept at 128: the size ablation's `cross_fitted_ldagm_hidden_dim_64` (variant
-`config.REFERENCE_VARIANT_TAG`), whose saved scores are kept. Variant `<reference tag>_<suffix>` runs as method
-`cross_fitted_ldagm_hidden_dim_64_<suffix>`; `config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX` lists what each suffix
-changes.
+`run_component_ablation.py` runs, on the six v2026 leaf splits (Fu, Zhou and the four updated datasets) and the clean
+1:1 scheme, the reference model and variants that each change one of its settings. Since 2026-12-29 the reference model
+is the paper's final model, method `cross_fitted_ldagm_masked_gae` (variant `config.REFERENCE_VARIANT_TAG` =
+`three_scores_with_masked_gae_embeddings`): the 3 scores and the node embeddings (size 128) of the masked GAE (the
+masked VGAE's layers, masks and reconstruction loss; z = mu, no KL term), cross-fitted with 4 chunks per chunking
+scenario, LDAGM width 64, early stopping. Its settings are those of the masked VGAE reference's variant
+`masked_gae_with_four_chunks` (run on 2026-12-29), so its 1:1 runs read the same cached node embeddings and give the
+same scores. Variant `<reference tag>_<suffix>` runs as method `cross_fitted_ldagm_masked_gae_<suffix>`;
+`config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX` lists what each suffix changes.
 
 | group | suffixes | node embeddings |
 |---|---|---|
 | `cross_fitting` | `without_cross_fitting` (every training pair reads graph 0, where its own link is present), `test_reads_graph_without_test_links` (test pairs read graph 0's embeddings, not the chunk-graph mean) | the reference model's |
 | `chunking_scenarios` | `without_<scenario>_chunking` (x4), `equal_version_weights` (1/4 each instead of the weights from rho and s), `<scenario>_chunking_only` (x4) | the reference model's (the chunk graphs do not depend on the weights) |
 | `pair_features` | `without_embeddings`, `without_scores`, `without_kronrls_gip_score`, `without_log_three_path_count`, `without_mean_semantic_similarity`, `with_mirna_scores` | the reference model's (none without embeddings) |
-| `number_of_chunks` | `two_chunks`, `four_chunks` (reference: 5) | own: 9 and 17 VGAEs per fold |
-| `mask_edge_rate` | `mask_edge_rate_{10,20,30,40}_percent` (reference: 50%) | own: 21 VGAEs per fold |
-| `mask_row_rate` | `mask_row_rate_{20,30,40,50}_percent` (reference: 10%) | own: 21 VGAEs per fold |
-| `vgae_encoder` | `with_gcn_encoder` (two-layer GCN of Kipf and Welling), `with_relational_gcn_encoder` (two-layer relational GCN: own weights and mean normalisation per relation, plus a self term); reference: the MLP | own: 21 VGAEs per fold |
+| `number_of_chunks` | `two_chunks`, `three_chunks`, `five_chunks` (reference: 4) | own |
+| `mask_edge_rate` | `mask_edge_rate_{10,20,30,40}_percent` (reference: 50%) | own |
+| `mask_row_rate` | `mask_row_rate_{20,30,40,50}_percent` (reference: 10%) | own |
+| `embedding_encoder` | `with_gcn_encoder` (two-layer GCN of Kipf and Welling), `with_relational_gcn_encoder` (two-layer relational GCN: own weights and mean normalisation per relation, plus a self term); reference: the MLP | own |
 | `training_negatives` | `without_degree_matched_training_negatives` (the pair classifier trained 1:1 on the uniform training negatives, as the baselines) | the reference model's |
-| `node_embedding_objective` | `masked_gae_with_four_chunks` (the masked GAE, no variational part, with 4 chunks per scenario) | own: 17 masked GAEs per fold |
+| `node_embedding_objective` | `with_kl_term` (the masked VGAE: the reparameterised sample and the KL term added back) | own |
+| `ldagm_width` | `hidden_dim_{32,128,256,512}` (reference: 64) | the reference model's |
+| `node_embedding_size` | `node_embedding_dim_{32,64,256,512}` (reference: 128) | own |
 
-The reference model and the first three groups read the final model's cached VGAEs (size 128), so give the `--device`
-of the earlier runs (`cuda` on the server). Every ablation job waits for the reference model's job on its fold, which
-ends at once when the size ablation's scores are saved.
-The mask rates are in the VGAE cache names and hashes when they differ from 0.5 and 0.1, and so is the encoder when it
-is not the MLP (`masked_vgae_gcn_encoder_cuda_...`, `masked_vgae_relational_gcn_encoder_cuda_...`), so these variants
-never read the reference model's embeddings.
+The two size groups are the final model's size ablation (the earlier one, `run_dimension_ablation.py`, is of the masked
+VGAE model of width 50). Every ablation job waits for the reference model's job on its fold. The mask rates, the encoder
+and the output size are in the cache names and hashes of the masked GAE (and VGAE) when they differ from 0.5, 0.1, the
+MLP and 128 (`masked_gae_mask_edge_rate0.2_cuda_...`, `masked_gae_gcn_encoder_cuda_...`,
+`masked_gae_embedding_dim32_cuda_...`), so these variants never read the reference model's embeddings; with the
+defaults the names are those of the existing caches (checked against the code before the change).
 
 The two encoders keep the MLP's sizes (hidden layer 256, embedding 128), masks, decoder, loss and settings; only the
 encoder changes (`config.VGAE_ENCODERS`, `masked_vgae.MaskedGCNVGAE`, `masked_vgae.MaskedRelationalGCNVGAE`). Both have
 one hidden layer: nodes are featureless (X = I), so one GCN layer is a linear map of the normalised adjacency rows,
 much like the MLP, and two propagation steps already reach 99.5-99.8% of the nodes of the fused graph. The relational
 GCN is the fair version of the GCN: with D^-1/2 (A + I) D^-1/2, the dense similarity blocks carry 83-94% of a lncRNA's
-message (Fu, Zhou leaf, fold 1), its own lncRNA-disease links 3-13%. Run only this group:
-
-```bash
-export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
-python3 negative_ratio_ablation/run_component_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json \
-    --groups vgae_encoder --device cuda --n-jobs 24 --n-gpu-jobs 8
-```
-
-That is 90 jobs (the reference model and the 2 variants x 6 splits x 5 folds), of which the reference model's 30 end
-at once; the summary then gains a `vgae_encoder` section.
+message (Fu, Zhou leaf, fold 1), its own lncRNA-disease links 3-13%.
 
 ```bash
 export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 python3 negative_ratio_ablation/run_component_ablation.py --python-paths negative_ratio_ablation/python_paths/server.json \
     --device cuda --n-jobs 24 --n-gpu-jobs 8
-# some groups: --groups cross_fitting chunking_scenarios pair_features; --dry-run prints the commands
+# some groups: --groups cross_fitting chunking_scenarios; MNDR v2026 needs --max-shortfall-rate 0.07 at 1:1 (the runner
+# of the next section runs it in a call of its own); --dry-run prints the commands
 ```
 
-That is 900 jobs (30 methods x 6 splits x 5 folds), of which the reference model's 30 end at once. The 510 jobs of the
-first three groups only train LDAGM; the 360 of the other groups (numbers of chunks, mask rates, encoders) also train
-VGAEs. The tables are in
-`component_ablation_summary.md` and `.csv`, and the paired differences in `component_ablation_paired_differences.csv`,
-in the scheme's folder (`summarize_component_ablation.py`):
+That is 1230 jobs (41 methods x 6 splits x 5 folds). The tables are in `component_ablation_summary.md` and `.csv`, and
+the paired differences in `component_ablation_paired_differences.csv`, in the scheme's folder
+(`summarize_component_ablation.py`):
 
 - one section per group: the mean over the splits where every variant of the group is saved, then each split;
 - per variant, the difference from the reference model on the same folds (AUC MIX and AUC D), the folds where it is
   better and the Wilcoxon signed-rank p;
 - the validation AUC (best epoch of early stopping on the validation hold-out of the training pairs, no test pair read),
   on which a setting of the sensitivity groups can be chosen.
+
+The component ablation of the masked VGAE reference (methods `cross_fitted_ldagm_hidden_dim_64_<suffix>`, runs of
+2026-12-23 to 2026-12-29, in `Results/component_ablation_and_case_study/`) is no longer registered: docs/rename_map.md
+(2026-12-29) names the commit that has it.
 
 ## Leaf splits with completed labels (sensitivity)
 
@@ -389,28 +391,34 @@ RNADisease v4.0 for MNDR and HGCMLDA-D2), publications reporting more than 20 ln
 published folders are untouched. `scheme_layout.UPDATED_LEAF_SPLIT_NAMES` (`--splits updated`) are their leaf splits;
 `--splits v2026` adds our Fu and Zhou splits.
 
-`run_updated_dataset_experiments.py` runs, one stage after another, everything the paper needs on them: at 1:1 our
-reference model, the nine baselines, `without_cross_fitting`, `without_degree_matched_training_negatives` and
-`masked_gae_with_four_chunks` on the four updated splits, then the last two on Fu and Zhou; at 1:2 to 1:5 our reference
-model and the nine baselines on the four updated splits and Fu, a split kept when no fold lacks more than 3% of its
-negatives (the 1:1 stages keep 2%, so their saved test negatives are never rebuilt), except MNDR v2026 at 1:1, run in a
-stage of its own (`mndr_ratio_1`) that allows 7%: its worst fold lacks 6.8% of its D and H negatives at 1:1 (MIX stays
-exactly 1:1, filled with U), and it stays in the main table; then the summaries and the pair
-predictions of every scheme run (`cache/pair_predictions/`). Copy the eight `*_v2026*` folders to the server's `data/paper_datasets/` first (data/
-is not in git); the script links the four splits into `external/old_repo/our_dataset/` for the old repo's baselines.
+`run_updated_dataset_experiments.py` runs, one stage after another, everything the paper needs for the final model
+(`cross_fitted_ldagm_masked_gae`, previous section) on the six v2026 splits, in three parts (`--parts`):
+
+- `main`: at 1:1 the final model and the nine baselines on the six splits; at 1:2 to 1:5 the same on the four updated
+  splits and Fu, a split kept when no fold lacks more than 3% of its negatives, and on Zhou in stages of its own that
+  keep the 2% of its saved test negatives (so they are never rebuilt). MNDR v2026 at 1:1 runs in a stage of its own
+  that allows 7%: its worst fold lacks 6.8% of its D and H negatives at 1:1 (MIX stays exactly 1:1, filled with U), and
+  it stays in the main table. The baselines' runs are kept (their folds skip).
+- `ablation`: the component ablation of the previous section at 1:1 (MNDR v2026 again in a stage of its own at 7%).
+- `case_study`: `run_case_study.py` on Zhou with the final model, seeds 0 to 4.
+
+Then the summaries and the pair predictions of every scheme run (`cache/pair_predictions/`). The script links the four
+updated splits into `external/old_repo/our_dataset/` for the old repo's baselines.
 
 ```bash
 export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 python3 negative_ratio_ablation/run_updated_dataset_experiments.py --python-paths negative_ratio_ablation/python_paths/server.json \
     --device cuda --n-jobs 24 --n-gpu-jobs 8
-# some ratios only: --ratios 1; --dry-run prints the commands
+# some parts or ratios only: --parts main --ratios 1; --dry-run prints the commands
 ```
 
 The updated datasets are denser, so fewer of them can give the clean higher ratios (worst fold's D/H shortfall):
 LncRNADisease v2026 and MNDR v2026 only 1:1 (3.4% and 9.7% short at 1:2; MNDR v2026 is already 6.8% short at 1:1,
 allowed by its own stage), HGCMLDA-D1 v2026 and HGCMLDA-D2 v2026 every
 ratio up to 1:5 (2.3% and 2.6% short at 1:5, within 3%), Fu 1:1 and 1:2 (2.4% short at 1:2, 4.3% at 1:3), Zhou every
-ratio (within 2%, its saved runs kept). About 636 jobs: 228 + 30 at 1:1, 126 at 1:2, 84 at each of 1:3, 1:4 and 1:5.
+ratio (within 2%). The final model's jobs: 30 at 1:1, 20 at 1:2 (D1, D2, Fu, Zhou) and 15 at each of 1:3 to 1:5 (D1,
+D2, Zhou), plus the baselines not saved yet (MNDR v2026, the five GLALDA folds that failed on 2026-12-29); then 1200
+ablation jobs and the case study.
 
 `estimate_remaining_run_time.py <log>` estimates when the run (or one `run_ablation.py` call) ends from its log: the
 current stage's jobs are replayed on its workers and GPU slots with the durations of the jobs already finished, then
