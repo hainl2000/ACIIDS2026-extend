@@ -411,3 +411,8 @@ LncRNADisease v2026 and MNDR v2026 only 1:1 (3.4% and 9.7% short at 1:2; MNDR v2
 allowed by its own stage), HGCMLDA-D1 v2026 and HGCMLDA-D2 v2026 every
 ratio up to 1:5 (2.3% and 2.6% short at 1:5, within 3%), Fu 1:1 and 1:2 (2.4% short at 1:2, 4.3% at 1:3), Zhou every
 ratio (within 2%, its saved runs kept). About 636 jobs: 228 + 30 at 1:1, 126 at 1:2, 84 at each of 1:3, 1:4 and 1:5.
+
+`estimate_remaining_run_time.py <log>` estimates when the run (or one `run_ablation.py` call) ends from its log: the
+current stage's jobs are replayed on its workers and GPU slots with the durations of the jobs already finished, then
+the later stages. Checked on the 2026-12-23 component ablation (840 jobs, ended 19:40): estimated end 20:46 at 15:50,
+19:19 at 17:35, 19:38 at 18:35, 19:47 at 19:20.

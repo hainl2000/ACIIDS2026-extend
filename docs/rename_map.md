@@ -814,3 +814,9 @@ embeddings (its output was replaced by zeros).
     old repo copy); `run_old_repo_glalda.build_glalda_inputs_if_missing` also writes the split's code copy, under the
     lock; `run_old_repo_mmhgan.prepare_mmhgan_code` takes the lock around the new `_write_mmhgan_code` (its former
     body). No result changes.
+  - New `negative_ratio_ablation/estimate_remaining_run_time.py` (reads a run's log, changes nothing): `StageLog`,
+    `DurationEstimator`, `load_stage_logs`, `load_split_pair_count`, `compute_job_fold_count`, `compute_job_cost`,
+    `compute_stage_end_time`, `is_job_saved`, `is_split_expected_skipped`, `find_prerequisite_job`,
+    `build_later_stage_logs`, `run_estimate`; constants `SAVED_JOB_SECONDS`, `SHORTEST_TRAINED_JOB_SECONDS`,
+    `DEFAULT_SECONDS_PER_COST_UNIT`, `RUNNING_OVERRUN_RATE`, `MODEL_FIT_ITERATIONS`, `SPLIT_SIZE_EXPONENT`,
+    `EXPECTED_SKIPPED_SPLITS_BY_RATIO`.
