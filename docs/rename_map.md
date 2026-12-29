@@ -804,3 +804,7 @@ embeddings (its output was replaced by zeros).
     `HIGHER_RATIO_MAX_SHORTFALL_RATE` (0.03 at 1:2 to 1:5, the user's choice; 1:1 keeps 0.02), `CLEAN_SCHEME_OPTIONS`,
     `build_variant_method_names`, `build_stages`, `build_clean_scheme_name`, `link_updated_splits_into_old_repo`,
     `run_stage`, `run_updated_dataset_experiments`.
+  - Later the same day, after the server run skipped MNDR v2026 at 1:1 (worst fold 6.77% short of its D and H
+    negatives, over the 2% limit): `run_updated_dataset_experiments.MNDR_SPLIT_NAME` and
+    `MNDR_RATIO_1_MAX_SHORTFALL_RATE` (0.07); `build_stages` gives MNDR v2026 its own 1:1 stage `mndr_ratio_1`, so no
+    other split's test negatives are rebuilt.

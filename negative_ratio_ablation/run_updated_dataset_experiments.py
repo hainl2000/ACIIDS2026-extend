@@ -5,9 +5,11 @@ in parallel as --n-jobs and --n-gpu-jobs allow. A method skips its saved folds, 
 again. Every method saves the test scores of every fold (results/<method>/<method>_<split>_seed<k>_fold<k>.npz).
 
     stage                            scheme       splits                        methods
-    reference_and_baselines_ratio_1  ratio 1      the four updated splits      our reference model
+    reference_and_baselines_ratio_1  ratio 1      the updated splits but MNDR  our reference model
                                                                                 (cross_fitted_ldagm_hidden_dim_64), the
                                                                                 nine baselines, UPDATED_SPLIT_VARIANT_SUFFIXES
+    mndr_ratio_1                     ratio 1      MNDR v2026 (shortfall up to   as reference_and_baselines_ratio_1
+                                                  7%)
     new_variants_on_fu_and_zhou      ratio 1      Fu and Zhou (already v2026)   our reference model (saved: ends at
                                                                                 once) and NEW_VARIANT_SUFFIXES
     reference_and_baselines_ratio_x  ratio 2..5   the four updated splits      our reference model and the nine
@@ -21,7 +23,10 @@ Shortfall: at 1:2 to 1:5 a split is kept when no fold's test set lacks more than
 (3%, the user's choice of 2026-12-29) of its 1:x negatives, so that HGCMLDA-D1 and D2 v2026 (2.3% and 2.6% short at
 1:5) are kept; Fu (2.4% short at 1:2) is run with the same rule, so every dataset of the ratio table follows it. Zhou
 gives every ratio within 2% and keeps its saved runs. The 1:1 stages keep the default 2%, so the 1:1 test negatives
-that the saved runs use are never rebuilt (every split gives 1:1 within 2%).
+that the saved runs use are never rebuilt (every split gives 1:1 within 2%), except MNDR v2026: the densest dataset
+(13.8% of its pairs linked), its worst fold lacks 6.8% of its D and H negatives at 1:1 (MIX stays exactly 1:1, filled
+with U), so it has its own 1:1 stage with MNDR_RATIO_1_MAX_SHORTFALL_RATE (the user's choice of 2026-12-29: keep MNDR
+in the main table). Only that split is run in that stage, so no other split's test negatives are rebuilt.
 
 The ablation variants (config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX): without_cross_fitting and
 without_degree_matched_training_negatives are the two rows of the paper's ablation table (the second was so far only
@@ -61,6 +66,8 @@ NEW_VARIANT_SUFFIXES = ("without_degree_matched_training_negatives", "masked_gae
 OUR_V2026_SPLIT_NAMES = scheme_layout.LEAF_SPLIT_NAMES[:2]       # Fu and Zhou, already at their v2026 version
 FU_SPLIT_NAME = scheme_layout.LEAF_SPLIT_NAMES[0]
 HIGHER_RATIO_MAX_SHORTFALL_RATE = 0.03     # 1:2 to 1:5; the 1:1 stages keep scheme_layout.DEFAULT_MAX_SHORTFALL_RATE
+MNDR_SPLIT_NAME = "mndr_benchmark_v2026_leaf"
+MNDR_RATIO_1_MAX_SHORTFALL_RATE = 0.07     # MNDR v2026 lacks up to 6.8% of its D and H negatives at 1:1
 CLEAN_SCHEME_OPTIONS = ["--heuristic-top-rate", str(scheme_layout.REFERENCE_HEURISTIC_TOP_RATE),
                         "--exclude-training-negatives", "--drop-repeated-negatives"]
 
@@ -90,10 +97,12 @@ def build_stages(test_negative_ratios):
     reference_method_name = method_registry.REFERENCE_METHOD_NAME
     stages = []
     if 1 in test_negative_ratios:
-        stages.append(("reference_and_baselines_ratio_1", 1, list(scheme_layout.UPDATED_LEAF_SPLIT_NAMES),
-                       [reference_method_name, *BASELINE_METHOD_NAMES,
-                        *build_variant_method_names(UPDATED_SPLIT_VARIANT_SUFFIXES)],
-                       scheme_layout.DEFAULT_MAX_SHORTFALL_RATE))
+        ratio_1_method_names = [reference_method_name, *BASELINE_METHOD_NAMES,
+                                *build_variant_method_names(UPDATED_SPLIT_VARIANT_SUFFIXES)]
+        stages.append(("reference_and_baselines_ratio_1", 1,
+                       [split_name for split_name in scheme_layout.UPDATED_LEAF_SPLIT_NAMES if split_name != MNDR_SPLIT_NAME],
+                       ratio_1_method_names, scheme_layout.DEFAULT_MAX_SHORTFALL_RATE))
+        stages.append(("mndr_ratio_1", 1, [MNDR_SPLIT_NAME], ratio_1_method_names, MNDR_RATIO_1_MAX_SHORTFALL_RATE))
         stages.append(("new_variants_on_fu_and_zhou", 1, list(OUR_V2026_SPLIT_NAMES),
                        [reference_method_name, *build_variant_method_names(NEW_VARIANT_SUFFIXES)],
                        scheme_layout.DEFAULT_MAX_SHORTFALL_RATE))
