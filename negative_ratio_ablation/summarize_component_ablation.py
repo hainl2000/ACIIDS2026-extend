@@ -40,6 +40,8 @@ DESCRIPTION_BY_GROUP = {
     "number_of_chunks": "chunks per chunking scenario (reference: 4)",
     "mask_edge_rate": "share of the association edges the masked GAE hides every epoch (reference: 50%)",
     "mask_row_rate": "share of the lncRNAs whose lncRNA-disease row the masked GAE hides every epoch (reference: 10%)",
+    "input_masking": "the masked GAE's input masking (reference: 50% of the association edges and the lncRNA-disease "
+                     "rows of 10% of the lncRNAs hidden every epoch)",
     "embedding_encoder": "encoder of the masked GAE (reference: an MLP on the rows of the heterogeneous adjacency)",
     "training_negatives": "training negatives of the pair classifier (reference: uniform and degree-matched, 1:2)",
     "node_embedding_objective": "node-embedding objective (reference: masked GAE, no KL term)",

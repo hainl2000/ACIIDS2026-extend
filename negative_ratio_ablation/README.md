@@ -205,6 +205,7 @@ same scores. Variant `<reference tag>_<suffix>` runs as method `cross_fitted_lda
 | `number_of_chunks` | `two_chunks`, `three_chunks`, `five_chunks` (reference: 4) | own |
 | `mask_edge_rate` | `mask_edge_rate_{10,20,30,40}_percent` (reference: 50%) | own |
 | `mask_row_rate` | `mask_row_rate_{20,30,40,50}_percent` (reference: 10%) | own |
+| `input_masking` | `without_row_masking` (only the random 50% of the edges hidden, mask row rate 0), `without_input_masking` (`unmasked_gae`: the whole adjacency as input, every association-block entry scored) | own |
 | `embedding_encoder` | `with_gcn_encoder` (two-layer GCN of Kipf and Welling), `with_relational_gcn_encoder` (two-layer relational GCN: own weights and mean normalisation per relation, plus a self term); reference: the MLP | own |
 | `training_negatives` | `without_degree_matched_training_negatives` (the pair classifier trained 1:1 on the uniform training negatives, as the baselines) | the reference model's |
 | `node_embedding_objective` | `with_kl_term` (the masked VGAE: the reparameterised sample and the KL term added back) | own |
@@ -233,7 +234,7 @@ python3 negative_ratio_ablation/run_component_ablation.py --python-paths negativ
 # of the next section runs it in a call of its own); --dry-run prints the commands
 ```
 
-That is 1230 jobs (41 methods x 6 splits x 5 folds). The tables are in `component_ablation_summary.md` and `.csv`, and
+That is 1290 jobs (43 methods x 6 splits x 5 folds). The tables are in `component_ablation_summary.md` and `.csv`, and
 the paired differences in `component_ablation_paired_differences.csv`, in the scheme's folder
 (`summarize_component_ablation.py`):
 
@@ -417,7 +418,7 @@ LncRNADisease v2026 and MNDR v2026 only 1:1 (3.4% and 9.7% short at 1:2; MNDR v2
 allowed by its own stage), HGCMLDA-D1 v2026 and HGCMLDA-D2 v2026 every
 ratio up to 1:5 (2.3% and 2.6% short at 1:5, within 3%), Fu 1:1 and 1:2 (2.4% short at 1:2, 4.3% at 1:3), Zhou every
 ratio (within 2%). The final model's jobs: 30 at 1:1, 20 at 1:2 (D1, D2, Fu, Zhou) and 15 at each of 1:3 to 1:5 (D1,
-D2, Zhou), plus the baselines not saved yet (MNDR v2026, the five GLALDA folds that failed on 2026-12-29); then 1200
+D2, Zhou), plus the baselines not saved yet (MNDR v2026, the five GLALDA folds that failed on 2026-12-29); then 1260
 ablation jobs and the case study.
 
 `estimate_remaining_run_time.py <log>` estimates when the run (or one `run_ablation.py` call) ends from its log: the

@@ -15,7 +15,7 @@ the jobs run in parallel as --n-jobs and --n-gpu-jobs allow. A method skips its 
                 reference_and_baselines_ratio_x  ratio 2..5   the four updated splits    the same (a split that cannot
                                                  (up to 3%)   and Fu                     give 1:x is skipped)
                 zhou_ratio_x                     ratio 2..5   Zhou (up to 2%)            the same
-    ablation    component_ablation_ratio_1       ratio 1      the six but MNDR v2026     our final model and its 40
+    ablation    component_ablation_ratio_1       ratio 1      the six but MNDR v2026     our final model and its 42
                                                                                          component-ablation methods
                 component_ablation_mndr_ratio_1  ratio 1      MNDR v2026 (up to 7%)      the same
     case_study  run_case_study.py on Zhou with the final model (its default variant), seeds 0 to 4

@@ -10,7 +10,8 @@ With is_variational False (node-embedding model "masked_gae", an ablation of the
 graph autoencoder with the same layers, masks and reconstruction loss: z = mu while training too, and no KL term (the
 Gaussian noise is still drawn, then dropped, so the masks of every epoch are those of the masked VGAE).
 
-With use_input_masking False (node-embedding model "unmasked_vgae", an ablation of the masking) it is a plain VGAE
+With use_input_masking False (node-embedding model "unmasked_vgae", or "unmasked_gae" without the variational part:
+ablations of the masking) it is a plain VGAE (or GAE)
 (Kipf and Welling, 2016) with the same encoder, decoder, loss and settings: nothing is hidden, the input is the whole
 adjacency every epoch and the loss reconstructs every entry of the association blocks, edges and non-edges.
 
@@ -193,7 +194,8 @@ def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, 
     """Masked VGAE with the encoder vgae_encoder (build_masked_vgae; latent size embedding_dim) trained on the
     heterogeneous adjacency (n_nodes, n_nodes), nodes ordered lncRNAs, diseases, miRNAs, on device (the initial weights
     are drawn on the CPU, the masks on device). Every epoch each association edge is hidden with probability
-    mask_edge_rate, and every lncRNA-disease edge of a random mask_row_rate of the lncRNAs (at least one). With
+    mask_edge_rate, and every lncRNA-disease edge of a random mask_row_rate of the lncRNAs (at least one; none, and no
+    draw, when mask_row_rate is 0: the ablation without row masking). With
     use_input_masking False no edge is hidden: the input is the whole adjacency and every association-block entry is
     scored (plain VGAE). With is_variational False the model is the masked GAE: z = mu while training, no KL term."""
     torch.manual_seed(vgae_seed)
@@ -212,9 +214,10 @@ def train_masked_vgae(heterogeneous_adjacency, n_lncrnas, n_diseases, n_mirnas, 
         optimizer.zero_grad()
         if use_input_masking:
             hidden_edge_mask = torch.rand(len(edge_node_ids), device=device) < mask_edge_rate
-            hidden_row_lncrna_ids = torch.as_tensor(rng.choice(
-                n_lncrnas, size=max(1, int(mask_row_rate * n_lncrnas)), replace=False), device=device)
-            hidden_edge_mask |= lncrna_disease_edge_mask & torch.isin(edge_node_ids[:, 0], hidden_row_lncrna_ids)
+            if mask_row_rate > 0:
+                hidden_row_lncrna_ids = torch.as_tensor(rng.choice(
+                    n_lncrnas, size=max(1, int(mask_row_rate * n_lncrnas)), replace=False), device=device)
+                hidden_edge_mask |= lncrna_disease_edge_mask & torch.isin(edge_node_ids[:, 0], hidden_row_lncrna_ids)
             hidden_edge_node_ids = edge_node_ids[hidden_edge_mask]
             input_adjacency = adjacency.clone()
             input_adjacency[hidden_edge_node_ids[:, 0], hidden_edge_node_ids[:, 1]] = 0.0

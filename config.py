@@ -61,7 +61,10 @@ VGAE_ENCODERS = {
 # (plain VGAE: the whole adjacency as input, every association-block entry scored; ablation of the masking);
 # "masked_gae": the masked VGAE without its variational part (z = mu while training, no KL term; same layers, masks and
 # seeds; masked_vgae.train_masked_vgae is_variational False; the final model's since 2026-12-29)
-NODE_EMBEDDING_MODELS = ("masked_vgae", "graphmae", "structured_masked_vgae", "unmasked_vgae", "masked_gae")
+# "unmasked_gae": the masked GAE trained without masks (plain GAE: the whole adjacency as input, every
+# association-block entry scored; ablation of the final model's masking)
+NODE_EMBEDDING_MODELS = ("masked_vgae", "graphmae", "structured_masked_vgae", "unmasked_vgae", "masked_gae",
+                         "unmasked_gae")
 # the models masked_vgae.train_masked_vgae trains with masks: they read a variant's mask_edge_rate, mask_row_rate,
 # vgae_encoder and node_embedding_dim (the masked GAE is the final model's since 2026-12-29)
 MASKED_AUTOENCODER_MODELS = ("masked_vgae", "masked_gae")
@@ -624,6 +627,8 @@ COMPONENT_ABLATION_CHANGES_BY_SUFFIX = {
        for n_chunks in COMPONENT_ABLATION_N_CROSS_FIT_CHUNKS},
     **{f"mask_edge_rate_{percent}_percent": {"mask_edge_rate": percent / 100} for percent in (10, 20, 30, 40)},
     **{f"mask_row_rate_{percent}_percent": {"mask_row_rate": percent / 100} for percent in (20, 30, 40, 50)},
+    "without_row_masking": {"mask_row_rate": 0.0},
+    "without_input_masking": {"node_embedding_model": "unmasked_gae"},
     "with_gcn_encoder": {"vgae_encoder": "gcn"},
     "with_relational_gcn_encoder": {"vgae_encoder": "relational_gcn"},
     "without_degree_matched_training_negatives": {"use_degree_matched_training_negatives": False},
@@ -654,6 +659,10 @@ _COMPONENT_ABLATION_DESCRIPTION_BY_SUFFIX = {
                                             f"instead of 50%" for percent in (10, 20, 30, 40)},
     **{f"mask_row_rate_{percent}_percent": f"masked GAE hiding the lncRNA-disease rows of {percent}% of the lncRNAs "
                                            f"every epoch instead of 10%" for percent in (20, 30, 40, 50)},
+    "without_row_masking": "masked GAE hiding only the random 50% of the association edges every epoch, no lncRNA's "
+                           "lncRNA-disease row as a whole (mask row rate 0 instead of 10%)",
+    "without_input_masking": "the masked GAE trained without masks (unmasked_gae: the whole adjacency as input, every "
+                             "association-block entry scored), same layers and loss",
     "with_gcn_encoder": "the masked GAE's MLP encoder replaced by the two-layer GCN of Kipf and Welling (hidden layer "
                         "VGAE_HIDDEN_DIM, same masks, decoder and loss)",
     "with_relational_gcn_encoder": "the masked GAE's MLP encoder replaced by a two-layer relational GCN (similarity "
@@ -707,7 +716,7 @@ assert all(variant.n_cross_fit_chunks >= 2 and (variant.n_cross_fit_chunks == N_
 # other node-embedding models never read them)
 assert all(variant.use_input_derived_version_weights or variant.use_cross_fitting
            for variant in VARIANTS_BY_TAG.values())
-assert all(0 < variant.mask_edge_rate <= 1 and 0 < variant.mask_row_rate <= 1 and (
+assert all(0 < variant.mask_edge_rate <= 1 and 0 <= variant.mask_row_rate <= 1 and (
     (variant.mask_edge_rate, variant.mask_row_rate) == (MASK_EDGE_RATE, MASK_ROW_RATE) or
     (variant.use_node_embeddings and variant.node_embedding_model in MASKED_AUTOENCODER_MODELS))
            for variant in VARIANTS_BY_TAG.values())

@@ -3,7 +3,7 @@
 The reference model is the paper's final model since 2026-12-29 (method_registry.REFERENCE_METHOD_NAME =
 cross_fitted_ldagm_masked_gae, config.REFERENCE_VARIANT_TAG): the 3 scores and the node embeddings (size 128) of the
 masked GAE (z = mu, no KL term), cross-fitted with 4 chunks per chunking scenario, LDAGM width 64, early stopping. Each
-ablation method changes one setting of it (config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX), in eleven groups
+ablation method changes one setting of it (config.COMPONENT_ABLATION_CHANGES_BY_SUFFIX), in twelve groups
 (method_registry.COMPONENT_ABLATION_SUFFIXES_BY_GROUP):
     cross_fitting        without cross-fitting (every training pair reads graph 0, where its own link is present); the
                          test pairs reading graph 0's node embeddings instead of the chunk-graph mean
@@ -14,6 +14,7 @@ ablation method changes one setting of it (config.COMPONENT_ABLATION_CHANGES_BY_
     number_of_chunks     2, 3 and 5 chunks per scenario (reference: 4)
     mask_edge_rate       masked GAE hiding 10, 20, 30, 40% of the association edges every epoch (reference: 50%)
     mask_row_rate        masked GAE hiding the lncRNA-disease rows of 20, 30, 40, 50% of the lncRNAs (reference: 10%)
+    input_masking        masked GAE without the row masking (row rate 0), and without any masking (unmasked_gae)
     embedding_encoder    masked GAE with the two-layer GCN of Kipf and Welling, and with a two-layer relational GCN,
                          in place of its MLP encoder (one hidden layer each, config.VGAE_ENCODERS)
     training_negatives   the pair classifier trained 1:1 on the uniform training negatives only (as the baselines)
@@ -36,8 +37,9 @@ Node embeddings: give the --device of the reference model's runs (cuda on the se
 device are other files and other numbers. The groups cross_fitting, chunking_scenarios, pair_features,
 training_negatives and ldagm_width read the reference model's cached masked GAEs (the chunk graphs do not depend on the
 scenario weights). The groups number_of_chunks (other chunk graphs), mask_edge_rate, mask_row_rate (other masks, in the
-cache file names), embedding_encoder (another encoder, in the cache file names), node_embedding_objective (the masked
-VGAE) and node_embedding_size (another output size, in the cache file names) train their own.
+cache file names), input_masking (no row masking, in the cache file names; no masking: unmasked_gae),
+embedding_encoder (another encoder, in the cache file names), node_embedding_objective (the masked VGAE) and
+node_embedding_size (another output size, in the cache file names) train their own.
 
 Outputs in cache/negative_ratio_ablation/<scheme>/: results/<method>/ (scores, as every method of run_ablation.py),
 logs/, and component_ablation_summary.{csv,md} (summarize_component_ablation.py).

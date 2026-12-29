@@ -855,3 +855,10 @@ embeddings (its output was replaced by zeros).
     `component_ablation_mndr_ratio_1`.
   - `negative_ratio_ablation/run_component_ablation`: default `--splits v2026`; new `--max-shortfall-rate`.
   - CLAUDE.md: abbreviation `gae` added.
+  - Later the same day, at the user's request, two ablations of the final model's masking (group `input_masking`):
+    `without_row_masking` (`mask_row_rate` 0: `masked_vgae.train_masked_vgae` hides no row and draws none when the rate
+    is 0; for a rate above 0 its masks and random stream are unchanged, checked against the previous commit) and
+    `without_input_masking` (new node-embedding model `unmasked_gae`: the masked GAE trained without masks, cached as
+    `unmasked_gae_[cuda_]seed<k>_...`). config's assert now allows a mask row rate of 0. Variants 128 -> 130.
+    `run_experiments.EMBEDDING_MODEL_START_RANK` gains `masked_gae` and `unmasked_gae` (it had no `masked_gae`, so
+    run_experiments.py stopped on a masked-GAE variant; the order changes no result).

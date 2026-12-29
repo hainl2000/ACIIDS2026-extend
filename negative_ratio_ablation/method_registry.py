@@ -97,6 +97,7 @@ COMPONENT_ABLATION_SUFFIXES_BY_GROUP = {
                        "mask_edge_rate_40_percent"),
     "mask_row_rate": ("mask_row_rate_20_percent", "mask_row_rate_30_percent", "mask_row_rate_40_percent",
                       "mask_row_rate_50_percent"),
+    "input_masking": ("without_row_masking", "without_input_masking"),
     "embedding_encoder": ("with_gcn_encoder", "with_relational_gcn_encoder"),
     "training_negatives": ("without_degree_matched_training_negatives",),
     "node_embedding_objective": ("with_kl_term",),
@@ -105,7 +106,7 @@ COMPONENT_ABLATION_SUFFIXES_BY_GROUP = {
 }
 # the groups whose variants train their own masked GAEs or VGAEs (other chunk graphs, other masks, another encoder,
 # the KL term or another output size); the other groups read the reference model's cached node embeddings
-COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS = ("number_of_chunks", "mask_edge_rate", "mask_row_rate",
+COMPONENT_ABLATION_GROUPS_WITH_OWN_EMBEDDINGS = ("number_of_chunks", "mask_edge_rate", "mask_row_rate", "input_masking",
                                                  "embedding_encoder", "node_embedding_objective", "node_embedding_size")
 
 
