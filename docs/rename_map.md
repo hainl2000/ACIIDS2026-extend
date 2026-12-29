@@ -808,3 +808,9 @@ embeddings (its output was replaced by zeros).
     negatives, over the 2% limit): `run_updated_dataset_experiments.MNDR_SPLIT_NAME` and
     `MNDR_RATIO_1_MAX_SHORTFALL_RATE` (0.07); `build_stages` gives MNDR v2026 its own 1:1 stage `mndr_ratio_1`, so no
     other split's test negatives are rebuilt.
+  - Later the same day, after four of the five GLALDA folds of hgcmlda_dataset1_v2026_leaf failed on the server (the
+    folds' processes copied the authors' code for the new split at the same moment): `old_repo_baselines.
+    hold_code_preparation_lock` and `CODE_PREPARATION_LOCK_FILE_NAME` (`cache/baseline_code_preparation.lock` of the
+    old repo copy); `run_old_repo_glalda.build_glalda_inputs_if_missing` also writes the split's code copy, under the
+    lock; `run_old_repo_mmhgan.prepare_mmhgan_code` takes the lock around the new `_write_mmhgan_code` (its former
+    body). No result changes.

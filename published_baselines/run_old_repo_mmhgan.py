@@ -38,7 +38,14 @@ SCORE_METHOD_NAME_BY_PROTOCOL = {"paper": "mmhgan", "val": "mmhgan_validation"}
 
 
 def prepare_mmhgan_code(mmhgan_runner, split_name):
-    """run_mmhgan.code_dir of the split, plus change 8 when the split has at most 251 diseases; returns the folder."""
+    """run_mmhgan.code_dir of the split, plus change 8 when the split has at most 251 diseases; returns the folder.
+    Under old_repo_baselines.hold_code_preparation_lock: the folds start as parallel processes."""
+    with old_repo_baselines.hold_code_preparation_lock():
+        return _write_mmhgan_code(mmhgan_runner, split_name)
+
+
+def _write_mmhgan_code(mmhgan_runner, split_name):
+    """prepare_mmhgan_code without the lock."""
     code_dir = mmhgan_runner.code_dir(split_name)
     n_diseases = mmhgan_runner.sizes(split_name)[1]
     train_script_path = f"{code_dir}/train.py"

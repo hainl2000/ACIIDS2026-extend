@@ -21,6 +21,8 @@ positives and the same training pairs, and with ACIIDS_OLD_REPO_RUN_DIR set, red
 runner's working and log folders under it, so that a scheme never reads or overwrites another's. ACIIDS_OLD_REPO_DIR
 points at a copy of the old repo (negative_ratio_ablation/external/old_repo on a server).
 """
+import contextlib
+import fcntl
 import importlib
 import importlib.util
 import json
@@ -41,6 +43,7 @@ OLD_REPO_RUN_DIR_VARIABLE = "ACIIDS_OLD_REPO_RUN_DIR"
 BASELINE_DEVICE_VARIABLE = "ACIIDS_BASELINE_DEVICE"
 TEST_SET_NAME_BY_PAPER_LABEL = {"U": "test_uniform", "D": "test_degree_matched", "H": "test_heuristic",
                                 "MIX": "test_mixed"}
+CODE_PREPARATION_LOCK_FILE_NAME = "baseline_code_preparation.lock"
 
 
 def load_old_repo_script(script_name):
@@ -51,6 +54,23 @@ def load_old_repo_script(script_name):
     sys.modules[script_name] = script_module
     module_spec.loader.exec_module(script_module)
     return script_module
+
+
+@contextlib.contextmanager
+def hold_code_preparation_lock():
+    """Hold the old repo's lock on preparing a baseline's code folder (cache/baseline_code_preparation.lock, one lock
+    for every method, split and scheme). run_glalda.code_dir and run_mmhgan.code_dir copy the authors' code into
+    cache/glalda_sized_<split>/ and cache/mmhgan_code_<split>/ (run_mmhgan also rewrites cache/mmhgan_cells/, shared by
+    every split) without a lock, but run_ablation.py starts the five folds of a split as parallel processes. On a split
+    whose copy did not exist yet, four of the five GLALDA folds of hgcmlda_dataset1_v2026_leaf failed in the 2026-12-29
+    server run; five processes calling code_dir at the same moment reproduce it (GLALDA: FileExistsError in four of them,
+    MMHGAN: in two). Under this lock the first process writes the copy and the others find it complete (checked: five
+    processes, both methods, no error, and the copies equal those of the published splits with the same sizes). No
+    result changes."""
+    os.makedirs(f"{OLD_REPO_DIR}/cache", exist_ok=True)
+    with open(f"{OLD_REPO_DIR}/cache/{CODE_PREPARATION_LOCK_FILE_NAME}", "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        yield
 
 
 def is_paper_dataset_split(split_name):

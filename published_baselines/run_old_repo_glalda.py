@@ -205,7 +205,9 @@ def run_glalda_fold_with_scores(split_name, protocol, seed_index, fold_index, us
 
 def build_glalda_inputs_if_missing(split_name, protocol):
     """The split's inputs (every fold's), built once: under a file lock, so that the folds run as parallel processes
-    (run_ablation.py) wait for the one that builds them instead of building them at the same time."""
+    (run_ablation.py) wait for the one that builds them instead of building them at the same time. Then the split's
+    copy of their code (run_glalda.code_dir), written under old_repo_baselines.hold_code_preparation_lock, so that the
+    later calls of code_dir (install_positional_encoding_cache, run) find it complete."""
     import fcntl
     glalda_runner = load_glalda_runner(SCORE_METHOD_NAME_BY_PROTOCOL[protocol])
     os.makedirs(glalda_runner.RUNS, exist_ok=True)
@@ -213,6 +215,8 @@ def build_glalda_inputs_if_missing(split_name, protocol):
         fcntl.flock(lock_file, fcntl.LOCK_EX)
         if not os.path.exists(f"{glalda_runner.RUNS}/data_{split_name}_{protocol}/ours/dataset1/A_4.npy"):
             glalda_runner.build(split_name, protocol)
+    with old_repo_baselines.hold_code_preparation_lock():
+        glalda_runner.code_dir(split_name)
 
 
 if __name__ == "__main__":
