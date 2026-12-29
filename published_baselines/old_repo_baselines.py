@@ -62,8 +62,11 @@ def hold_code_preparation_lock():
     for every method, split and scheme). run_glalda.code_dir and run_mmhgan.code_dir copy the authors' code into
     cache/glalda_sized_<split>/ and cache/mmhgan_code_<split>/ (run_mmhgan also rewrites cache/mmhgan_cells/, shared by
     every split) without a lock, but run_ablation.py starts the five folds of a split as parallel processes. On a split
-    whose copy did not exist yet, four of the five GLALDA folds of hgcmlda_dataset1_v2026_leaf failed in the 2026-12-29
-    server run; five processes calling code_dir at the same moment reproduce it (GLALDA: FileExistsError in four of them,
+    whose copy did not exist yet, five GLALDA folds failed in the 2026-12-29 server run (four of hgcmlda_dataset1_v2026_leaf,
+    one of hgcmlda_dataset2_v2026_leaf): one copied at the same time as another (FileExistsError), four found the copy
+    and imported model.py before its size literals were replaced (shape error at their nn.Linear(1147, ...), 1147 being
+    Fu's node count; model.py is the last file replaced, so a fold that reads it replaced reads every file replaced).
+    Five processes calling code_dir at the same moment reproduce the race (GLALDA: FileExistsError in four of them,
     MMHGAN: in two). Under this lock the first process writes the copy and the others find it complete (checked: five
     processes, both methods, no error, and the copies equal those of the published splits with the same sizes). No
     result changes."""
