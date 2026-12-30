@@ -862,3 +862,7 @@ embeddings (its output was replaced by zeros).
     `unmasked_gae_[cuda_]seed<k>_...`). config's assert now allows a mask row rate of 0. Variants 128 -> 130.
     `run_experiments.EMBEDDING_MODEL_START_RANK` gains `masked_gae` and `unmasked_gae` (it had no `masked_gae`, so
     run_experiments.py stopped on a masked-GAE variant; the order changes no result).
+- 2026-12-30: new `negative_ratio_ablation/compare_final_model_with_baselines.py` (reads the clean schemes' summaries,
+  changes nothing): `load_metric_values`, `load_skipped_split_notes`, `compute_cell_rank`, `run_comparison`; constants
+  `SPLIT_LABEL_BY_NAME` (the paper's dataset names of the six v2026 leaf splits), `COMPARED_METHOD_NAMES`,
+  `METRIC_NAMES`, `HARD_TEST_SET_NAMES`, `SKIPPED_SPLIT_HEADER_PATTERN`.

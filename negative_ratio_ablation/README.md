@@ -425,3 +425,10 @@ ablation jobs and the case study.
 current stage's jobs are replayed on its workers and GPU slots with the durations of the jobs already finished, then
 the later stages (a split setup such as LDAGM's input build runs once per split and is left out of their durations). Checked on the 2026-12-23 component ablation (840 jobs, ended 19:40): estimated end 20:46 at 15:50,
 19:19 at 17:35, 19:38 at 18:35, 19:47 at 19:20.
+
+`compare_final_model_with_baselines.py` reads the clean schemes' `summary.csv` and `summary.md` (1:1 to 1:5, changes
+nothing) and prints, per ratio and split, the final model's AUC and AUPR on U, D, H and MIX with its rank among the nine
+baselines and the degree rule and its margin over the best of them; then how many D / H / MIX cells it is first on, the
+cells where it is not, and the splits without its results (with the shortfall that skipped them). `--method` ranks
+another method of ours (such as `cross_fitted_ldagm_hidden_dim_64`, the masked VGAE reference), `--scheme-root-dir`
+reads summaries copied elsewhere (a downloaded archive's `cache/negative_ratio_ablation`).
