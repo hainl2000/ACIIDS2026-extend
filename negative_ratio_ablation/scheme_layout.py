@@ -135,10 +135,15 @@ def load_test_negative_report(scheme_name, split_name):
 
 
 def find_dataset_dir(split_name):
-    """The data folder holding the split: data/our_dataset (our splits) or data/paper_datasets (published datasets)."""
+    """The data folder holding the split: data/our_dataset (our splits) or data/paper_datasets (published datasets).
+    A random or cold-start split not built yet (RANDOM_SPLIT_NAMES, COLD_START_SPLIT_NAMES; they are not in git) gets
+    the folder of its leaf split <dataset>_leaf, where build_random_splits.py and build_cold_start_splits.py write it,
+    so that a dry run prints the commands of a split before it is built."""
     for dataset_dir in DATASET_DIRS:
         if os.path.isdir(os.path.join(dataset_dir, split_name)):
             return dataset_dir
+    if split_name in RANDOM_SPLIT_NAMES + COLD_START_SPLIT_NAMES:
+        return find_dataset_dir(split_name.rsplit("_", 1)[0] + "_leaf")
     raise FileNotFoundError(f"{split_name} is in neither of {DATASET_DIRS}")
 
 

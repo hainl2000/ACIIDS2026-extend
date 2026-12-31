@@ -913,6 +913,9 @@ embeddings (its output was replaced by zeros).
     split_dirs_by_name)`, `check_index_digests(digest_path, split_dirs_by_name)`; new file
     `negative_ratio_ablation/random_split_index_digests.json` (the build of 2026-12-31 on the Mac).
   - `negative_ratio_ablation/scheme_layout`: new `COLD_START_SPLIT_NAMES` (in `ALL_SPLIT_NAMES`), `--splits cold_start`.
+    `find_dataset_dir` gives a random or cold-start split not built yet the folder of its leaf split (where the
+    builders write it), so that a dry run on a machine without these splits prints their commands instead of failing
+    with FileNotFoundError (the server's first dry run, 2027-01-01; a real run builds them before any stage).
   - `negative_ratio_ablation/estimate_remaining_run_time.build_later_stage_logs`: the stages of the three new parts
     when the current stage is one of theirs.
   - `negative_ratio_ablation/method_registry.SPLITS_BY_DECREASING_COST`: the six random and six cold-start splits,
