@@ -269,8 +269,10 @@ def build_split_test_negatives(split_name, test_negative_ratio, heuristic_top_ra
     else:
         disease_ancestor_matrix = disease_ontology.build_disease_ancestor_matrix(
             dataset_files.load_disease_names(split_name), disease_ontology_graph)
-    leaf_rows = np.load(f"{index_dir}/leaves.npy")                   # lncRNA node id, disease node id, fold index
-    leaf_pair_indices = np.column_stack([leaf_rows[:, 0], leaf_rows[:, 1] - n_lncrnas])
+    has_leaf_pairs = os.path.exists(f"{index_dir}/leaves.npy")      # a random split (build_random_splits.py) has none
+    if has_leaf_pairs:
+        leaf_rows = np.load(f"{index_dir}/leaves.npy")               # lncRNA node id, disease node id, fold index
+        leaf_pair_indices = np.column_stack([leaf_rows[:, 0], leaf_rows[:, 1] - n_lncrnas])
     degree_matched_negative_pairs = dataset_files.load_degree_matched_negative_pairs(split_name)
     disease_semantic_similarity = np.load(f"{config.DATASET_DIR}/{split_name}/multi_similarities/"
                                           f"di_semantic_similarity.npy")
@@ -299,8 +301,9 @@ def build_split_test_negatives(split_name, test_negative_ratio, heuristic_top_ra
         training_negative_pairs = np.vstack([fold_pairs.train_uniform_negative_pairs,
                                              degree_matched_negative_pairs[train_rows]])
         training_negative_mask = build_pair_mask(convert_to_indices(training_negative_pairs), shape)
-        free_pair_mask = build_free_pair_mask(completed_adjacency, leaf_pair_indices, leaf_rows[:, 2],
-                                              disease_ancestor_matrix, is_closed_under_ontology, fold_index)
+        free_pair_mask = (build_free_pair_mask(completed_adjacency, leaf_pair_indices, leaf_rows[:, 2],
+                                               disease_ancestor_matrix, is_closed_under_ontology, fold_index)
+                          if has_leaf_pairs else np.zeros(shape, dtype=bool))       # no free pairs without leaves
         for set_name in ("test_uniform", "test_degree_matched", "test_heuristic"):   # drawn among non-free pairs
             own_indices = convert_to_indices(own_negative_pairs_by_set[set_name])
             assert not free_pair_mask[own_indices[:, 0], own_indices[:, 1]].any(), \

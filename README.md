@@ -22,6 +22,8 @@ pip install -r requirements.txt
   - the indices of the folds and of the negative pairs.
 
   The terms of use of these databases apply to the association data.
+- **`<dataset>_v2026_random/`**, next to each of the six v2026 leaf splits (in `data/our_dataset/` for Fu and Zhou, in `data/paper_datasets/` for the four published datasets): the random 5-fold split of the original benchmarks, made by `build_random_splits.py` with the labels as recorded (Fu: 9250 associations, without the true-path completion). It is the split of the old repo's `data_preprocessing.ipynb`: on Fu and Zhou its folds and negatives equal the old random splits file by file. The script prints which share of each split's test positives a training positive implies through the Disease Ontology (Fu: 74%). Run it with `negative_ratio_ablation/` as `--splits random`.
+- **`<dataset>_v2026_cs/`**, next to each of the six v2026 leaf splits: the cold-start lncRNA 5-fold split (every association of a test lncRNA is a test pair; validation = whole training lncRNAs), made by `build_cold_start_splits.py` with the labels as recorded. It is the split of the old repo's `build_eval_splits.py`: on Fu and Zhou its index files equal the old cold-start splits file by file. Run it with `negative_ratio_ablation/` as `--splits cold_start`.
 - **`data/doid.obo`**: the Disease Ontology, release 2026-08-31 (https://github.com/DiseaseOntology/HumanDiseaseOntology).
 
 To read the data from somewhere else, pass `--dataset-dir` and `--disease-ontology-obo` to `run_experiments.py`, or set the environment variables `ACIIDS_DATASET_DIR` and `ACIIDS_DISEASE_ONTOLOGY_OBO_PATH`.
@@ -118,6 +120,8 @@ Embeddings trained on a GPU differ from CPU ones in the last digits:
 | `docs/rename_map.md` | Names of the original code, and every later change |
 | `run_*.sh` | The shell scripts of the authors' own runs (macOS paths) |
 | `leaf_splits.py` | The leaf split with U / D / H negatives (port of the old repo's `build_leaf`; rebuilds our two leaf splits bit for bit) |
+| `build_random_splits.py` | The random 5-fold split of the six v2026 datasets with U / D / H negatives, as the old repo's random split (rebuilds the old Fu and Zhou random splits bit for bit) |
+| `build_cold_start_splits.py` | The cold-start lncRNA 5-fold split of the six v2026 datasets with U / D / H negatives, as the old repo's `build_eval_splits.py` (rebuilds the old Fu and Zhou cold-start splits bit for bit) |
 | `published_baselines/` | The five published baselines (HGCMLDA, LDA-VGHB, LDA-GARB, GCHIRFLDA, MVIGCN): their datasets, statistics and leaf splits, and their runs on our leaf splits; drivers of the old repo's four (HGC-GAN, MMHGAN, LDA-SCGB, original LDAGM) that save their test scores (see [Published baselines](#published-baselines)) |
 | `negative_ratio_ablation/` | Our model and nine baselines on test-negative schemes (1:x test negatives per test positive, chosen heuristic top rate), every test score saved; one entry point for a CUDA server (see its [README](negative_ratio_ablation/README.md)) |
 

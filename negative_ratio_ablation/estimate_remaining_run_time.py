@@ -343,22 +343,30 @@ def compute_stage_end_time(jobs, stage_log, stage_index, begin_time, duration_es
 
 def build_later_stage_logs(stage_logs, current_stage_log):
     """StageLogs (no job started) of the stages of run_updated_dataset_experiments.build_stages after the current one,
-    with the current stage's workers. A run started before the MNDR stage existed (its first stage lists MNDR) has no
-    mndr_ratio_1 stage."""
+    with the current stage's workers. The later stages are those of the default parts when the current stage is one of
+    theirs, else those of the random_split, leaf_split_seeds and cold_start parts (run in a call of their own, with
+    their default seeds). A stage of the default parts keeps the current stage's seeds. A run started before the MNDR stage existed
+    (its first stage lists MNDR) has no mndr_ratio_1 stage."""
     stages = run_updated_dataset_experiments.build_stages([1, 2, 3, 4, 5])
     stage_names = [stage[0] for stage in stages]
+    is_default_part_stage = current_stage_log.stage_name in stage_names
+    if not is_default_part_stage:
+        stages = run_updated_dataset_experiments.build_stages([1], ("random_split", "leaf_split_seeds", "cold_start"))
+        stage_names = [stage[0] for stage in stages]
     if current_stage_log.stage_name not in stage_names:
         return []
     is_run_without_mndr_stage = run_updated_dataset_experiments.MNDR_SPLIT_NAME in stage_logs[0].split_names
     later_stage_logs = []
-    for stage_name, test_negative_ratio, split_names, method_names, max_shortfall_rate in stages[
+    for stage_name, test_negative_ratio, split_names, method_names, max_shortfall_rate, seed_text in stages[
             stage_names.index(current_stage_log.stage_name) + 1:]:
         if stage_name == "mndr_ratio_1" and is_run_without_mndr_stage:
             continue
         stage_log = StageLog(stage_name)
         stage_log.scheme_name = run_updated_dataset_experiments.build_clean_scheme_name(test_negative_ratio)
         stage_log.method_names, stage_log.split_names = method_names, split_names
-        stage_log.seed_indices, stage_log.device = current_stage_log.seed_indices, current_stage_log.device
+        stage_log.seed_indices = (current_stage_log.seed_indices if is_default_part_stage
+                                  else [int(seed_index) for seed_index in seed_text.split(",")])
+        stage_log.device = current_stage_log.device
         stage_log.n_workers, stage_log.n_gpu_slots = current_stage_log.n_workers, current_stage_log.n_gpu_slots
         stage_log.prepared_split_names = [
             split_name for split_name in split_names

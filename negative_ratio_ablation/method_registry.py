@@ -208,11 +208,19 @@ METHODS[REFERENCE_METHOD_NAME] = Method(
 METHODS.update({build_component_ablation_method_name(suffix): _build_component_ablation_method(group_name, suffix)
                 for group_name, suffixes in COMPONENT_ABLATION_SUFFIXES_BY_GROUP.items() for suffix in suffixes})
 N_FOLDS = 5
-# the splits from the longest jobs to the shortest (the run of 2026-12-21 on the server), to start the long jobs first
-SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_v2026_leaf", "hgcmlda_dataset2_completed_leaf", "hgcmlda_dataset2_leaf",
-                             "hgcmlda_dataset1_v2026_leaf", "hgcmlda_dataset1_completed_leaf", "hgcmlda_dataset1_leaf",
-                             "mndr_benchmark_v2026_leaf", "lncrnadisease_benchmark_v2026_leaf", "dataset1_v2026_leaf",
-                             "dataset2_v2026_completed_leaf", "dataset2_v2026_leaf", "mndr_benchmark_completed_leaf",
+# the splits from the longest jobs to the shortest (the run of 2026-12-21 on the server; a random or cold-start split
+# next to its leaf split, of the same size), to start the long jobs first
+SPLITS_BY_DECREASING_COST = ("hgcmlda_dataset2_v2026_leaf", "hgcmlda_dataset2_v2026_random", "hgcmlda_dataset2_v2026_cs",
+                             "hgcmlda_dataset2_completed_leaf", "hgcmlda_dataset2_leaf",
+                             "hgcmlda_dataset1_v2026_leaf", "hgcmlda_dataset1_v2026_random", "hgcmlda_dataset1_v2026_cs",
+                             "hgcmlda_dataset1_completed_leaf", "hgcmlda_dataset1_leaf",
+                             "mndr_benchmark_v2026_leaf", "mndr_benchmark_v2026_random", "mndr_benchmark_v2026_cs",
+                             "lncrnadisease_benchmark_v2026_leaf", "lncrnadisease_benchmark_v2026_random",
+                             "lncrnadisease_benchmark_v2026_cs",
+                             "dataset1_v2026_leaf", "dataset1_v2026_random", "dataset1_v2026_cs",
+                             "dataset2_v2026_completed_leaf", "dataset2_v2026_leaf", "dataset2_v2026_random",
+                             "dataset2_v2026_cs",
+                             "mndr_benchmark_completed_leaf",
                              "mndr_benchmark_leaf", "lncrnadisease_benchmark_completed_leaf",
                              "lncrnadisease_benchmark_leaf")
 DEFAULT_METHOD_ORDER = (REFERENCE_METHOD_NAME, "cross_fitted_ldagm", "cross_fitted_ldagm_without_degree_matched_training_negatives", "hgcgan", "mmhgan", "ldascgb", "gchirflda", "garb", "vghb", "hgcmlda",

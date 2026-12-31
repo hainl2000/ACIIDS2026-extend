@@ -402,15 +402,36 @@ published folders are untouched. `scheme_layout.UPDATED_LEAF_SPLIT_NAMES` (`--sp
   it stays in the main table. The baselines' runs are kept (their folds skip).
 - `ablation`: the component ablation of the previous section at 1:1 (MNDR v2026 again in a stage of its own at 7%).
 - `case_study`: `run_case_study.py` on Zhou with the final model, seeds 0 to 4.
+- `random_split` (runs only when `--parts` names it): at 1:1 the final model and the five baselines of the paper's
+  main table (HGC-GAN, LDAGM, LDA-VGHB, HGCMLDA, GLALDA) on the six random splits (`--splits random`, built by
+  `build_random_splits.py`), seed indices `--random-split-seeds` (default 0,1,2). The random splits are not in git: a
+  missing one is built first, then the index files of the six are checked against `random_split_index_digests.json`
+  (the build of 2026-12-31 on the Mac; the run stops when one differs, unless `--skip-split-check`). MNDR v2026
+  random lacks 5.8% of its D and H negatives at 1:1, so it has a stage of its own at 7%, as MNDR v2026 leaf.
+- `leaf_split_seeds` (runs only when `--parts` names it): the same six methods at 1:1 on the six leaf splits with seed
+  indices `--leaf-split-seeds` (default 1,2). Seed index 0 (base seed 42) is the main part's run; index k gives each
+  method its own seeds, such as 42 + fold + 1000 k.
+- `cold_start` (runs only when `--parts` names it): the same six methods at 1:1 on the six cold-start lncRNA splits
+  (`--splits cold_start`, `<dataset>_v2026_cs`: every association of a test lncRNA is a test pair), seed indices
+  `--cold-start-seeds` (default 0,1,2). `build_cold_start_splits.py` builds them (the procedure of the old repo's
+  `build_eval_splits.py`; on Fu and Zhou its index files equal the old cold-start splits file by file), as the
+  random splits: built when missing, then checked against `cold_start_split_index_digests.json`. Every test pair is a
+  pair of a test lncRNA without any training link. MNDR v2026 cold-start lacks 6.0% of its D and H negatives at 1:1
+  (Fu 1.7%, the others none): a stage of its own at 7%.
 
 Then the summaries and the pair predictions of every scheme run (`cache/pair_predictions/`). The script links the four
-updated splits into `external/old_repo/our_dataset/` for the old repo's baselines.
+updated splits (and, with `random_split` or `cold_start`, the six random or cold-start splits) into
+`external/old_repo/our_dataset/` for the old repo's baselines.
 
 ```bash
 export CONDA_ENVS_DIR="$(conda info --base)/envs" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 python3 negative_ratio_ablation/run_updated_dataset_experiments.py --python-paths negative_ratio_ablation/python_paths/server.json \
     --device cuda --n-jobs 24 --n-gpu-jobs 8
 # some parts or ratios only: --parts main --ratios 1; --dry-run prints the commands
+# the random splits (seeds 0, 1, 2), two more seeds on the leaf splits (1, 2) and the cold-start splits (0, 1, 2),
+# 2027-01-01:
+python3 negative_ratio_ablation/run_updated_dataset_experiments.py --python-paths negative_ratio_ablation/python_paths/server.json \
+    --parts random_split,leaf_split_seeds,cold_start --device cuda --n-jobs 24 --n-gpu-jobs 8
 ```
 
 The updated datasets are denser, so fewer of them can give the clean higher ratios (worst fold's D/H shortfall):

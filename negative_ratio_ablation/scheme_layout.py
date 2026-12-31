@@ -23,7 +23,11 @@ UPDATED_LEAF_SPLIT_NAMES are the leaf splits of the v2026 updates of the four pu
 (--splits updated): <dataset>_v2026_leaf, the same lncRNAs and diseases with the lncRNA-disease links of the newer
 release of the database each was built from (published_baselines/build_updated_paper_datasets.py).
 V2026_LEAF_SPLIT_NAMES are the six datasets at their v2026 version (--splits v2026): our Fu and Zhou splits (already
-v2026) and the four updated ones.
+v2026) and the four updated ones. RANDOM_SPLIT_NAMES are the random splits of the same six v2026 datasets (--splits
+random): <dataset>_v2026_random, the labels as recorded dealt into five folds at random, the protocol of the original
+benchmarks (build_random_splits.py; no leaves, so no free pairs). COLD_START_SPLIT_NAMES are the cold-start lncRNA
+splits of the same six (--splits cold_start): <dataset>_v2026_cs, every association of a test lncRNA in the test set
+(build_cold_start_splits.py; no leaves, so no free pairs).
 """
 import os
 
@@ -52,16 +56,23 @@ COMPLETED_LEAF_SPLIT_NAMES = tuple(build_completed_leaf_split_name(leaf_split_na
 UPDATED_LEAF_SPLIT_NAMES = ("lncrnadisease_benchmark_v2026_leaf", "mndr_benchmark_v2026_leaf",
                             "hgcmlda_dataset1_v2026_leaf", "hgcmlda_dataset2_v2026_leaf")
 V2026_LEAF_SPLIT_NAMES = LEAF_SPLIT_NAMES[:2] + UPDATED_LEAF_SPLIT_NAMES
-ALL_SPLIT_NAMES = LEAF_SPLIT_NAMES + COMPLETED_LEAF_SPLIT_NAMES + UPDATED_LEAF_SPLIT_NAMES
+RANDOM_SPLIT_NAMES = ("dataset1_v2026_random", "dataset2_v2026_random", "lncrnadisease_benchmark_v2026_random",
+                      "mndr_benchmark_v2026_random", "hgcmlda_dataset1_v2026_random", "hgcmlda_dataset2_v2026_random")
+COLD_START_SPLIT_NAMES = ("dataset1_v2026_cs", "dataset2_v2026_cs", "lncrnadisease_benchmark_v2026_cs",
+                          "mndr_benchmark_v2026_cs", "hgcmlda_dataset1_v2026_cs", "hgcmlda_dataset2_v2026_cs")
+ALL_SPLIT_NAMES = (LEAF_SPLIT_NAMES + COMPLETED_LEAF_SPLIT_NAMES + UPDATED_LEAF_SPLIT_NAMES + RANDOM_SPLIT_NAMES +
+                   COLD_START_SPLIT_NAMES)
 
 
 def choose_split_names(requested_split_names):
     """Split names of a --splits argument: "all" stands for LEAF_SPLIT_NAMES, "completed" for
-    COMPLETED_LEAF_SPLIT_NAMES, "updated" for UPDATED_LEAF_SPLIT_NAMES and "v2026" for V2026_LEAF_SPLIT_NAMES; other
-    names are kept as given, in order, without repeats."""
+    COMPLETED_LEAF_SPLIT_NAMES, "updated" for UPDATED_LEAF_SPLIT_NAMES, "v2026" for V2026_LEAF_SPLIT_NAMES, "random"
+    for RANDOM_SPLIT_NAMES and "cold_start" for COLD_START_SPLIT_NAMES; other names are kept as given, in order,
+    without repeats."""
     split_names = []
     split_names_by_keyword = {"all": LEAF_SPLIT_NAMES, "completed": COMPLETED_LEAF_SPLIT_NAMES,
-                              "updated": UPDATED_LEAF_SPLIT_NAMES, "v2026": V2026_LEAF_SPLIT_NAMES}
+                              "updated": UPDATED_LEAF_SPLIT_NAMES, "v2026": V2026_LEAF_SPLIT_NAMES,
+                              "random": RANDOM_SPLIT_NAMES, "cold_start": COLD_START_SPLIT_NAMES}
     for requested_name in requested_split_names:
         expanded_names = split_names_by_keyword.get(requested_name, (requested_name,))
         split_names.extend(split_name for split_name in expanded_names if split_name not in split_names)

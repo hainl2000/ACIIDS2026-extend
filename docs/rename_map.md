@@ -866,3 +866,54 @@ embeddings (its output was replaced by zeros).
   changes nothing): `load_metric_values`, `load_skipped_split_notes`, `compute_cell_rank`, `run_comparison`; constants
   `SPLIT_LABEL_BY_NAME` (the paper's dataset names of the six v2026 leaf splits), `COMPARED_METHOD_NAMES`,
   `METRIC_NAMES`, `HARD_TEST_SET_NAMES`, `SKIPPED_SPLIT_HEADER_PATTERN`.
+- 2026-12-31: new `build_random_splits.py`, the random 5-fold split of the six v2026 datasets (`<dataset>_v2026_random`,
+  next to each v2026 leaf split), at the user's request: the procedure of the old repo's `data_preprocessing.ipynb`
+  (`folds()`: `random.seed(42)`, `random.shuffle`, `KFold(5)`) with the degree-matched negatives of
+  `dataset_files.load_degree_matched_negative_pairs` and the heuristic ones of the old repo's
+  `add_heuristic_negatives`. Functions `deal_random_folds`, `build_training_adjacency`,
+  `draw_heuristic_negatives_by_fold`, `compute_random_split_report`, `build_disease_ancestor_matrix_of_split`,
+  `check_against_old_random_split`, `run_random_split`; constants `N_RANDOM_SPLIT_FOLDS`, `HEURISTIC_SEED_OFFSET`,
+  `RANDOM_SPLIT_SPLIT_LABEL`, `RANDOM_SPLIT_SOURCES`, `OLD_RANDOM_SPLIT_INDEX_DIRS`. On Fu and Zhou every index file
+  equals the old random split's (`dataset2_v2026/index`, and the old repo's `our_dataset/dataset1_v2026/index`).
+  - `negative_ratio_ablation/scheme_layout`: new `RANDOM_SPLIT_NAMES` (in `ALL_SPLIT_NAMES`), `--splits random`.
+  - `negative_ratio_ablation/test_negative_schemes.build_split_test_negatives`: a split without `index/leaves.npy`
+    (a random split) has no free pairs (`has_leaf_pairs`); the leaf splits are read as before (the clean 1:1 scheme
+    of dataset2_v2026_leaf rebuilt equals the cached one).
+- 2027-01-01: `negative_ratio_ablation/run_updated_dataset_experiments.py`: parts `random_split`, `leaf_split_seeds` and
+  `cold_start`, run only when `--parts` names them (the default `--parts` is unchanged), at the user's request: our
+  final model and the five baselines of the paper's main table at 1:1 on the six random splits (seed indices 0, 1, 2),
+  on the six leaf splits (seed indices 1, 2) and on the six cold-start lncRNA splits (seed indices 0, 1, 2).
+  Constants `PAPER_BASELINE_METHOD_NAMES`, `DEFAULT_PART_NAMES`, `DEFAULT_RANDOM_SPLIT_SEEDS`,
+  `DEFAULT_LEAF_SPLIT_SEEDS`, `DEFAULT_COLD_START_SEEDS`, `MNDR_RANDOM_SPLIT_NAME`, `MNDR_COLD_START_SPLIT_NAME`,
+  `RANDOM_SPLIT_INDEX_DIGEST_PATH`, `COLD_START_SPLIT_INDEX_DIGEST_PATH`, `BUILD_RANDOM_SPLITS_PATH`,
+  `BUILD_COLD_START_SPLITS_PATH`; options `--random-split-seeds`, `--leaf-split-seeds`, `--cold-start-seeds`,
+  `--skip-split-check`; functions `prepare_built_splits`, `_is_split_built`; `link_updated_splits_into_old_repo()` ->
+  `link_splits_into_old_repo(split_names)`. `build_stages` takes `seeds`, `random_split_seeds`, `leaf_split_seeds` and
+  `cold_start_seeds`, and each stage carries its seed text as a sixth element (`run_stage` passes it as `--seeds`; the
+  stage header line ends with `, seeds <text>`). Stages `random_split_ratio_1`, `mndr_random_split_ratio_1`,
+  `leaf_split_seeds_ratio_1`, `mndr_leaf_split_seeds_ratio_1`, `cold_start_ratio_1`, `mndr_cold_start_ratio_1`.
+  - New `build_cold_start_splits.py`, the cold-start lncRNA split of the six v2026 datasets (`<dataset>_v2026_cs`,
+    next to each v2026 leaf split): a port of the old repo's `build_eval_splits.build` for "cold-start lncRNA"
+    (`groups_for`, `assign_folds`, `uniform_negatives`, `degree_negatives`, the group-aware validation, the heuristic
+    negatives), reading the leaf split's files as `build_random_splits.py` does. Functions `group_positives_by_lncrna`,
+    `deal_groups_into_folds`, `draw_uniform_negative_folds`, `draw_degree_matched_negative_indices`,
+    `choose_validation_groups`, `find_cold_start_split_dirs_by_name`, `run_cold_start_split`, `parse_arguments`;
+    constants `N_COLD_START_SPLIT_FOLDS`, `VALIDATION_POSITIVE_RATE`, `VALIDATION_SEED_OFFSET`, `COLD_START_SPLIT_LABEL`,
+    `COLD_START_SPLIT_SOURCES`, `OLD_COLD_START_SPLIT_INDEX_DIRS`. On Fu and Zhou every index file equals the old
+    repo's `our_dataset/dataset{1,2}_v2026_cs/index`; it replaces the `data/our_dataset/dataset{1,2}_v2026_cs` the old
+    repo built (same index files). New file `negative_ratio_ablation/cold_start_split_index_digests.json`.
+  - `build_random_splits.py`, shared with `build_cold_start_splits.py` (the random splits it builds are unchanged, byte
+    for byte): `_find_dataset_dir` -> `find_dataset_dir`; `_remove_earlier_random_split(random_split_dir)` ->
+    `_remove_earlier_split(split_dir, split_label)`; `_write_split_folder(leaf_split_dir, random_split_dir, ...)` ->
+    `write_split_folder(leaf_split_dir, split_dir, leaf_split_inputs, split_label)`; `compute_random_split_report` ->
+    `compute_split_report`; `check_against_old_random_split` -> `compare_with_old_index(old_index_dir, split_dir)` and
+    `describe_old_index_check`; new dataclass `LeafSplitInputs` and `load_leaf_split_inputs`; options
+    `--write-index-digests`, `--check-index-digests` (`parse_arguments`); functions `compute_index_content_digests`,
+    `find_split_dir_from_source`, `find_random_split_dirs_by_name`, `write_index_digests(digest_path,
+    split_dirs_by_name)`, `check_index_digests(digest_path, split_dirs_by_name)`; new file
+    `negative_ratio_ablation/random_split_index_digests.json` (the build of 2026-12-31 on the Mac).
+  - `negative_ratio_ablation/scheme_layout`: new `COLD_START_SPLIT_NAMES` (in `ALL_SPLIT_NAMES`), `--splits cold_start`.
+  - `negative_ratio_ablation/estimate_remaining_run_time.build_later_stage_logs`: the stages of the three new parts
+    when the current stage is one of theirs.
+  - `negative_ratio_ablation/method_registry.SPLITS_BY_DECREASING_COST`: the six random and six cold-start splits,
+    each after its leaf split (job order only).

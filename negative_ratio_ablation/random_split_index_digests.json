@@ -1,0 +1,74 @@
+{
+ "dataset1_v2026_random": {
+  "negD_ij.npy": "7060e8cd38d2cf43b92706f63b9c3c6754d35845",
+  "negH_fold1.npy": "7174161409c27e4ea7ee35448709ee5c4e5df69a",
+  "negH_fold2.npy": "c4871847268adbfc03e025e8154603ce82dbf086",
+  "negH_fold3.npy": "345fc3dd14dd9c603ca6cb32f593815280584777",
+  "negH_fold4.npy": "26082014a2c2ae35fb19879033c92b9c183aa635",
+  "negH_fold5.npy": "fb09c2c536c7cac4c3654207efe4639ee4a86d3a",
+  "negative5foldsidx.npy": "01b0f0cb313eedd57f52c6ce1d5ebe6ace553b28",
+  "negative_ij.npy": "fabca898661e131c4e1805dd428eb33954e565fc",
+  "positive5foldsidx.npy": "821de1682202d40eb6415c7fde1c4a324f67a701",
+  "positive_ij.npy": "26ef7be406d5c2abc0b7e7f82dbbbc463c09c6ab"
+ },
+ "dataset2_v2026_random": {
+  "negD_ij.npy": "a0d26b1d2a457d3b540a649a14413d809bc3dc6d",
+  "negH_fold1.npy": "ecb5188b3b04341bdef71b52a478066ee034f605",
+  "negH_fold2.npy": "3adbb22849ff5c6ccd7ba92dc53fd6b43a3c8133",
+  "negH_fold3.npy": "2879cbf14fa6546ab3ca544a1fe1a5d9cfe1eb73",
+  "negH_fold4.npy": "0c6eae84287d5e26e401e3d6041d7222e519fa0a",
+  "negH_fold5.npy": "94c30de2ced359ce4095a6fddd3377c5a907862c",
+  "negative5foldsidx.npy": "08138027f686520bf6400a8f45cfb88d1ab8927d",
+  "negative_ij.npy": "9a946f40322b97d5df33e39fcc9811b5f6b56909",
+  "positive5foldsidx.npy": "85c9568dc4fc9483e3de286e56e981077adc69b5",
+  "positive_ij.npy": "bbb1a51e02761569e1e6e9096577787f4ce99a5d"
+ },
+ "hgcmlda_dataset1_v2026_random": {
+  "negD_ij.npy": "bec66d3867e54e5351ce0732a328b4f0e07ab894",
+  "negH_fold1.npy": "a4a783a33e3a02f9938757643943c67e86471e0f",
+  "negH_fold2.npy": "d18dd3339ec1c0bc9119629401937c1f5047c100",
+  "negH_fold3.npy": "550b9e3026f6fe550fb7e626c6fcb1dfbb6ec7ff",
+  "negH_fold4.npy": "8a37d975e3e206cb503aff8607349957dd626029",
+  "negH_fold5.npy": "4f46187c9215aa8da23313150f80021843367723",
+  "negative5foldsidx.npy": "cef5f4878832b1dce91995b01671af8cbd33d188",
+  "negative_ij.npy": "dd1a6df463ea7dfcc97e95db96eeba82dc8ef32f",
+  "positive5foldsidx.npy": "c5c527e0aa86bc4ccabf7cba901f5e780b7c678e",
+  "positive_ij.npy": "a45f983b2855ffff0ffecd4e4163f6a1364e8320"
+ },
+ "hgcmlda_dataset2_v2026_random": {
+  "negD_ij.npy": "3840c87ee05e69bef60632c45211353b7252bb85",
+  "negH_fold1.npy": "9c3e9af98cf252c32f1b649d8bc2b45eed5f0f2e",
+  "negH_fold2.npy": "b6bc2730bb468fe41fe2d90c39b4c189a61d6e75",
+  "negH_fold3.npy": "b5825894c9932aeebed341a389f89bc208626d98",
+  "negH_fold4.npy": "f939cb1cb2ff1120ec2c09bb99a49fd888ce0c08",
+  "negH_fold5.npy": "6a2beaaf0df1794077c967e9c98e13251c846bd8",
+  "negative5foldsidx.npy": "5102968e70b6b233c44941250cd173891243935c",
+  "negative_ij.npy": "fe5fd8ed5b278150528625ef1fe447626d21c236",
+  "positive5foldsidx.npy": "5ad9bbbdace2ffc5c68007ce43985c62af51a59a",
+  "positive_ij.npy": "0cb144bc6c6fb366afd8cf15140177ffcbd84638"
+ },
+ "lncrnadisease_benchmark_v2026_random": {
+  "negD_ij.npy": "15b9c678fa5dee9b1983778228193114961f71e5",
+  "negH_fold1.npy": "56f5bc30421aadb7d46e0f0a11587a2a39ea32a2",
+  "negH_fold2.npy": "d703d08045d92d1d249d5273222cd7fbabd3a917",
+  "negH_fold3.npy": "2a1a72ddd7a143062bf84a54451eb7f02e805bae",
+  "negH_fold4.npy": "aeb01acec2c0ba7bfae06ca42b40eef29da9d9dd",
+  "negH_fold5.npy": "facc723a3fefe13b5792ee17836f7ae52ee1d443",
+  "negative5foldsidx.npy": "e22b031093a910ee60a24ba140291edc1ef9d31a",
+  "negative_ij.npy": "daa1f59932cc9eb1fe8671e5d03f3c6b1d569767",
+  "positive5foldsidx.npy": "5b3a145b4ef59be237a97f75ec7d2c76c836783a",
+  "positive_ij.npy": "46cc7dc91ffcad083de9241fd9000209a0c65376"
+ },
+ "mndr_benchmark_v2026_random": {
+  "negD_ij.npy": "c34122c4ad0b80e00a455f1b78279e4406af9d8f",
+  "negH_fold1.npy": "012b2279031a5c92dee9bd3afa262bc7dcf214f7",
+  "negH_fold2.npy": "09d8e99df8b4075a5d5897a830af270566c06e86",
+  "negH_fold3.npy": "ec4e44a5c9104c4cc52c898ef263251976ca30f0",
+  "negH_fold4.npy": "a9867aa02aef25ccfccb7e6d0b304191ab9a8241",
+  "negH_fold5.npy": "b13c7ef557286d7a54f552b779ffcf2cdcc9c446",
+  "negative5foldsidx.npy": "93b949afef45fb8c9d484c97a6a2ba738593079c",
+  "negative_ij.npy": "7a75348e1b164d694fbfb27c7038128c7866bf42",
+  "positive5foldsidx.npy": "7624cee6e097cd95de6a4f21b65e2869bc0093c6",
+  "positive_ij.npy": "7b81e452dd811089906ca6f7270fbca88fd4c753"
+ }
+}
