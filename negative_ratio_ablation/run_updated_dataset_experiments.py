@@ -59,7 +59,11 @@ Random splits (<dataset>_v2026_random, next to each leaf split; not in git): whe
 split without index/split_report.json is built first by build_random_splits.py from its leaf split (deterministic),
 then the index files of the six are compared with RANDOM_SPLIT_INDEX_DIGEST_PATH (the build of 2026-12-31 on the Mac,
 from which the Zhou split equals the old random split file by file): the run stops when one differs, unless
---skip-split-check. They are linked into external/old_repo/our_dataset/ as the updated leaf splits are. MNDR
+--skip-split-check. A build on another machine can differ in index/negH_fold<k>.npy: the heuristic negatives
+take the top candidates in the order of np.argsort, whose order of tied scores depends on the CPU's sort routine (the
+server's build of 2027-01-01 differed from the Mac's). The folders built on the Mac are the reference: copy them to
+the server (README), as the leaf splits were built on the Mac. They are linked into external/old_repo/our_dataset/ as
+the updated leaf splits are. MNDR
 v2026 random lacks up to 5.8% of its D and H negatives at 1:1, so it has a stage of its own at
 MNDR_RATIO_1_MAX_SHORTFALL_RATE, as MNDR v2026 leaf.
 
@@ -318,7 +322,9 @@ def run_updated_dataset_experiments(arguments):
         if prepare_built_splits(split_kind, split_names, builder_path, digest_path, arguments,
                                 python_by_environment) != 0:
             print(f"STOPPED: the {split_kind} splits could not be built, or their index files differ from "
-                  f"{digest_path} (see above; --skip-split-check runs anyway)", flush=True)
+                  f"{digest_path} (see above). A build on another machine can differ in its heuristic negatives "
+                  f"(index/negH_fold<k>.npy, ties of np.argsort): copy the split folders built on the Mac instead "
+                  f"(negative_ratio_ablation/README.md); --skip-split-check runs anyway", flush=True)
             return 2
         linked_split_names += split_names
     if not arguments.dry_run:

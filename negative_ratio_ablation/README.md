@@ -406,7 +406,11 @@ published folders are untouched. `scheme_layout.UPDATED_LEAF_SPLIT_NAMES` (`--sp
   main table (HGC-GAN, LDAGM, LDA-VGHB, HGCMLDA, GLALDA) on the six random splits (`--splits random`, built by
   `build_random_splits.py`), seed indices `--random-split-seeds` (default 0,1,2). The random splits are not in git: a
   missing one is built first, then the index files of the six are checked against `random_split_index_digests.json`
-  (the build of 2026-12-31 on the Mac; the run stops when one differs, unless `--skip-split-check`). MNDR v2026
+  (the build of 2026-12-31 on the Mac; the run stops when one differs, unless `--skip-split-check`). A build on
+  another machine can differ in `index/negH_fold<k>.npy`: the heuristic negatives take the top candidates in the order
+  of `np.argsort`, whose order of tied scores depends on the CPU's sort routine (the server's build of 2027-01-01
+  differed). The Mac's folders are the reference, as for the leaf splits: copy them to the server first (a tar of the
+  twelve random and cold-start folders, extracted at the repository root), and the run only checks them. MNDR v2026
   random lacks 5.8% of its D and H negatives at 1:1, so it has a stage of its own at 7%, as MNDR v2026 leaf.
 - `leaf_split_seeds` (runs only when `--parts` names it): the same six methods at 1:1 on the six leaf splits with seed
   indices `--leaf-split-seeds` (default 1,2). Seed index 0 (base seed 42) is the main part's run; index k gives each

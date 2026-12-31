@@ -916,6 +916,9 @@ embeddings (its output was replaced by zeros).
     `find_dataset_dir` gives a random or cold-start split not built yet the folder of its leaf split (where the
     builders write it), so that a dry run on a machine without these splits prints their commands instead of failing
     with FileNotFoundError (the server's first dry run, 2027-01-01; a real run builds them before any stage).
+  - The server's own build of the random splits (2027-01-01) differed from the Mac's in `index/negH_fold<k>.npy`
+    (`np.argsort` of tied heuristic scores; numpy 2.4.6 on arm64 is not stable on ties): the docstrings, the README and
+    the STOPPED message now say to copy the folders built on the Mac. No name and no result changes.
   - `negative_ratio_ablation/estimate_remaining_run_time.build_later_stage_logs`: the stages of the three new parts
     when the current stage is one of theirs.
   - `negative_ratio_ablation/method_registry.SPLITS_BY_DECREASING_COST`: the six random and six cold-start splits,

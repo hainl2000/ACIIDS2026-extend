@@ -34,6 +34,9 @@ Zhou, data/paper_datasets for the four published datasets), from the leaf split'
                No val5foldsidx.npy, as in the old split: dataset_files holds out a random config.VALIDATION_RATE of the
                training pairs. No leaves.npy or implicit_added.npy: a random split has no leaves and no free pairs
                (test_negative_schemes.py reads a split without leaves.npy as one without free pairs).
+A build on another machine can differ in negH_fold<k>: leaf_splits.draw_heuristic_negative_pairs takes the top
+candidates in the order of np.argsort, whose order of tied scores depends on the CPU's sort routine (the Mac's arm64
+build is the reference; an x86 server's build of 2027-01-01 differed). The other index files do not depend on it.
 On Zhou the split is the old one: dataset2_v2026_random/index equals data/our_dataset/dataset2_v2026/index file by file
 (and on Fu the old repo's our_dataset/dataset1_v2026/index), see compare_with_old_index.
 """

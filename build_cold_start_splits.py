@@ -32,7 +32,9 @@ order of build_eval_splits.build):
   negH_fold<k>               the heuristic test negatives of leaf_splits.draw_heuristic_negative_pairs on each fold's
                              training graph, the generator above continued fold after fold
   split_report.json          as build_random_splits.py writes it, "split": "cold-start lncRNA"
-No leaves.npy: test_negative_schemes.py reads the split as one without free pairs. On Fu and Zhou index/ equals the old
+No leaves.npy: test_negative_schemes.py reads the split as one without free pairs. As for build_random_splits.py,
+a build on another machine can differ in negH_fold<k> (np.argsort's order of tied heuristic scores); the Mac's build is
+the reference. On Fu and Zhou index/ equals the old
 repo's our_dataset/dataset{1,2}_v2026_cs/index file by file (build_random_splits.compare_with_old_index), as did the
 data/our_dataset/dataset{1,2}_v2026_cs folders this script replaces (built by the old repo on 2026-12-15).
 """
